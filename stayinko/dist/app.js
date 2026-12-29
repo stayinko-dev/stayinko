@@ -5,6 +5,7 @@ import {friendlyError,guardSubmit,mountConnectionBanner,releaseSubmit} from './c
 import {applyRoomFiltersToParams,hasRoomFilters,matchesListingRoomFilters,matchesRoomFilters,parseRoomFilters,roomFilterCount,roomFilterKey,roomRentValue,sortRoomCards} from './room-filters.js';
 import {installBasePath,stripBase,withBase} from './base-path.js';
 import {bundleHelpFields} from './booking-reviews.js';
+import './fx.js';
 
 installBasePath();
 
@@ -483,7 +484,8 @@ const listings = () => serverListings;
 function listingCards(items) {
   if (listingFailure) return `<div class="empty empty-state" role="status"><strong>${t('Could not load listings. Refresh to try again.')}</strong><div class="empty-actions"><button type="button" class="button outline" data-retry-load>${t('Try again')}</button></div></div>`;
   if (!items.length) return `<div class="empty"><strong>${t('No properties found')}</strong><p>${t('Try adjusting your filters or choosing another city.')}</p></div>`;
-  return `<div class="grid">${items.map(item => `<a class="card listing" href="/property?id=${encodeURIComponent(item.id)}">${item.photos?.length ? `<img src="${escape(item.photos[0])}" alt="" loading="lazy" decoding="async">` : ''}<h3>${escape(item.name)}</h3><p>${escape(item.city)} · ₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/month'}</p></a>`).join('')}</div>`;
+  const fallbackPhotos = ['/assets/city-seoul.jpg','/assets/generated-neighborhood.webp','/assets/city-busan.jpg','/assets/home-korea-explore.webp','/assets/community-life-explore.webp'];
+  return `<div class="grid">${items.map((item,index) => `<a class="card listing fx-reveal" href="/property?id=${encodeURIComponent(item.id)}"><span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">${item.deposit === 0 ? `<span class="listing-badge">${t('No deposit')}</span>` : ''}<span class="listing-price">₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</span></span><span class="listing-body"><h3>${escape(item.name)}</h3><p>${escape(item.city)}${item.university ? ' · ' + escape(item.university) : ''}</p></span></a>`).join('')}</div>`;
 }
 
 const options = (values, selected = '') => values.map(([value, label]) =>
@@ -561,6 +563,8 @@ function communityPage() {
   const writeLabel = {question:'Ask a question',info:'Share info',review:'Write a review',
     help_request:'Help request',help_offer:'Help offer'}[category] || 'Write a post';
   return section(`<div class="community-layout community-timeline community-stream board-page" lang="${language}">
+    <div class="fx-page-hero"><img src="/assets/community-life-explore.webp" alt="${t('Community life in Korea')}" loading="eager" decoding="async">
+    <h1>${t('Community')}</h1><p class="board-tagline">${t('Questions, info and reviews from people who arrived before you.')}</p></div>
     ${boardTabsNav(category)}
     <form class="ai-ask-bar" data-ai-ask>
       <label><span aria-hidden="true">✦</span><input name="question" type="search" maxlength="500"
@@ -965,7 +969,8 @@ function homePage() {
   return section(`<div class="renewal-home" lang="${language}">
     <div data-site-notice></div>
     <div class="home-hero">
-      <p class="home-hero-eyebrow">${t('For international students & long-term residents')}</p>
+      <img class="home-hero-img" src="/assets/home-korea-explore.webp" alt="${t('Seoul cityscape at golden hour')}" loading="eager" decoding="async">
+      <p class="home-hero-eyebrow">✦ ${t('For international students & long-term residents')}</p>
       <h1 class="board-home-title">${t('Find a stay. Get settled in Korea.')}</h1>
       <p class="board-tagline">${t('Verified stays and local help for international students and long-term residents.')}</p>
       <nav class="home-quick-chips" aria-label="${t('Quick filters')}">
@@ -975,6 +980,23 @@ function homePage() {
         <a class="chip${stayType === 'short' ? ' is-active' : ''}" href="./?stayType=short">${t('Short stay')}</a>
         <a class="chip" href="/help/">${t('Settlement help')}</a>
       </nav>
+      <div class="hero-badges" aria-hidden="true">
+        <span class="hero-badge">🏠 ${t('No deposit stays')}</span>
+        <span class="hero-badge">🤝 ${t('Verified helpers')}</span>
+        <span class="hero-badge">✈️ ${t('Arrival package')}</span>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b data-count="${found.length}">0</b><span>${t('Stays listed')}</span></div>
+        <div class="hero-stat"><b data-count="5">0</b><span>${t('Help categories')}</span></div>
+        <div class="hero-stat"><b data-count="24">0</b><span>${t('Hour support')}</span></div>
+      </div>
+    </div>
+    <div class="fx-marquee" aria-hidden="true"><div class="fx-marquee-track">${'<span>SEOUL ✦ BUSAN ✦ DAEJEON ✦ INCHEON ✦ NO DEPOSIT ✦ SETTLEMENT HELP ✦ COMMUNITY ✦ </span>'.repeat(4)}</div></div>
+    <div class="fx-bento">
+      <a class="fx-tile fx-reveal" href="./?city=Seoul"><img src="/assets/city-seoul.jpg" alt="${t('Seoul')}" loading="lazy" decoding="async"><div><strong>${t('Seoul')}</strong><span>${t('Stays near universities')}</span></div></a>
+      <a class="fx-tile fx-reveal" href="/help/"><img src="/assets/generated-neighborhood.webp" alt="${t('A sunny neighborhood street in Korea')}" loading="lazy" decoding="async"><div><strong>${t('Settlement help')}</strong><span>${t('Airport · hospital · paperwork')}</span></div></a>
+      <a class="fx-tile fx-reveal" href="/community/?cat=question"><img src="/assets/community-life-explore.webp" alt="${t('Community life in Korea')}" loading="lazy" decoding="async"><div><strong>${t('Community')}</strong><span>${t('Ask people who arrived first')}</span></div></a>
+      <a class="fx-tile fx-reveal" href="./?city=Busan"><img src="/assets/city-busan.jpg" alt="${t('Busan')}" loading="lazy" decoding="async"><div><strong>${t('Busan')}</strong><span>${t('Coastal stays')}</span></div></a>
     </div>
     <form class="renewal-filters" method="get" action="./">
       <label>${t('Keyword')}<input name="keyword" type="search" maxlength="100" value="${escape(params.get('keyword'))}" placeholder="${t('Try Seoul or Hanyang University')}"></label>
@@ -1000,8 +1022,9 @@ function helpPage() {
   const helpers = posts().filter(post => (post.post_details?.kind === 'offer' || post.renewal_category === 'help_offer') && !post.renewal_hidden
     && (!region || String(post.post_details?.region || post.region || '').toLowerCase().includes(region.toLowerCase())));
   return section(`<div class="renewal-help" lang="${language}">
+    <div class="fx-page-hero"><img src="/assets/generated-neighborhood.webp" alt="${t('A sunny neighborhood street in Korea')}" loading="eager" decoding="async">
     <h1 class="board-home-title">${t('Local help for settling in')}</h1>
-    <p class="board-tagline">${t('Verified helpers, clear hourly pricing, and a report to you after every visit. Safety first.')}</p>
+    <p class="board-tagline">${t('Verified helpers, clear hourly pricing, and a report to you after every visit. Safety first.')}</p></div>
     <div class="grid">${services.map(([name,description,id,price]) => `<article class="card">
       <span class="guide-icon">${guideIcon(id)}</span><h2>${t(name)}</h2><p>${t(description)}</p>
       <p class="post-meta">₩${price.toLocaleString()}${language === 'ko' ? '/시간부터' : '/hour from'}</p>
