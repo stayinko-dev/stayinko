@@ -156,7 +156,7 @@ export async function setListingPublished(id,published) {
   if (error) throw new Error('Could not update visibility. Please try again.');
 }
 
-export async function requestBooking(listing, {moveIn = null, months = null, bundleHelp = []} = {}) {
+export async function requestBooking(listing, {moveIn = null, months = null, bundleHelp = [], bundleHelpHours = null} = {}) {
   const {client,user} = await getConnection();
   if (!user) throw new Error('Log in to request a booking.');
   if (!listing?.renewal || !listing.host_id) throw new Error('Booking requests are available on verified stays.');
@@ -168,7 +168,7 @@ export async function requestBooking(listing, {moveIn = null, months = null, bun
   if (error) throw new Error('Could not send the booking request. Please try again.');
   if (bundleHelp.length) {
     try {
-      data.help_requests = await createBundledHelpRequests(client, data.id, bundleHelp, listing.city);
+      data.help_requests = await createBundledHelpRequests(client, data.id, bundleHelp, listing.city, bundleHelpHours);
     } catch {
       throw new Error('Booking request sent, but settlement help could not be added. Please request help separately.');
     }
