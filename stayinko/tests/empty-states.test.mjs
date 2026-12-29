@@ -10,10 +10,10 @@ test('home, boards and My empty states guide to a next action', async () => {
   assert.match(app, /signedIn === false[\s\S]*?\/signup\/[\s\S]*?\/login\//);
   assert.match(app, /checkSignedIn/);
   for (const text of [
-    'No public posts yet.', 'No rooms here yet.', 'No room requests yet.',
-    'No questions yet.', 'No memories yet.', 'No free talk yet.', 'No results for this search.',
-    'No room posts yet.', 'No community posts yet.', 'No saved posts yet.',
-    'Post a room', 'Ask for help', 'Share a memory', 'Clear search',
+    'No public posts yet.', 'No questions yet.', 'No info posts yet.',
+    'No reviews yet.', 'No help requests yet.', 'No help offers yet.',
+    'No results for this search.', 'No community posts yet.', 'No saved posts yet.',
+    'Ask a question', 'Share info', 'Write a review', 'Ask for help', 'Clear search',
   ]) assert.ok(app.includes(text), text);
   // 방 글 빈 상태에는 증빙 확인 안내가 한 줄 들어간다.
   assert.match(app, /evidenceNote = 'Room posts are checked against private evidence/);
