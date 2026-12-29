@@ -19,6 +19,9 @@ test('renewal community has exactly five categories, rooms hidden', () => {
   assert.deepEqual(postTags({post_details:{kind:'language'}}), ['language-exchange']);
   assert.ok(matchesBoard({post_details:{kind:'request'}}, 'help_request'));
   assert.ok(!matchesBoard({post_details:{kind:'room'}}, 'info'));
+  assert.equal(renewalCategory({renewal_category:'info', renewal_hidden:true}), null);
+  assert.equal(renewalCategory({renewal_category:'help_offer'}), 'help_offer');
+  assert.ok(matchesBoard({renewal_category:'question'}, 'question'));
 });
 
 test('renewal bottom nav is home/help/community/my with community FAB and AI bar', () => {
@@ -31,6 +34,8 @@ test('renewal bottom nav is home/help/community/my with community FAB and AI bar
   assert.ok(app.includes('Arrival settlement package'));
   assert.ok(app.includes('Host mode'));
   assert.ok(app.includes('MCP connection'));
+  assert.ok(app.includes('id="my-bookings"'));
+  assert.ok(app.includes("post.renewal_category === 'help_offer'"));
 });
 
 test('ai local fallback returns the contracted shape', () => {

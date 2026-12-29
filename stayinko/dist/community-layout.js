@@ -78,6 +78,7 @@ export function postTags(post) {
   return ['free-talk'];
 }
 export function renewalCategory(post) {
+  if (post?.renewal_hidden) return null;
   if (renewalCategories.includes(post?.renewal_category)) return post.renewal_category;
   if (renewalCategories.includes(post?.category)) return post.category;
   const kind = post?.post_details?.kind;

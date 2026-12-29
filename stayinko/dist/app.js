@@ -996,7 +996,7 @@ function homePage() {
 
 function helpPage() {
   const region = params.get('region') || '';
-  const helpers = posts().filter(post => post.post_details?.kind === 'offer'
+  const helpers = posts().filter(post => (post.post_details?.kind === 'offer' || post.renewal_category === 'help_offer') && !post.renewal_hidden
     && (!region || String(post.post_details?.region || post.region || '').toLowerCase().includes(region.toLowerCase())));
   return section(`<div class="renewal-help" lang="${language}">
     <h1 class="board-home-title">${t('Local help for settling in')}</h1>
@@ -1351,6 +1351,11 @@ function myPage() {
       + (myHasMore.mine ? loadMoreButton('mine') : '')
       + `<div id="my-reviews" data-my-reviews>`+title(t('Reviews about me'))+'<output aria-live="polite">'+t('Loading…')+'</output></div>'
       + '</div>', 'surface') +
+    section(`<div id="my-bookings">`+title(t('Booking requests'))
+      + emptyState('No booking requests yet.',
+          'When you request a stay or settlement help, its status will show here.',
+          link('/',t('Browse stays')) + link('/help/',t('Request help'),'outline'))
+      + '</div>','surface') +
     section(`<div id="my-saved">`+title(t('Saved'))
       + (savedPosts.length ? `<label class="saved-sort">${t('Sort saved posts')}
           <select data-saved-sort>${options([['recentSaved',t('Recently saved')],['oldestSaved',t('Oldest saved')],['newestPost',t('Newest post')]],savedSort)}</select></label>` : '')
@@ -2510,7 +2515,7 @@ document.addEventListener('submit', async event => {
   output.textContent = t('Asking…');
   try {
     const {askAi} = await import('./ai-ask.js');
-    const helpers = posts().filter(post => post.post_details?.kind === 'offer').slice(0, 3)
+    const helpers = posts().filter(post => (post.post_details?.kind === 'offer' || post.renewal_category === 'help_offer') && !post.renewal_hidden).slice(0, 3)
       .map(post => ({id:post.id, region:post.post_details?.region || post.region || '',
         hourly_rate_krw:post.post_details?.hourly_price || null}));
     const result = await askAi(question,{posts:posts(),listings:listings(),helpers});

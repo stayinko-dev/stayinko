@@ -23,7 +23,7 @@ export function communityConnection() {
 
 // 홈 보드 행이 실제로 쓰는 컬럼만 받는다. recommendation(최대 2048자) 등
 // 상세 화면 전용 컬럼은 홈 첫 화면에서 받지 않는다.
-const boardColumns = 'id,author_id,category,subject,body,topic,region,area,media,post_details,sponsored,review_status,created_at';
+const boardColumns = 'id,author_id,category,subject,body,topic,region,area,media,post_details,sponsored,review_status,created_at,renewal_category,renewal_hidden,tags';
 
 export async function loadSharedPosts(view,postId = null,keyword = '',category = null,{limit = 100,board = false,offset = 0} = {}) {
   const remote = await communityConnection();
