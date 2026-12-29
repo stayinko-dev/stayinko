@@ -1482,3 +1482,17 @@ dialog.post-editor::backdrop{transition:opacity .2s ease}
 .settings-faq{border-bottom:1px solid var(--border);padding:.4rem .1rem}
 .settings-faq summary{padding:.55rem 0;font-weight:600;cursor:pointer}
 .settings-faq .form{margin:.4rem 0 .8rem}
+
+/* Renewal 2026-12-29: home / help / community / my */
+.primary-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.renewal-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;align-items:end;margin:1rem 0}
+.renewal-filters label{display:grid;gap:.3rem;font-weight:600}
+.renewal-filters input,.renewal-filters select{min-height:44px;padding:.5rem .7rem;border:1px solid var(--line,#ddd);border-radius:.65rem;background:var(--bg,#fff);color:inherit}
+.help-banner{display:flex;gap:.8rem;align-items:center;justify-content:space-between;padding:1rem;margin:1rem 0;border-radius:1rem;background:var(--soft,#f4f6f8);color:inherit;text-decoration:none}
+.ai-ask-bar{display:grid;gap:.5rem;margin:.8rem 0}
+.ai-ask-bar label{display:flex;gap:.5rem;align-items:center;padding:.4rem .8rem;border:1px solid var(--line,#ddd);border-radius:999px}
+.ai-ask-bar input{flex:1;border:0;background:transparent;color:inherit;min-height:40px}
+.ai-ask-bar output{white-space:normal;line-height:1.55}
+.renewal-fab{position:fixed;right:1rem;bottom:5.5rem;z-index:30;width:56px;height:56px;border:0;border-radius:50%;font-size:1.8rem;line-height:1;background:var(--primary,#111);color:#fff;box-shadow:0 8px 24px rgb(0 0 0/.25);cursor:pointer}
+.settlement-package{margin:1rem 0}
+@media (min-width:900px){.renewal-fab{bottom:2rem}}
