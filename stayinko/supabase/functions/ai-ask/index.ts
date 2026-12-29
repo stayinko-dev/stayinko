@@ -87,15 +87,39 @@ Deno.serve(async (request) => {
       (p.subject + ' ' + p.body).toLowerCase().includes(question.toLowerCase().split(' ')[0]));
   }
 
-  // 2) Paid-conversion recommendations: active listings + verified helpers.
-  const [{data: listings}, {data: helpers}] = await Promise.all([
+  // 2) Paid-conversion recommendations: active listings + verified helpers,
+  // ranked by what the question actually asks for (city, no-deposit, category).
+  const q = question.toLowerCase();
+  const wantsNoDeposit = /no[ -]?deposit|보증금\s*없/.test(q);
+  const cityWords = ['seoul','busan','daejeon','incheon','daegu','gwangju','서울','부산','대전','인천','대구','광주'];
+  const askedCities = cityWords.filter(c => q.includes(c));
+  const categoryWords: Record<string, string[]> = {
+    hospital: ['hospital','clinic','doctor','병원'], airport: ['airport','공항'],
+    paperwork: ['arc','visa','document','paperwork','서류','외국인등록'],
+    translation: ['translat','번역','통역'], settlement: ['settlement','bank','phone','정착','은행','휴대폰'],
+  };
+  const askedCategories = Object.keys(categoryWords).filter(k => categoryWords[k].some(w => q.includes(w)));
+  const [{data: listingRows}, {data: helperRows}] = await Promise.all([
     supabase.from('listings')
       .select('id,title,city,monthly_rent,deposit,is_no_deposit,university,stay_type')
-      .eq('status', 'active').limit(3),
+      .eq('status', 'active').limit(20),
     supabase.from('helper_profiles')
       .select('user_id,display_name,regions,categories,hourly_rate_krw,verified')
-      .eq('active', true).eq('verified', true).limit(3),
+      .eq('active', true).eq('verified', true).limit(20),
   ]);
+  const listings = (listingRows || [])
+    .map((l: any) => ({l, score:
+      (askedCities.some(c => String(l.city || '').toLowerCase().includes(c)) ? 4 : 0) +
+      (wantsNoDeposit && l.is_no_deposit ? 4 : 0) +
+      (l.university && q.includes(String(l.university).toLowerCase().split(' ')[0]) ? 2 : 0)}))
+    .sort((a: any, b: any) => b.score - a.score || (a.l.monthly_rent ?? 0) - (b.l.monthly_rent ?? 0))
+    .slice(0, 3).map((x: any) => x.l);
+  const helpers = (helperRows || [])
+    .map((h: any) => ({h, score:
+      (askedCities.some(c => (h.regions || []).join(' ').toLowerCase().includes(c)) ? 4 : 0) +
+      (askedCategories.some(c => (h.categories || []).includes(c)) ? 3 : 0)}))
+    .sort((a: any, b: any) => b.score - a.score || (a.h.hourly_rate_krw ?? 0) - (b.h.hourly_rate_krw ?? 0))
+    .slice(0, 3).map((x: any) => x.h);
 
   const answer = await generate(question, sources)
     || (sources.length

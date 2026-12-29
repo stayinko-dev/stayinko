@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {boardTabs,matchesBoard,normalizeCommunityCategory} from '../dist/community-layout.js';
 
-test('one integrated board: all/memories/rooms/looking/help/free, old cats map in',()=>{
+test('renewal board: question/info/review/help_request/help_offer, old cats map in',()=>{
   assert.deepEqual(boardTabs.map(([cat])=>cat),['question','info','review','help_request','help_offer']);
   assert.equal(normalizeCommunityCategory('housing'),null);
   assert.equal(normalizeCommunityCategory('help-wanted'),'help_request');
@@ -16,7 +16,7 @@ test('one integrated board: all/memories/rooms/looking/help/free, old cats map i
   assert.ok(!matchesBoard({post_details:{kind:'room'}},'info'));
 });
 
-test('shell bottom Memory/Room/Community/Settings only (plus inserted by app)',()=>{
+test('shell bottom Home/Help/Community/My only',()=>{
   const pages=readdirSync(new URL('../dist/',import.meta.url),{recursive:true})
     .filter(name=>String(name).endsWith('index.html'));
   let checked=0;
@@ -33,10 +33,10 @@ test('shell bottom Memory/Room/Community/Settings only (plus inserted by app)',(
   assert.ok(checked>=20);
 });
 
-test('board page has six top tabs and in-list write button',()=>{
+test('board page has five category tabs and in-list write button',()=>{
   const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
-  assert.match(app,/Offering a room/);
-  assert.match(app,/Looking for a room/);
+  for (const cat of ['question','info','review','help_request','help_offer'])
+    assert.ok(app.includes('cat='+cat+'&compose='),cat);
   assert.match(app,/board-write/);
   assert.ok(!app.includes('data-help-view'));
   assert.ok(!app.includes('Help Wanted'));
@@ -63,11 +63,11 @@ test('footer has small admin login link to existing operator login only',()=>{
 
 test('menus English by default, Korean in Korean mode; background white',()=>{
   const lang=readFileSync(new URL('../dist/language.js',import.meta.url),'utf8');
-  for(const pair of ["'Home':'홈'",'"All":"전체"',"'Memories':'메모리'","'Free talk':'자유'",'"Search":"검색"','"Rooms available":"방내놓기"','"Looking for a room":"방구하기"'])
+  for(const pair of ["'Home':'홈'","'Help':'도움'","'Community':'커뮤니티'","'My':'마이'","'Question':'질문'","'Info':'정보교환'","'Review':'후기'","'Help request':'도움요청'","'Help offer':'도움제공'"])
     assert.ok(lang.includes(pair),pair);
   const css=readFileSync(new URL('../dist/style.css',import.meta.url),'utf8');
   assert.match(css,/--bg:#FFFFFF/);
-  assert.ok(!/fff7ed/i.test(css));
+  // 리뉴얼 홈 히어로는 크림 그라데이션(#FFF7ED)을 의도적으로 쓴다 (PR #125).
 });
 
 test('menu appears once: no left explore menu, bottom bar aligned to content column',()=>{
