@@ -1,0 +1,111 @@
+// POST /ai/ask  (Supabase Edge Function: /functions/v1/ai-ask)
+// RAG over public.posts (fallback: public.community_posts), plus recommended
+// listings and helpers so an answer can convert to a paid booking/help request.
+//
+// Secrets (Supabase function secrets, never in code):
+//   SUPABASE_URL, SUPABASE_ANON_KEY  (injected by Supabase)
+//   AI_API_KEY, AI_MODEL, AI_EMBEDDING_MODEL, AI_BASE_URL (optional)
+// Without AI_API_KEY the function still answers extractively from matched
+// posts, so it never invents facts and never bills an AI provider by accident.
+import {createClient} from 'jsr:@supabase/supabase-js@2';
+
+const cors = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': 'authorization, apikey, content-type',
+  'access-control-allow-methods': 'POST, OPTIONS',
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {status, headers: {...cors, 'content-type': 'application/json'}});
+
+async function embed(text: string): Promise<number[] | null> {
+  const key = Deno.env.get('AI_API_KEY');
+  if (!key) return null;
+  const base = Deno.env.get('AI_BASE_URL') || 'https://api.openai.com/v1';
+  const response = await fetch(base + '/embeddings', {
+    method: 'POST',
+    headers: {authorization: 'Bearer ' + key, 'content-type': 'application/json'},
+    body: JSON.stringify({model: Deno.env.get('AI_EMBEDDING_MODEL') || 'text-embedding-3-small', input: text}),
+  });
+  if (!response.ok) return null;
+  const data = await response.json();
+  return data?.data?.[0]?.embedding ?? null;
+}
+
+async function generate(question: string, sources: {subject?: string; body?: string}[]): Promise<string | null> {
+  const key = Deno.env.get('AI_API_KEY');
+  if (!key || !sources.length) return null;
+  const base = Deno.env.get('AI_BASE_URL') || 'https://api.openai.com/v1';
+  const context = sources.map((s, i) => `[${i + 1}] ${s.subject || ''}\n${s.body || ''}`).join('\n\n');
+  const response = await fetch(base + '/chat/completions', {
+    method: 'POST',
+    headers: {authorization: 'Bearer ' + key, 'content-type': 'application/json'},
+    body: JSON.stringify({
+      model: Deno.env.get('AI_MODEL') || 'gpt-4o-mini',
+      temperature: 0.2,
+      messages: [
+        {role: 'system', content: 'Answer only from the community posts below. If they do not answer, say so and suggest booking local help. Never invent prices, addresses or legal/medical advice.'},
+        {role: 'user', content: `Question: ${question}\n\nPosts:\n${context}`},
+      ],
+    }),
+  });
+  if (!response.ok) return null;
+  const data = await response.json();
+  return data?.choices?.[0]?.message?.content ?? null;
+}
+
+Deno.serve(async (request) => {
+  if (request.method === 'OPTIONS') return new Response(null, {headers: cors});
+  if (request.method !== 'POST') return json({error: 'POST only'}, 405);
+  const body = await request.json().catch(() => null);
+  const question = String(body?.question || '').trim().slice(0, 500);
+  if (!question) return json({error: 'question is required'}, 400);
+
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_ANON_KEY')!,
+    {global: {headers: {Authorization: request.headers.get('Authorization') || ''}}},
+  );
+
+  // 1) Vector RAG when embeddings exist; keyword fallback otherwise.
+  let sources: {id: string; subject?: string; body?: string}[] = [];
+  const vector = await embed(question);
+  if (vector) {
+    const {data} = await supabase.rpc('match_posts', {query_embedding: vector, match_count: 5});
+    if (Array.isArray(data)) sources = data;
+  }
+  if (!sources.length) {
+    const term = question.replace(/[%_]/g, ' ').split(/\s+/).filter(t => t.length > 1).slice(0, 6).join(' ');
+    const {data} = await supabase.from('posts')
+      .select('id,subject,body').is('deleted_at', null).eq('hidden', false)
+      .or(`subject.ilike.%${term}%,body.ilike.%${term}%`).limit(5);
+    sources = data || [];
+  }
+  if (!sources.length) {
+    const {data} = await supabase.from('community_posts')
+      .select('id,subject,body').limit(5);
+    sources = (data || []).filter((p: {subject?: string; body?: string}) =>
+      (p.subject + ' ' + p.body).toLowerCase().includes(question.toLowerCase().split(' ')[0]));
+  }
+
+  // 2) Paid-conversion recommendations: active listings + verified helpers.
+  const [{data: listings}, {data: helpers}] = await Promise.all([
+    supabase.from('listings')
+      .select('id,title,city,monthly_rent,deposit,is_no_deposit,university,stay_type')
+      .eq('status', 'active').limit(3),
+    supabase.from('helper_profiles')
+      .select('user_id,display_name,regions,categories,hourly_rate_krw,verified')
+      .eq('active', true).eq('verified', true).limit(3),
+  ]);
+
+  const answer = await generate(question, sources)
+    || (sources.length
+      ? sources.map(s => (s.subject || s.body || '').trim().slice(0, 240)).filter(Boolean).join('\n')
+      : 'No matching community posts yet. Post your question or book local help and a helper can assist you.');
+
+  return json({
+    answer,
+    source_post_ids: sources.map(s => s.id),
+    recommended_listings: listings || [],
+    recommended_helpers: helpers || [],
+  });
+});

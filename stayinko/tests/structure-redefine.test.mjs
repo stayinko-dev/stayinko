@@ -5,7 +5,7 @@ import {boardTabs,matchesBoard,postBoard} from '../dist/community-layout.js';
 
 test('bottom menu is Memory / Room / + / Community / Settings',()=>{
   const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
-  for (const label of ['Memory','Room','Community','Settings'])
+  for (const label of ['Home','Help','Community','My'])
     assert.ok(app.includes("t('"+label+"')"),label);
   assert.ok(app.includes("nav.insertBefore(plus, nav.querySelector('[data-nav=\"community\"]'))"));
   const css=readFileSync(new URL('../dist/style.css',import.meta.url),'utf8');
@@ -14,7 +14,7 @@ test('bottom menu is Memory / Room / + / Community / Settings',()=>{
 
 test('community categories without rooms: language/offer/needhelp/food/sharing',()=>{
   assert.deepEqual(boardTabs.map(([cat])=>cat),
-    ['all','language','offer','needhelp','food','sharing','free']);
+    ['question','info','review','help_request','help_offer']);
   assert.equal(postBoard({post_details:{kind:'language'}}),'language');
   assert.equal(postBoard({post_details:{kind:'offer'}}),'offer');
   assert.equal(postBoard({post_details:{kind:'request'}}),'needhelp');
