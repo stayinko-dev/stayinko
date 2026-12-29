@@ -1496,3 +1496,50 @@ dialog.post-editor::backdrop{transition:opacity .2s ease}
 .renewal-fab{position:fixed;right:1rem;bottom:5.5rem;z-index:30;width:56px;height:56px;border:0;border-radius:50%;font-size:1.8rem;line-height:1;background:var(--primary,#111);color:#fff;box-shadow:0 8px 24px rgb(0 0 0/.25);cursor:pointer}
 .settlement-package{margin:1rem 0}
 @media (min-width:900px){.renewal-fab{bottom:2rem}}
+
+/* UI polish 2026-12-30: home hero, search card, chips, cards, tab bar */
+.renewal-home{max-width:56rem;margin-inline:auto;padding-bottom:1rem}
+.home-hero{position:relative;overflow:hidden;margin:.5rem 0 1rem;padding:1.6rem 1.25rem 1.25rem;border:1px solid var(--line);border-radius:1.25rem;background:linear-gradient(150deg,#FFF7ED 0%,#FFEDD5 55%,#FFE4C7 100%)}
+.home-hero::after{content:"";position:absolute;right:-3.5rem;top:-3.5rem;width:11rem;height:11rem;border-radius:50%;background:radial-gradient(circle,rgb(249 115 22/.28),transparent 68%);pointer-events:none}
+.home-hero-eyebrow{position:relative;z-index:1;margin:0 0 .45rem;color:var(--primary);font-size:.72rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.home-hero .board-home-title{position:relative;z-index:1;margin:0;font-size:clamp(1.55rem,6vw,2.3rem);line-height:1.15;letter-spacing:-.03em}
+.home-hero .board-tagline{position:relative;z-index:1;margin:.55rem 0 0;max-width:34rem;color:#6B4A2F;font-size:.95rem;line-height:1.55}
+.home-quick-chips{position:relative;z-index:1;display:flex;flex-wrap:nowrap;gap:.45rem;margin-top:1.05rem;overflow-x:auto;padding-bottom:.2rem;scrollbar-width:none}
+.home-quick-chips::-webkit-scrollbar{display:none}
+.home-quick-chips .chip{flex:none;display:inline-flex;align-items:center;min-height:38px;padding:.4rem .85rem;border:1px solid rgb(194 65 12/.35);border-radius:999px;background:rgb(255 255 255/.85);color:var(--primary-pressed);font-size:.82rem;font-weight:700}
+.home-quick-chips .chip.is-active{background:var(--primary);border-color:var(--primary);color:#fff}
+.renewal-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:0 0 1rem;padding:1rem;border:1px solid var(--line);border-radius:1.25rem;background:var(--surface);box-shadow:0 10px 30px rgb(154 52 18/.07)}
+.renewal-filters label{gap:.35rem;color:var(--muted);font-size:.78rem;font-weight:700;letter-spacing:.01em}
+.renewal-filters label:first-child{grid-column:1/-1}
+.renewal-filters input,.renewal-filters select{min-height:48px;padding:.6rem .8rem;border:1px solid var(--line);border-radius:.8rem;background:#FFFCF8;color:var(--ink);font-size:.95rem;font-weight:500}
+.renewal-filters input:focus,.renewal-filters select:focus{outline:2px solid rgb(249 115 22/.45);outline-offset:1px;border-color:var(--brand)}
+.renewal-filters .room-filter-check{display:flex;align-items:center;min-height:48px;padding:.6rem .8rem;border:1px dashed rgb(194 65 12/.4);border-radius:.8rem;background:#FFF7ED;color:var(--primary-pressed);font-size:.9rem}
+.renewal-filters .room-filter-check input{width:1.15rem;height:1.15rem;min-height:0;accent-color:var(--brand)}
+.renewal-filters .button{grid-column:1/-1;min-height:52px;border-radius:.9rem;font-size:1rem;box-shadow:0 8px 20px rgb(194 65 12/.25)}
+.help-banner{gap:.9rem;padding:1.05rem 1.1rem;margin:0 0 1.4rem;border:1px solid rgb(194 65 12/.25);border-radius:1.25rem;background:linear-gradient(120deg,#1A1A1A,#3A2415);color:#FFF7ED}
+.help-banner-icon{display:grid;place-items:center;flex:none;width:2.6rem;height:2.6rem;border-radius:.85rem;background:var(--brand);color:#fff;font-size:1.15rem}
+.help-banner-text{display:grid;gap:.15rem;min-width:0}
+.help-banner-text strong{font-size:1.02rem}
+.help-banner-text span{color:#F5D9BE;font-size:.88rem;line-height:1.45}
+.help-banner-arrow{margin-left:auto;font-size:1.5rem;color:var(--brand)}
+.home-section-head{display:flex;align-items:center;gap:.55rem;margin:0 0 .25rem}
+.home-section-head h2{font-size:1.2rem;letter-spacing:-.02em}
+.home-section-count{display:inline-grid;place-items:center;min-width:1.6rem;height:1.6rem;padding:0 .4rem;border-radius:999px;background:var(--soft);color:var(--primary);font-size:.8rem;font-weight:800}
+.renewal-home .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:.9rem;margin-top:.8rem}
+.renewal-home .card.listing{padding:.8rem;border-radius:1.1rem;box-shadow:0 6px 22px rgb(154 52 18/.06);transition:transform .15s ease,box-shadow .15s ease}
+.renewal-home .card.listing:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgb(154 52 18/.12)}
+.renewal-home .listing img{height:auto;aspect-ratio:4/3;border-radius:.85rem;margin-bottom:.75rem}
+.renewal-home .listing h3{font-size:1rem;line-height:1.35}
+.renewal-home .listing p{margin-top:.3rem;color:var(--primary);font-weight:750}
+.renewal-home .empty{padding:2.2rem 1.25rem;margin-top:.8rem;border:1.5px dashed rgb(194 65 12/.35);border-radius:1.25rem;background:#FFFCF8}
+.renewal-home .empty strong{font-size:1.05rem}
+@media (max-width:1023px){
+  .primary-nav{border-top:1px solid var(--line);background:rgb(255 255 255/.94);backdrop-filter:blur(12px);box-shadow:0 -8px 24px rgb(26 26 26/.07)}
+  .primary-nav a{border-radius:.8rem;color:var(--muted);font-weight:650}
+  .primary-nav a[aria-current]{background:var(--soft);color:var(--primary)}
+}
+@media (min-width:720px){
+  .renewal-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .renewal-filters label:first-child{grid-column:span 2}
+  .home-hero{padding:2.2rem 2rem 1.6rem}
+}

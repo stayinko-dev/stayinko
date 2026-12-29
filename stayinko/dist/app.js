@@ -963,8 +963,18 @@ function homePage() {
     && (!noDeposit || item.deposit === 0));
   return section(`<div class="renewal-home" lang="${language}">
     <div data-site-notice></div>
-    <h1 class="board-home-title">${t('Find a stay. Get settled in Korea.')}</h1>
-    <p class="board-tagline">${t('Verified stays and local help for international students and long-term residents.')}</p>
+    <div class="home-hero">
+      <p class="home-hero-eyebrow">${t('For international students & long-term residents')}</p>
+      <h1 class="board-home-title">${t('Find a stay. Get settled in Korea.')}</h1>
+      <p class="board-tagline">${t('Verified stays and local help for international students and long-term residents.')}</p>
+      <nav class="home-quick-chips" aria-label="${t('Quick filters')}">
+        <a class="chip${noDeposit ? ' is-active' : ''}" href="./?noDeposit=1">${t('No deposit')}</a>
+        <a class="chip${city === 'Seoul' ? ' is-active' : ''}" href="./?city=Seoul">${t('Seoul')}</a>
+        <a class="chip${stayType === 'long' ? ' is-active' : ''}" href="./?stayType=long">${t('Long stay')}</a>
+        <a class="chip${stayType === 'short' ? ' is-active' : ''}" href="./?stayType=short">${t('Short stay')}</a>
+        <a class="chip" href="/help/">${t('Settlement help')}</a>
+      </nav>
+    </div>
     <form class="renewal-filters" method="get" action="./">
       <label>${t('Keyword')}<input name="keyword" type="search" maxlength="100" value="${escape(params.get('keyword'))}" placeholder="${t('Try Seoul or Hanyang University')}"></label>
       <label>${t('City')}<select name="city"><option value="">${t('All cities')}</option>${cityOptions(city)}</select></label>
@@ -974,10 +984,10 @@ function homePage() {
       <label class="room-filter-check"><span><input type="checkbox" name="noDeposit" value="1"${noDeposit ? ' checked' : ''}> ${t('No deposit')}</span></label>
       <button class="button">${t('Search stays')}</button>
     </form>
-    <a class="help-banner" href="/help/"><strong>${t('New in Korea?')}</strong>
-      <span>${t('Airport, hospital, paperwork and translation help, plus an arrival settlement package.')}</span>
-      <span aria-hidden="true">›</span></a>
-    <h2>${t('Recommended stays')}</h2>
+    <a class="help-banner" href="/help/"><span class="help-banner-icon" aria-hidden="true">✦</span><span class="help-banner-text"><strong>${t('New in Korea?')}</strong>
+      <span>${t('Airport, hospital, paperwork and translation help, plus an arrival settlement package.')}</span></span>
+      <span class="help-banner-arrow" aria-hidden="true">›</span></a>
+    <div class="home-section-head"><h2>${t('Recommended stays')}</h2>${found.length ? `<span class="home-section-count">${found.length}</span>` : ''}</div>
     ${communityLoading && !listingsLoaded
       ? `<div class="page-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div>`
       : listingCards(found.slice(0, 12))}
