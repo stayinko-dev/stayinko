@@ -980,18 +980,7 @@ function homePage() {
         <a class="chip${stayType === 'short' ? ' is-active' : ''}" href="./?stayType=short">${t('Short stay')}</a>
         <a class="chip" href="/help/">${t('Settlement help')}</a>
       </nav>
-      <div class="hero-badges" aria-hidden="true">
-        <span class="hero-badge">🏠 ${t('No deposit stays')}</span>
-        <span class="hero-badge">🤝 ${t('Verified helpers')}</span>
-        <span class="hero-badge">✈️ ${t('Arrival package')}</span>
-      </div>
-      <div class="hero-stats">
-        <div class="hero-stat"><b data-count="${found.length}">0</b><span>${t('Stays listed')}</span></div>
-        <div class="hero-stat"><b data-count="5">0</b><span>${t('Help categories')}</span></div>
-        <div class="hero-stat"><b data-count="24">0</b><span>${t('Hour support')}</span></div>
-      </div>
     </div>
-    <div class="fx-marquee" aria-hidden="true"><div class="fx-marquee-track">${'<span>SEOUL ✦ BUSAN ✦ DAEJEON ✦ INCHEON ✦ NO DEPOSIT ✦ SETTLEMENT HELP ✦ COMMUNITY ✦ </span>'.repeat(4)}</div></div>
     <div class="fx-bento">
       <a class="fx-tile fx-reveal" href="./?city=Seoul"><img src="/assets/city-seoul.jpg" alt="${t('Seoul')}" loading="lazy" decoding="async"><div><strong>${t('Seoul')}</strong><span>${t('Stays near universities')}</span></div></a>
       <a class="fx-tile fx-reveal" href="/help/"><img src="/assets/generated-neighborhood.webp" alt="${t('A sunny neighborhood street in Korea')}" loading="lazy" decoding="async"><div><strong>${t('Settlement help')}</strong><span>${t('Airport · hospital · paperwork')}</span></div></a>
