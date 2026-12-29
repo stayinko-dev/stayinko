@@ -20,3 +20,9 @@ test('7 UI criteria tokens: type/spacing/radius/contrast/affordance', () => {
   const sizes=[...css.matchAll(/font-size:([^;}]*)/g)].map(m=>m[1]);
   assert.ok(sizes.every(v=>v.startsWith('var(--text-')), sizes.join(','));
 });
+
+test('QR guidebook + selected motion effects', () => {
+  for (const token of ['qr-guide','fx-highlight','fx-accordion','fx-ripple','fx-word-mask','Pretendard'])
+    assert.ok(css.includes(token), token);
+  for (const bad of ['glitch','scramble','particle','cursor-trail']) assert.ok(!css.includes(bad), bad);
+});

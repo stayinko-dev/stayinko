@@ -175,3 +175,61 @@ input,select,textarea{border-radius:var(--radius);min-height:var(--tap);
   .fx-reveal{opacity:1;transform:none;transition:none}
   .card,.post-card,.button,.chip,.fx-tile img,.listing-media img{transition:none}
 }
+
+/* Fixed palette/type: off-white, Pretendard, one accent */
+body{font-family:Pretendard,-apple-system,"Segoe UI",sans-serif}
+/* Ken Burns = hero slow zoom (already ws-slowzoom); mask reveal on scroll */
+.fx-reveal{clip-path:inset(0 0 100% 0);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1),clip-path .9s cubic-bezier(.2,.8,.2,1)}
+.fx-reveal.fx-in{clip-path:inset(0 0 0 0)}
+/* Stagger text with mask */
+.fx-word-mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+.fx-word{display:inline-block;transform:translateY(110%);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.fx-words-in .fx-word{transform:none}
+/* Highlighter: one core phrase only */
+.fx-highlight{background:linear-gradient(transparent 62%,rgb(194 65 12/.55) 62%);color:inherit;padding:0 4px}
+/* Ripple on buttons */
+.button{position:relative;overflow:hidden}
+.fx-ripple{position:absolute;border-radius:50%;background:rgb(255 255 255/.45);
+  transform:scale(0);animation:fx-ripple .6s ease-out forwards;pointer-events:none}
+@keyframes fx-ripple{to{transform:scale(2.2);opacity:0}}
+/* Sliding tab: active pill/underline slides via transition */
+.primary-nav a,.chip{transition:background .35s ease,color .35s ease,transform .35s ease}
+.post-filters .chip[aria-current]{transform:translateY(-2px)}
+/* Accordion (help FAQ): native details, 44px summary */
+.fx-accordion{display:grid;gap:var(--space-1);margin:var(--space-2) 0 var(--space-4)}
+.fx-accordion details{border:1px solid var(--ws-line);border-radius:var(--radius);background:#fff}
+.fx-accordion summary{min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;
+  gap:var(--space-2);padding:var(--space-1) var(--grid);cursor:pointer;
+  font-size:var(--text-3);font-weight:700;list-style:none}
+.fx-accordion summary::-webkit-details-marker{display:none}
+.fx-accordion summary::after{content:"›";transition:transform .3s ease;color:var(--ws-accent)}
+.fx-accordion details[open] summary::after{transform:rotate(90deg)}
+.fx-accordion details p{padding:0 var(--grid) var(--grid);margin:0;color:var(--ws-muted)}
+.fx-accordion summary:focus-visible{outline:2px solid var(--ws-accent);outline-offset:2px}
+/* QR digital guidebook */
+.qr-guide{display:grid;gap:var(--grid);margin:var(--space-4) 0;padding:var(--grid);
+  border:1px solid var(--ws-line);border-radius:var(--radius);background:#fff}
+.qr-guide-photo{overflow:hidden;border-radius:var(--radius)}
+.qr-guide-photo img{width:100%;height:100%;min-height:192px;object-fit:cover;display:block}
+.qr-guide-eyebrow{font-size:var(--text-1);font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ws-muted);margin:0}
+.qr-guide-body h2{font-size:var(--text-5);margin:var(--space-1) 0}
+.qr-guide-body>p{color:var(--ws-muted)}
+.qr-guide-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-1);margin-top:var(--space-2)}
+.qr-guide-card{min-height:64px;display:flex;align-items:center;gap:var(--space-1);
+  padding:var(--space-1) var(--grid);border:1px solid var(--ws-line);border-radius:var(--radius);
+  color:var(--ws-ink);text-decoration:none;font-size:var(--text-2);cursor:pointer;
+  transition:border-color .25s ease,transform .25s ease}
+.qr-guide-card:hover{border-color:var(--ws-ink);transform:translateY(-2px)}
+.qr-guide-card strong{flex:1}
+.qr-guide-arrow{color:var(--ws-accent);font-weight:900}
+.qr-guide-qr{display:grid;justify-items:center;gap:var(--space-1);text-decoration:none;
+  color:var(--ws-muted);font-size:var(--text-1);cursor:pointer}
+.qr-guide-qr svg{width:160px;height:160px;border:1px solid var(--ws-line);border-radius:var(--radius)}
+@media(min-width:760px){.qr-guide{grid-template-columns:1fr 1.4fr auto;align-items:center}}
+@media(prefers-reduced-motion:reduce){
+  .fx-reveal{clip-path:none}
+  .fx-word{transform:none;transition:none}
+  .fx-ripple{display:none}
+  .fx-accordion summary::after,.qr-guide-card,.primary-nav a,.chip{transition:none}
+}
