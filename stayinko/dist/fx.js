@@ -38,3 +38,38 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
     card.style.setProperty('--fx-y', ((e.clientY - r.top) / r.height * 100) + '%');
   }, { passive: true });
 }
+
+// Stagger text: hero title words rise one by one (Seijaku order).
+function staggerTitles(root = document) {
+  root.querySelectorAll('.board-home-title:not([data-staggered])').forEach(el => {
+    el.dataset.staggered = '1';
+    if (reduced) return;
+    const words = el.textContent.trim().split(/\s+/);
+    el.textContent = '';
+    words.forEach((word, i) => {
+      const mask = document.createElement('span'); mask.className = 'fx-word-mask';
+      const inner = document.createElement('span'); inner.className = 'fx-word';
+      inner.style.transitionDelay = (i * 90) + 'ms';
+      inner.textContent = word;
+      mask.append(inner); el.append(mask, document.createTextNode(' '));
+    });
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('fx-words-in')));
+  });
+}
+staggerTitles();
+new MutationObserver(() => staggerTitles()).observe(document.body, { childList: true, subtree: true });
+
+// Ripple: only on real buttons.
+if (!reduced) addEventListener('pointerdown', e => {
+  const btn = e.target.closest?.('.button');
+  if (!btn) return;
+  const r = btn.getBoundingClientRect();
+  const ripple = document.createElement('span');
+  ripple.className = 'fx-ripple';
+  const size = Math.max(r.width, r.height);
+  ripple.style.width = ripple.style.height = size + 'px';
+  ripple.style.left = (e.clientX - r.left - size / 2) + 'px';
+  ripple.style.top = (e.clientY - r.top - size / 2) + 'px';
+  btn.append(ripple);
+  setTimeout(() => ripple.remove(), 650);
+}, { passive: true });

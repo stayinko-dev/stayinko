@@ -996,13 +996,28 @@ function homePage() {
       <label class="room-filter-check"><span><input type="checkbox" name="noDeposit" value="1"${noDeposit ? ' checked' : ''}> ${t('No deposit')}</span></label>
       <button class="button">${t('Search stays')}</button>
     </form>
-    <a class="help-banner" href="/help/"><span class="help-banner-icon" aria-hidden="true">✦</span><span class="help-banner-text"><strong>${t('New in Korea?')}</strong>
+    <a class="help-banner" href="/help/"><span class="help-banner-icon" aria-hidden="true">✦</span><span class="help-banner-text"><strong><mark class="fx-highlight">${t('New in Korea?')}</mark></strong>
       <span>${t('Airport, hospital, paperwork and translation help, plus an arrival settlement package.')}</span></span>
       <span class="help-banner-arrow" aria-hidden="true">›</span></a>
-    <div class="home-section-head"><h2>${t('Recommended stays')}</h2>${found.length ? `<span class="home-section-count">${found.length}</span>` : ''}</div>
+    <div class="home-section-head"><h2>${t('Recommended stays')}</h2>${found.length ? `<span class="home-section-count" data-count="${found.length}">0</span>` : ''}</div>
     ${communityLoading && !listingsLoaded
       ? `<div class="page-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div>`
       : listingCards(found.slice(0, 12))}
+    <section class="qr-guide fx-reveal" aria-label="${t('Digital guidebook')}">
+      <div class="qr-guide-photo"><img src="/assets/city-seoul.jpg" alt="${t('Seoul')}" loading="lazy" decoding="async"></div>
+      <div class="qr-guide-body">
+        <p class="qr-guide-eyebrow">SmoothStay · ${t('Digital guidebook')}</p>
+        <h2>${t('Welcome to your stay')}</h2>
+        <p>${t('Scan the QR code for check-in, Wi-Fi and local help — everything in one place.')}</p>
+        <div class="qr-guide-grid">
+          <a class="qr-guide-card" href="/help/"><span aria-hidden="true">◎</span><strong>${t('Getting there')}</strong><span class="qr-guide-arrow" aria-hidden="true">›</span></a>
+          <a class="qr-guide-card" href="/help/"><span aria-hidden="true">⌂</span><strong>${t('Door access')}</strong><span class="qr-guide-arrow" aria-hidden="true">›</span></a>
+          <a class="qr-guide-card" href="/community/?cat=question"><span aria-hidden="true">≋</span><strong>Wi-Fi</strong><span class="qr-guide-arrow" aria-hidden="true">›</span></a>
+          <a class="qr-guide-card" href="/help/"><span aria-hidden="true">✦</span><strong>${t('Contact us')}</strong><span class="qr-guide-arrow" aria-hidden="true">›</span></a>
+        </div>
+      </div>
+      <a class="qr-guide-qr" href="https://stayinko.github.io/stayinko/" aria-label="StayInKo"><svg viewBox="0 0 33 33" role="img" aria-label="QR code to StayInKo" xmlns="http://www.w3.org/2000/svg"><rect width="33" height="33" fill="#fff"/><path d="M2 2h7v1h-7zM11 2h4v1h-4zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h2v1h-2zM24 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM17 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM12 4h3v1h-3zM17 4h1v1h-1zM19 4h2v1h-2zM22 4h1v1h-1zM24 4h1v1h-1zM26 4h3v1h-3zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM15 5h1v1h-1zM21 5h2v1h-2zM24 5h1v1h-1zM26 5h3v1h-3zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM11 6h2v1h-2zM14 6h1v1h-1zM16 6h2v1h-2zM19 6h2v1h-2zM24 6h1v1h-1zM26 6h3v1h-3zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h2v1h-2zM14 7h1v1h-1zM17 7h6v1h-6zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h7v1h-7zM11 9h3v1h-3zM15 9h1v1h-1zM19 9h1v1h-1zM2 10h1v1h-1zM5 10h1v1h-1zM7 10h2v1h-2zM10 10h2v1h-2zM16 10h3v1h-3zM21 10h1v1h-1zM23 10h1v1h-1zM25 10h1v1h-1zM3 11h3v1h-3zM9 11h1v1h-1zM11 11h1v1h-1zM14 11h2v1h-2zM18 11h1v1h-1zM22 11h3v1h-3zM27 11h1v1h-1zM30 11h1v1h-1zM2 12h5v1h-5zM8 12h3v1h-3zM12 12h1v1h-1zM14 12h3v1h-3zM18 12h1v1h-1zM20 12h3v1h-3zM24 12h6v1h-6zM2 13h3v1h-3zM6 13h2v1h-2zM10 13h1v1h-1zM14 13h2v1h-2zM20 13h2v1h-2zM26 13h1v1h-1zM28 13h2v1h-2zM3 14h2v1h-2zM7 14h3v1h-3zM11 14h2v1h-2zM16 14h4v1h-4zM23 14h3v1h-3zM27 14h1v1h-1zM29 14h2v1h-2zM4 15h3v1h-3zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM15 15h2v1h-2zM21 15h3v1h-3zM3 16h1v1h-1zM5 16h1v1h-1zM8 16h2v1h-2zM15 16h2v1h-2zM18 16h1v1h-1zM22 16h2v1h-2zM26 16h5v1h-5zM3 17h2v1h-2zM6 17h2v1h-2zM10 17h1v1h-1zM12 17h3v1h-3zM18 17h4v1h-4zM23 17h3v1h-3zM27 17h1v1h-1zM29 17h1v1h-1zM2 18h1v1h-1zM5 18h2v1h-2zM8 18h1v1h-1zM10 18h2v1h-2zM13 18h1v1h-1zM15 18h1v1h-1zM17 18h1v1h-1zM19 18h2v1h-2zM22 18h2v1h-2zM29 18h1v1h-1zM4 19h1v1h-1zM10 19h3v1h-3zM15 19h2v1h-2zM18 19h2v1h-2zM23 19h3v1h-3zM27 19h1v1h-1zM30 19h1v1h-1zM2 20h1v1h-1zM5 20h2v1h-2zM8 20h1v1h-1zM10 20h2v1h-2zM13 20h2v1h-2zM16 20h1v1h-1zM19 20h1v1h-1zM26 20h1v1h-1zM29 20h2v1h-2zM4 21h1v1h-1zM6 21h2v1h-2zM9 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h7v1h-7zM29 21h2v1h-2zM2 22h1v1h-1zM5 22h1v1h-1zM8 22h2v1h-2zM13 22h1v1h-1zM17 22h2v1h-2zM22 22h5v1h-5zM28 22h1v1h-1zM10 23h1v1h-1zM13 23h1v1h-1zM16 23h1v1h-1zM18 23h5v1h-5zM26 23h1v1h-1zM28 23h3v1h-3zM2 24h7v1h-7zM11 24h1v1h-1zM14 24h1v1h-1zM18 24h3v1h-3zM22 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM29 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM16 25h2v1h-2zM20 25h1v1h-1zM22 25h1v1h-1zM26 25h4v1h-4zM2 26h1v1h-1zM4 26h3v1h-3zM8 26h1v1h-1zM11 26h1v1h-1zM13 26h2v1h-2zM17 26h1v1h-1zM19 26h1v1h-1zM22 26h5v1h-5zM29 26h2v1h-2zM2 27h1v1h-1zM4 27h3v1h-3zM8 27h1v1h-1zM10 27h1v1h-1zM12 27h4v1h-4zM19 27h2v1h-2zM22 27h1v1h-1zM24 27h1v1h-1zM26 27h4v1h-4zM2 28h1v1h-1zM4 28h3v1h-3zM8 28h1v1h-1zM14 28h1v1h-1zM19 28h1v1h-1zM21 28h2v1h-2zM26 28h3v1h-3zM30 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h2v1h-2zM15 29h1v1h-1zM17 29h1v1h-1zM19 29h1v1h-1zM21 29h2v1h-2zM24 29h1v1h-1zM26 29h1v1h-1zM29 29h1v1h-1zM2 30h7v1h-7zM10 30h3v1h-3zM14 30h1v1h-1zM19 30h1v1h-1zM21 30h4v1h-4zM26 30h1v1h-1zM29 30h1v1h-1z" fill="#211d19"/></svg><span>stayinko.github.io/stayinko</span></a>
+    </section>
   </div>`);
 }
 
@@ -1025,6 +1040,13 @@ function helpPage() {
       <div class="buttons">${link('/community/?cat=help_request&compose=request&service=settlement',t('Request the package'))}
       ${link('/arrival-guide/',t('See the arrival guide'),'outline')}</div>
     </article>
+
+    <h2>${t('Questions, answered')}</h2>
+    <div class="fx-accordion">
+      <details><summary>${t('How does pricing work?')}</summary><p>${t('Helpers charge by the hour, shown before you request. You only pay for the time you use.')}</p></details>
+      <details><summary>${t('Is it safe?')}</summary><p>${t('Helpers are verified, contact stays in the app, and you get a report after every visit.')}</p></details>
+      <details><summary>${t('Can I bundle help with a stay?')}</summary><p>${t('Yes — add airport, paperwork, hospital or translation help when you request a stay.')}</p></details>
+    </div>
     <h2>${t('Helpers by region')}</h2>
     <form class="search" method="get" action="/help/">
       <label><span aria-hidden="true">⌕</span><input name="region" type="search" maxlength="80"
