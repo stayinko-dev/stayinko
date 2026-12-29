@@ -4,13 +4,25 @@
 // listings is public; my-* require a user JWT and return only own rows (RLS).
 import {createClient} from 'jsr:@supabase/supabase-js@2';
 
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, apikey, content-type',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-};
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {status, headers: {...cors, 'Content-Type': 'application/json'}});
+// CORS: only the StayInKo site and local development may call from a browser.
+// MCP clients are not browsers and send no Origin, so they are unaffected.
+const ALLOWED_ORIGINS = new Set([
+  'https://stayinko.github.io',
+  'http://localhost:4173',
+  'http://127.0.0.1:4173',
+]);
+function corsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') || '';
+  const headers: Record<string, string> = {
+    'Access-Control-Allow-Headers': 'authorization, apikey, content-type',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Vary': 'Origin',
+  };
+  if (ALLOWED_ORIGINS.has(origin)) headers['Access-Control-Allow-Origin'] = origin;
+  return headers;
+}
+const json = (req: Request, body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {status, headers: {...corsHeaders(req), 'Content-Type': 'application/json'}});
 
 const TOOLS = [
   {name: 'listings', description: 'List active StayInKo stays (read-only).',
@@ -61,7 +73,7 @@ async function runTool(req: Request, name: string, args: Record<string, unknown>
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response(null, {headers: cors});
+  if (req.method === 'OPTIONS') return new Response(null, {headers: corsHeaders(req)});
   try {
     const path = new URL(req.url).pathname.replace(/\/+$/, '');
     const tail = path.split('/').pop() || '';
@@ -70,30 +82,30 @@ Deno.serve(async (req) => {
       const result = await runTool(req, tail, {...args, no_deposit: args.no_deposit === 'true'});
       const status = typeof (result as {status?: number}).status === 'number'
         ? (result as {status: number}).status : 200;
-      return json(result, status);
+      return json(req, result, status);
     }
     if (req.method === 'POST') {
       const body = await req.json().catch(() => null);
-      if (!body || body.jsonrpc !== '2.0') return json({error: 'expected JSON-RPC 2.0 or GET route'}, 400);
+      if (!body || body.jsonrpc !== '2.0') return json(req, {error: 'expected JSON-RPC 2.0 or GET route'}, 400);
       if (body.method === 'tools/list') {
-        return json({jsonrpc: '2.0', id: body.id ?? null, result: {tools: TOOLS}});
+        return json(req, {jsonrpc: '2.0', id: body.id ?? null, result: {tools: TOOLS}});
       }
       if (body.method === 'tools/call') {
         const result = await runTool(req, body.params?.name, body.params?.arguments ?? {});
-        return json({jsonrpc: '2.0', id: body.id ?? null,
+        return json(req, {jsonrpc: '2.0', id: body.id ?? null,
           result: {content: [{type: 'text', text: JSON.stringify(result)}],
                    isError: Boolean((result as {error?: string}).error)}});
       }
       if (body.method === 'initialize') {
-        return json({jsonrpc: '2.0', id: body.id ?? null, result: {
+        return json(req, {jsonrpc: '2.0', id: body.id ?? null, result: {
           protocolVersion: '2024-11-05', capabilities: {tools: {}},
           serverInfo: {name: 'stayinko-mcp', version: '1.0.0'}}});
       }
-      return json({jsonrpc: '2.0', id: body.id ?? null,
+      return json(req, {jsonrpc: '2.0', id: body.id ?? null,
         error: {code: -32601, message: 'method not found'}});
     }
-    return json({error: 'not_found', tools: TOOLS.map(t => t.name)}, 404);
+    return json(req, {error: 'not_found', tools: TOOLS.map(t => t.name)}, 404);
   } catch (_e) {
-    return json({error: 'internal_error'}, 500);
+    return json(req, {error: 'internal_error'}, 500);
   }
 });

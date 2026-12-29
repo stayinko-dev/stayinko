@@ -9,13 +9,25 @@
 // posts, so it never invents facts and never bills an AI provider by accident.
 import {createClient} from 'jsr:@supabase/supabase-js@2';
 
-const cors = {
-  'access-control-allow-origin': '*',
-  'access-control-allow-headers': 'authorization, apikey, content-type',
-  'access-control-allow-methods': 'POST, OPTIONS',
-};
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {status, headers: {...cors, 'content-type': 'application/json'}});
+// CORS: only the StayInKo site and local development may call from a browser.
+// Non-browser clients send no Origin and are unaffected.
+const ALLOWED_ORIGINS = new Set([
+  'https://stayinko.github.io',
+  'http://localhost:4173',
+  'http://127.0.0.1:4173',
+]);
+function corsHeaders(request: Request): Record<string, string> {
+  const origin = request.headers.get('origin') || '';
+  const headers: Record<string, string> = {
+    'access-control-allow-headers': 'authorization, apikey, content-type',
+    'access-control-allow-methods': 'POST, OPTIONS',
+    'vary': 'Origin',
+  };
+  if (ALLOWED_ORIGINS.has(origin)) headers['access-control-allow-origin'] = origin;
+  return headers;
+}
+const json = (request: Request, body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {status, headers: {...corsHeaders(request), 'content-type': 'application/json'}});
 
 async function embed(text: string): Promise<number[] | null> {
   const key = Deno.env.get('AI_API_KEY');
@@ -78,11 +90,11 @@ async function withinRateLimit(bucket: string, limit: number): Promise<boolean> 
 }
 
 Deno.serve(async (request) => {
-  if (request.method === 'OPTIONS') return new Response(null, {headers: cors});
-  if (request.method !== 'POST') return json({error: 'POST only'}, 405);
+  if (request.method === 'OPTIONS') return new Response(null, {headers: corsHeaders(request)});
+  if (request.method !== 'POST') return json(request, {error: 'POST only'}, 405);
   const body = await request.json().catch(() => null);
   const question = String(body?.question || '').trim().slice(0, 500);
-  if (!question) return json({error: 'question is required'}, 400);
+  if (!question) return json(request, {error: 'question is required'}, 400);
 
   // Rate limit: 10/min per IP, 20/min per signed-in user.
   // Supabase edge prepends its own hops; the client is the last XFF entry.
@@ -113,7 +125,7 @@ Deno.serve(async (request) => {
       return new Response(JSON.stringify({
         error: 'Too many questions. Please wait a minute and try again.',
         retry_after_seconds: 60,
-      }), {status: 429, headers: {...cors, 'content-type': 'application/json', 'retry-after': '60'}});
+      }), {status: 429, headers: {...corsHeaders(request), 'content-type': 'application/json', 'retry-after': '60'}});
     }
   }
 
@@ -183,7 +195,7 @@ Deno.serve(async (request) => {
       ? sources.map(s => (s.subject || s.body || '').trim().slice(0, 240)).filter(Boolean).join('\n')
       : 'No matching community posts yet. Post your question or book local help and a helper can assist you.');
 
-  return json({
+  return json(request, {
     answer,
     source_post_ids: sources.map(s => s.id),
     recommended_listings: listings || [],
