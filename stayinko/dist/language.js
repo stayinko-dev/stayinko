@@ -3,6 +3,20 @@ import {withBase} from './base-path.js';
 // 기본 영어보다 먼저 적용돼 한글이 뜨던 문제를 끊는다. 새 키에 저장된 선택만 존중한다.
 const storageKey = 'stayinko-interface-language-v2';
 const korean = {
+  'Add settlement help':'정착 도움 추가',
+  'Airport pickup help':'공항 픽업 도움',
+  'Paperwork help':'서류 도움',
+  'Hospital help':'병원 도움',
+  'Translation help':'번역 도움',
+  'Settlement help':'정착 도움',
+  'Read-only · listings / my favorites / my bookings':'읽기 전용 · 숙소 / 내 즐겨찾기 / 내 예약',
+  'Log in to see your booking requests.':'예약 요청을 보려면 로그인하세요.',
+  'Could not load booking requests.':'예약 요청을 불러오지 못했습니다.',
+  'Booking requests are temporarily unavailable.':'예약 요청을 일시적으로 사용할 수 없습니다.',
+  'Rating':'평점',
+  'Review saved.':'후기가 저장됐습니다.',
+  'Could not save your review. Please try again.':'후기를 저장하지 못했습니다. 다시 시도해 주세요.',
+  'Booking request sent, but settlement help could not be added. Please request help separately.':'예약 요청은 보냈지만 정착 도움을 추가하지 못했습니다. 도움은 따로 요청해 주세요.',
   'My':'마이','Question':'질문','Info':'정보교환','Review':'후기','Help request':'도움요청','Help offer':'도움제공',
   'Ask AI':'AI 질문하기','Ask AI about settling in Korea…':'한국 정착에 대해 AI에게 물어보세요…','Asking…':'답변 중…',
   'Could not get an answer. Post your question in the community instead.':'답변을 받지 못했어요. 커뮤니티에 질문을 올려 보세요.',

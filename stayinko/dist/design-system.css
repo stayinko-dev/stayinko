@@ -1,0 +1,52 @@
+/* StayInKo design refresh — vanilla CSS recreation, no framework.
+   Sources: shadcn/ui (card/button/badge/tabs tokens), Magic UI
+   (shine border, animated gradient text), Aceternity UI (spotlight card). */
+:root{
+  --ds-radius:.75rem; --ds-ring:0 0 0 3px rgb(234 88 12/.25);
+  --ds-shadow:0 1px 2px rgb(16 24 40/.06),0 8px 24px -12px rgb(16 24 40/.18);
+  --ds-grad:linear-gradient(90deg,#ea580c,#f59e0b,#db2777,#ea580c);
+}
+/* shadcn/ui buttons + badges */
+.button{border-radius:calc(var(--ds-radius) - 2px);box-shadow:var(--ds-shadow);
+  transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
+.button:hover{transform:translateY(-1px)}
+.button:focus-visible,.chip:focus-visible,a:focus-visible,button:focus-visible{
+  outline:2px solid transparent;box-shadow:var(--ds-ring)}
+.chip{border-radius:999px;font-weight:600;letter-spacing:.01em}
+.chip[aria-current],.chip[aria-pressed="true"]{background:#111827;color:#fff}
+/* Aceternity spotlight cards (CSS-only, pointer-fine devices) */
+.card,.post-card,.service-card{border-radius:var(--ds-radius);box-shadow:var(--ds-shadow);
+  position:relative;overflow:hidden}
+@media (hover:hover) and (pointer:fine){
+  .card::after,.post-card::after,.service-card::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(420px circle at 50% 0%,rgb(249 115 22/.14),transparent 65%);
+    opacity:0;transition:opacity .25s ease;pointer-events:none}
+  .card:hover::after,.post-card:hover::after,.service-card:hover::after{opacity:1}
+}
+/* Magic UI animated gradient text + shine border on home hero */
+.home-hero{position:relative;border-radius:1rem;overflow:hidden}
+.home-hero::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+  background:var(--ds-grad);background-size:200% 100%;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  animation:ds-shine 6s linear infinite;pointer-events:none}
+.home-hero h1,.home-hero-eyebrow{background:var(--ds-grad);background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:ds-shine 8s linear infinite}
+@keyframes ds-shine{to{background-position:200% 0}}
+/* shadcn/ui tabs -> bottom tab bar: glass + active pill */
+@media (max-width:760px){
+  .primary-nav{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:rgb(255 255 255/.82);border-top:1px solid rgb(16 24 40/.08)}
+  .primary-nav a[aria-current]{background:#111827;color:#fff;border-radius:999px}
+}
+/* Bundle-help checkboxes + booking review cards */
+.bundle-help{display:grid;gap:.5rem;border:1px solid var(--line,#e5e7eb);
+  border-radius:var(--ds-radius);padding:.85rem;margin:.75rem 0}
+.bundle-help label{display:flex;gap:.55rem;align-items:center;min-height:44px}
+.bundle-help input{width:20px;height:20px;accent-color:#ea580c}
+.booking-card{margin-bottom:.85rem}
+@media (prefers-reduced-motion:reduce){
+  .home-hero::before,.home-hero h1,.home-hero-eyebrow{animation:none}
+  .button{transition:none}
+}

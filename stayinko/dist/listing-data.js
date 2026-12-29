@@ -1,5 +1,6 @@
 import {preparePhotoUpload} from './photo-upload.js';
 import {createDataClient} from './auth.js';
+import {createBundledHelpRequests} from './booking-reviews.js';
 
 const columns = 'id,created_at,name,city,type,price,deposit,station,min_months,university,description,short_stay,published,photo_paths';
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -151,7 +152,7 @@ export async function setListingPublished(id,published) {
   if (error) throw new Error('Could not update visibility. Please try again.');
 }
 
-export async function requestBooking(listing, {moveIn = null, months = null} = {}) {
+export async function requestBooking(listing, {moveIn = null, months = null, bundleHelp = []} = {}) {
   const {client,user} = await getConnection();
   if (!user) throw new Error('Log in to request a booking.');
   if (!listing?.renewal || !listing.host_id) throw new Error('Booking requests are available on verified stays.');
@@ -161,6 +162,13 @@ export async function requestBooking(listing, {moveIn = null, months = null} = {
     move_in:moveIn || null, months:months ? Number(months) : null,
   }).select('id,status').single();
   if (error) throw new Error('Could not send the booking request. Please try again.');
+  if (bundleHelp.length) {
+    try {
+      data.help_requests = await createBundledHelpRequests(client, data.id, bundleHelp, listing.city);
+    } catch {
+      throw new Error('Booking request sent, but settlement help could not be added. Please request help separately.');
+    }
+  }
   return data;
 }
 
