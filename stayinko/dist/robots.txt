@@ -1,10 +1,19 @@
 # StayInKo robots.txt
-# Domain is not final yet (Cloudflare Pages planned). After the domain is set,
-# add a Sitemap line with the absolute sitemap URL here.
 User-agent: *
 Allow: /
 
+Sitemap: https://stayinko.github.io/stayinko/sitemap.xml
+
 # Private and account pages.
+Disallow: /stayinko/operator
+Disallow: /stayinko/my
+Disallow: /stayinko/messages
+Disallow: /stayinko/direct-messages
+Disallow: /stayinko/alerts
+Disallow: /stayinko/login
+Disallow: /stayinko/signup
+Disallow: /stayinko/profile
+Disallow: /stayinko/host
 Disallow: /operator
 Disallow: /my
 Disallow: /messages
