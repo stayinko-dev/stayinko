@@ -3,10 +3,11 @@
 // this screen only renders what the RPCs return.
 export async function mountAdminReview(container, client, status) {
   status.textContent = '헬퍼 신청과 매물 검수 상태를 불러오는 중…';
-  const [helpers, listings, analytics] = await Promise.all([
+  const [helpers, listings, analytics, anomalies] = await Promise.all([
     client.rpc('operator_helper_applications'),
     client.rpc('operator_listing_queue'),
     client.rpc('operator_analytics_summary'),
+    client.rpc('operator_anomaly_summary'),
   ]);
   if (helpers.error || listings.error) {
     const error = helpers.error || listings.error;
@@ -22,6 +23,13 @@ export async function mountAdminReview(container, client, status) {
     ...helpers.data.map(row => helperCard(row, client, status, container)),
     heading(`매물 검수 상태 (${listings.data.length}개)`),
     ...listings.data.map(listingCard),
+    heading('이상 신호'),
+    ...(anomalies.error
+      ? [note('이상 신호를 불러오지 못했습니다.')]
+      : anomalies.data.some(row => row.severity === 'warning')
+        ? anomalies.data.filter(row => row.severity === 'warning')
+          .map(row => note(`⚠ ${row.signal}: ${Number(row.observed).toLocaleString('ko-KR')}회 (임계 ${Number(row.threshold).toLocaleString('ko-KR')}회 초과)`))
+        : [note('이상 신호 없음')]),
     heading('최근 7일 이벤트 (익명)'),
     ...(analytics.error
       ? [note('분석 집계를 불러오지 못했습니다.')]
