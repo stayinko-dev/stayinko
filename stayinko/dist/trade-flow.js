@@ -294,3 +294,94 @@ export async function mountHelperDirectory(box, region = '') {
     output.textContent = t('Help request sent. Check its status in My.');
   });
 }
+
+export function helperApplicationPayload(form, existing = null) {
+  const split = value => String(value || '').split(',')
+    .map(v => v.trim()).filter(Boolean).slice(0, 8);
+  const categories = (form.categories || []).filter(c => HELP_CATEGORIES.includes(c));
+  const rate = Number(form.hourlyRate);
+  return {
+    display_name: String(form.displayName || '').trim().slice(0, 60),
+    bio: String(form.bio || '').trim().slice(0, 1000),
+    regions: split(form.regions),
+    languages: split(form.languages),
+    categories: categories.length ? categories : ['other'],
+    hourly_rate_krw: Number.isFinite(rate) && rate > 0 ? Math.min(Math.round(rate), 1000000) : null,
+    // Pending until an operator verifies; DB trigger also enforces this.
+    verified: Boolean(existing?.verified),
+    active: Boolean(existing?.verified && existing?.active),
+  };
+}
+
+export function helperApplicationStatus(profile) {
+  if (!profile) return 'none';
+  if (profile.verified && profile.active) return 'listed';
+  if (profile.verified) return 'verified-inactive';
+  return 'pending';
+}
+
+// Help + My: apply to become a helper, see application status.
+export async function mountHelperApply(box) {
+  const {client,user} = await clientAndUser();
+  if (!client) { box.innerHTML = `<p>${t('Helpers are temporarily unavailable.')}</p>`; return; }
+  if (!user) {
+    box.innerHTML = `<h2>${t('Become a helper')}</h2>
+      <p>${t('Log in to apply as a helper.')}</p>
+      <a class="button outline" href="/login/">${t('Log in')}</a>`;
+    return;
+  }
+  const {data:existing} = await client.from('helper_profiles')
+    .select('user_id,display_name,bio,regions,categories,languages,hourly_rate_krw,verified,active')
+    .eq('user_id',user.id).maybeSingle();
+  const status = helperApplicationStatus(existing);
+  const statusText = {
+    none: t('Share your region, languages and hourly rate. You appear in the directory only after verification.'),
+    pending: t('Application received — pending verification. You are not shown in the directory yet.'),
+    listed: t('You are verified and listed in the helper directory.'),
+    'verified-inactive': t('You are verified but not currently listed.'),
+  }[status];
+  box.innerHTML = `<h2>${t('Become a helper')}</h2><p>${statusText}</p>
+    <form class="form card" data-helper-apply>
+      <label>${t('Display name')}<input name="displayName" maxlength="60" required
+        value="${esc(existing?.display_name || '')}"></label>
+      <label>${t('Region')}<input name="regions" maxlength="200" required
+        placeholder="Seoul, Sinchon" value="${esc((existing?.regions || []).join(', '))}"></label>
+      <label>${t('Languages')}<input name="languages" maxlength="200" required
+        placeholder="English, Korean" value="${esc((existing?.languages || []).join(', '))}"></label>
+      <fieldset><legend>${t('Categories')}</legend>
+        ${HELP_CATEGORIES.map(c => `<label class="room-filter-check"><span>
+          <input type="checkbox" name="categories" value="${c}"
+            ${(existing?.categories || []).includes(c) ? 'checked' : ''}>
+          ${t(categoryLabels[c])}</span></label>`).join('')}
+      </fieldset>
+      <label>${t('Hourly rate (KRW)')}<input name="hourlyRate" type="number" min="0"
+        max="1000000" step="1000" inputmode="numeric" required
+        value="${esc(existing?.hourly_rate_krw || '')}"></label>
+      <label>${t('Introduction')}<textarea name="bio" maxlength="1000" required>${esc(existing?.bio || '')}</textarea></label>
+      <button class="button">${existing ? t('Update application') : t('Apply as a helper')}</button>
+      <output aria-live="polite"></output>
+    </form>`;
+  const form = box.querySelector('[data-helper-apply]');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const output = form.querySelector('output');
+    await client.from('users').upsert({id:user.id},{onConflict:'id',ignoreDuplicates:true});
+    const payload = helperApplicationPayload({
+      displayName:form.elements.displayName.value,
+      regions:form.elements.regions.value,
+      languages:form.elements.languages.value,
+      categories:[...form.querySelectorAll('input[name="categories"]:checked')].map(i => i.value),
+      hourlyRate:form.elements.hourlyRate.value,
+      bio:form.elements.bio.value,
+    }, existing);
+    const {error} = await client.from('helper_profiles')
+      .upsert({user_id:user.id, ...payload},{onConflict:'user_id'})
+      .select('user_id,verified,active').single();
+    if (error) {
+      output.textContent = t('Could not save your application. Please try again.');
+      return;
+    }
+    output.textContent = t('Application saved. We will verify your identity before listing you.');
+    await mountHelperApply(box);
+  });
+}

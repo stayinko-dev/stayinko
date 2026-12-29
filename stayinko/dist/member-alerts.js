@@ -19,6 +19,10 @@ const titles = {
   room_reconfirmation:'Room post reconfirmation needed',
   report_result:'Your report was reviewed',
   content_auto_hidden:'Your content is temporarily hidden',
+  booking_requested:'New booking request',
+  booking_status:'Booking status updated',
+  help_requested:'New help request',
+  help_status:'Help request status updated',
 };
 const dateFormat = new Intl.DateTimeFormat(interfaceLanguage()==='ko' ? 'ko-KR' : undefined,{dateStyle:'medium',timeStyle:'short'});
 let connection;
@@ -50,6 +54,10 @@ function openLink(alert,client) {
     room_reconfirmation:'/room/?cat=room&post='+id,
     report_result:'/alerts/',
     content_auto_hidden:'/my/',
+    booking_requested:'/my/#my-bookings',
+    booking_status:'/my/#my-bookings',
+    help_requested:'/my/#my-bookings',
+    help_status:'/my/#my-bookings',
   };
   link.href = paths[alert.kind] || '/alerts/';
   if (client && !alert.read_at) {

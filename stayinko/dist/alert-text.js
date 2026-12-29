@@ -16,6 +16,10 @@ const bodies = {
   help_review:'Someone left a review about your help.',
   room_reconfirmation:'Please reconfirm that this room is still available.',
   content_auto_hidden:'Several members reported your content, so it is hidden temporarily until an operator reviews it.',
+  booking_requested:'A guest asked to book your stay. Review the request to respond.',
+  booking_status:'Your booking status changed. Open My to check.',
+  help_requested:'Someone requested your help. Review the request to respond.',
+  help_status:'Your help request status changed. Open My to check.',
 };
 
 // 신고 결과는 activity_key(report:<id>:<결정>:<시각>)에 결정이 들어 있다.

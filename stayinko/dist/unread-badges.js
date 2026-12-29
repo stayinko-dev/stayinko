@@ -48,6 +48,8 @@ export function renderUnreadCounts(partial = {}) {
   const messageLinks = document.querySelectorAll('a[data-nav="messages"]');
   paint([...(bell ? [bell] : []),...alertLinks],lastCounts.alerts,'Notifications');
   paint([...messageLinks],lastCounts.messages,'Messages');
+  const myLinks = document.querySelectorAll('a[data-nav="my"]');
+  paint([...myLinks],lastCounts.alerts + lastCounts.messages,'My');
   return {...lastCounts};
 }
 
@@ -78,10 +80,15 @@ export async function refreshUnreadBadges(client) {
       .abortSignal(AbortSignal.timeout(3000)).then(()=>{},()=>{});
     const {data,error} = await dataClient.rpc('my_unread_counts')
       .abortSignal(AbortSignal.timeout(5000));
+    // Booking/help messages live in public.messages, outside my_unread_counts.
+    const {count:bookingUnread} = await dataClient.from('messages')
+      .select('id',{count:'exact',head:true})
+      .eq('recipient_id',sessionData.session.user.id).is('read_at',null)
+      .abortSignal(AbortSignal.timeout(5000)).then(r=>r,()=>({count:0}));
     if (!error && data?.[0]) {
       return renderUnreadCounts({
         alerts:data[0].alerts || 0,
-        messages:data[0].messages || 0,
+        messages:(data[0].messages || 0) + (bookingUnread || 0),
       });
     }
     return renderUnreadCounts({alerts:await fallbackAlertCount(dataClient)});
