@@ -53,12 +53,69 @@ async function generate(question: string, sources: {subject?: string; body?: str
   return data?.choices?.[0]?.message?.content ?? null;
 }
 
+const memoryBuckets = new Map<string, {windowStart: number; count: number}>();
+async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function withinRateLimit(bucket: string, limit: number): Promise<boolean> {
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (serviceKey) {
+    const admin = createClient(Deno.env.get('SUPABASE_URL')!, serviceKey);
+    const {data, error} = await admin.rpc('check_ai_ask_rate_limit',
+      {p_bucket: bucket, p_limit: limit});
+    if (!error) return data !== false;
+  }
+  // Fallback when the service key / RPC is unavailable: per-instance window.
+  const now = Date.now();
+  const entry = memoryBuckets.get(bucket);
+  if (!entry || now - entry.windowStart >= 60000) {
+    memoryBuckets.set(bucket, {windowStart: now, count: 1});
+    return true;
+  }
+  entry.count += 1;
+  return entry.count <= limit;
+}
+
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response(null, {headers: cors});
   if (request.method !== 'POST') return json({error: 'POST only'}, 405);
   const body = await request.json().catch(() => null);
   const question = String(body?.question || '').trim().slice(0, 500);
   if (!question) return json({error: 'question is required'}, 400);
+
+  // Rate limit: 10/min per IP, 20/min per signed-in user.
+  // Supabase edge prepends its own hops; the client is the last XFF entry.
+  const ip = (request.headers.get('x-forwarded-for') || '').split(',').pop()?.trim()
+    || request.headers.get('cf-connecting-ip')
+    || request.headers.get('x-real-ip')
+    || 'unknown';
+  // Group rotating addresses: IPv4 /24, IPv6 /64.
+  const subnet = ip.includes(':')
+    ? ip.split(':').slice(0, 4).join(':')
+    : ip.split('.').slice(0, 3).join('.');
+  const authHeader = request.headers.get('Authorization') || '';
+  const buckets: [string, number][] = [
+    ['ip:' + await sha256Hex(subnet), 10],
+    ['global', 120],
+  ];
+  // Only real user JWTs (with a sub claim) get a per-user bucket;
+  // the publishable/anon key is shared by every visitor.
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (payload?.sub && payload?.role === 'authenticated') {
+      buckets.push(['user:' + await sha256Hex(String(payload.sub)), 20]);
+    }
+  } catch { /* anonymous */ }
+  for (const [bucket, limit] of buckets) {
+    if (!await withinRateLimit(bucket, limit)) {
+      return new Response(JSON.stringify({
+        error: 'Too many questions. Please wait a minute and try again.',
+        retry_after_seconds: 60,
+      }), {status: 429, headers: {...cors, 'content-type': 'application/json', 'retry-after': '60'}});
+    }
+  }
 
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,

@@ -959,13 +959,17 @@ function homePage() {
   const stayType = params.get('stayType') || '';
   const university = (params.get('university') || '').trim().toLowerCase();
   const noDeposit = params.get('noDeposit') === '1';
+  const sort = ['priceAsc','priceDesc','newest'].includes(params.get('sort')) ? params.get('sort') : 'newest';
   const found = listings().filter(item =>
     (!keyword || matchesKeyword(keyword,item.name,item.city,item.description,item.university,item.station))
     && (!city || item.city === city)
     && (!maxPrice || Number(item.price) <= maxPrice)
-    && (!stayType || (stayType === 'short' ? item.shortStay : !item.shortStay || Number(item.min_months) >= 1))
+    && (!stayType || (stayType === 'short' ? item.shortStay : !item.shortStay))
     && (!university || String(item.university || '').toLowerCase().includes(university))
-    && (!noDeposit || item.deposit === 0));
+    && (!noDeposit || item.deposit === 0 || item.noDeposit))
+    .sort((a,b) => sort === 'priceAsc' ? Number(a.price) - Number(b.price)
+      : sort === 'priceDesc' ? Number(b.price) - Number(a.price)
+      : String(b.created_at || '').localeCompare(String(a.created_at || '')));
   return section(`<div class="renewal-home" lang="${language}">
     <div data-site-notice></div>
     <div class="home-hero">
@@ -994,6 +998,7 @@ function homePage() {
       <label>${t('Stay length')}<select name="stayType"><option value="">${t('Short and long')}</option>${options([['short',t('Short stay')],['long',t('Long stay')]],stayType)}</select></label>
       <label>${t('University')}<input name="university" maxlength="80" value="${escape(params.get('university'))}"></label>
       <label class="room-filter-check"><span><input type="checkbox" name="noDeposit" value="1"${noDeposit ? ' checked' : ''}> ${t('No deposit')}</span></label>
+      <label>${t('Sort stays')}<select name="sort">${options([['newest',t('Newest first')],['priceAsc',t('Lowest rent first')],['priceDesc',t('Highest rent first')]],sort)}</select></label>
       <button class="button">${t('Search stays')}</button>
     </form>
     <a class="help-banner" href="/help/"><span class="help-banner-icon" aria-hidden="true">✦</span><span class="help-banner-text"><strong><mark class="fx-highlight">${t('New in Korea?')}</mark></strong>
@@ -1048,6 +1053,7 @@ function helpPage() {
       <details><summary>${t('Can I bundle help with a stay?')}</summary><p>${t('Yes — add airport, paperwork, hospital or translation help when you request a stay.')}</p></details>
     </div>
     <h2>${t('Verified helpers')}</h2><div data-helper-directory><output aria-live="polite">${t('Loading…')}</output></div>
+    <div data-helper-apply><output aria-live="polite">${t('Loading…')}</output></div>
     <h2>${t('Helpers by region')}</h2>
     <form class="search" method="get" action="/help/">
       <label><span aria-hidden="true">⌕</span><input name="region" type="search" maxlength="80"
@@ -1344,6 +1350,7 @@ function myPage() {
     + myRow('#my-community',icons.posts,'My community posts',communityPosts.length)
     + myRow('#my-saved',icons.saved,'Saved',savedPosts.length + savedListings.length)
     + myRow('#my-bookings',icons.rooms,'Booking requests')
+    + myRow('#my-helper',icons.help,'Become a helper')
     + myRow('#my-saved',icons.saved,'Favorites',savedListings.length)
     + myRow('/messages/',icons.messages,'Host messages')
     + myRow('/host/',icons.listings,'Host mode')
@@ -1401,6 +1408,7 @@ function myPage() {
           'When you request a stay or settlement help, its status will show here.',
           link('/',t('Browse stays')) + link('/help/',t('Request help'),'outline'))
       + '</div>','surface') +
+    section(`<div id="my-helper" data-helper-apply><output aria-live="polite">${t('Loading…')}</output></div>`,'surface') +
     section(`<div id="my-saved">`+title(t('Saved'))
       + (savedPosts.length ? `<label class="saved-sort">${t('Sort saved posts')}
           <select data-saved-sort>${options([['recentSaved',t('Recently saved')],['oldestSaved',t('Oldest saved')],['newestPost',t('Newest post')]],savedSort)}</select></label>` : '')
@@ -1660,6 +1668,9 @@ const helperDirectory = content.querySelector('[data-helper-directory]');
 if (helperDirectory) import('./trade-flow.js').then(module => module.mountHelperDirectory(helperDirectory, params.get('region') || '')).catch(() => {
   helperDirectory.innerHTML = `<p>${t('Helpers are temporarily unavailable.')}</p>`;
 });
+for (const applyBox of content.querySelectorAll('[data-helper-apply]')) {
+  import('./trade-flow.js').then(module => module.mountHelperApply(applyBox)).catch(() => {});
+}
 const hostTrade = content.querySelector('[data-host-trade]');
 if (hostTrade) import('./trade-flow.js').then(module => module.mountTradeCenter(hostTrade)).catch(() => {});
 const memberProfile = content.querySelector('[data-member-profile]');

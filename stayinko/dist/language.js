@@ -3,6 +3,22 @@ import {withBase} from './base-path.js';
 // 기본 영어보다 먼저 적용돼 한글이 뜨던 문제를 끊는다. 새 키에 저장된 선택만 존중한다.
 const storageKey = 'stayinko-interface-language-v2';
 const korean = {
+  'Become a helper':'헬퍼 신청','Log in to apply as a helper.':'헬퍼로 신청하려면 로그인하세요.',
+  'Share your region, languages and hourly rate. You appear in the directory only after verification.':'지역·언어·시간당 요금을 알려주세요. 검증 후에만 디렉터리에 표시됩니다.',
+  'Application received — pending verification. You are not shown in the directory yet.':'신청 접수됐어요 — 검증 대기 중이라 아직 디렉터리에 표시되지 않습니다.',
+  'You are verified and listed in the helper directory.':'검증 완료, 헬퍼 디렉터리에 표시 중입니다.',
+  'You are verified but not currently listed.':'검증됐지만 현재 표시되지 않고 있습니다.',
+  'Display name':'표시 이름','Languages':'언어','Categories':'카테고리','Hourly rate (KRW)':'시간당 요금 (원)',
+  'Introduction':'소개','Update application':'신청 수정','Apply as a helper':'헬퍼 신청하기',
+  'Could not save your application. Please try again.':'신청을 저장하지 못했습니다. 다시 시도해 주세요.',
+  'Application saved. We will verify your identity before listing you.':'신청이 저장됐습니다. 표시 전에 신분을 검증합니다.',
+  'Sort stays':'숙소 정렬','Highest rent first':'월세 높은 순',
+  'New booking request':'새 예약 요청','Booking status updated':'예약 상태 변경',
+  'New help request':'새 도움 요청','Help request status updated':'도움 요청 상태 변경',
+  'A guest asked to book your stay. Review the request to respond.':'게스트가 예약을 요청했습니다. 확인하고 응답해 주세요.',
+  'Your booking status changed. Open My to check.':'예약 상태가 바뀌었습니다. 마이에서 확인하세요.',
+  'Someone requested your help. Review the request to respond.':'도움 요청이 도착했습니다. 확인하고 응답해 주세요.',
+  'Your help request status changed. Open My to check.':'도움 요청 상태가 바뀌었습니다. 마이에서 확인하세요.',
   'Add settlement help':'정착 도움 추가',
   'Airport pickup help':'공항 픽업 도움',
   'Paperwork help':'서류 도움',
