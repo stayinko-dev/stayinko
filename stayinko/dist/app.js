@@ -4,6 +4,7 @@ import {interfaceLanguage,mountLanguageMenu,phrase} from './language.js';
 import {friendlyError,guardSubmit,mountConnectionBanner,releaseSubmit} from './connection-status.js';
 import {applyRoomFiltersToParams,hasRoomFilters,matchesListingRoomFilters,matchesRoomFilters,parseRoomFilters,roomFilterCount,roomFilterKey,roomRentValue,sortRoomCards} from './room-filters.js';
 import {installBasePath,stripBase,withBase} from './base-path.js';
+import {bundleHelpFields} from './booking-reviews.js';
 
 installBasePath();
 
@@ -1154,6 +1155,7 @@ function property() {
       <h3>${t('Request booking')}</h3>
       <label>${t('Move-in date')}<input name="moveIn" type="date"></label>
       <label>${t('Months')}<input name="months" type="number" min="1" max="36" inputmode="numeric"></label>
+      ${bundleHelpFields()}
       <button class="button">${t('Request booking')}</button>
       <output aria-live="polite"></output>
     </form>` : ''}
@@ -1317,7 +1319,7 @@ function myPage() {
     + myRow('/profile/',icons.profile,'Edit profile')
     + myRow('/login/?reset=1',icons.lock,'Change password')
     + myRow('#my-reviews',icons.reviews,'Write a review')
-    + `<div class="my-row"><span class="my-row-icon">${myIcon(icons.info)}</span><span class="my-row-label">${t('MCP connection')}</span><span class="my-row-value">${t('Coming soon')}</span></div>`
+    + `<div class="my-row"><span class="my-row-icon">${myIcon(icons.info)}</span><span class="my-row-label">${t('MCP connection')}</span><span class="my-row-value">${t('Read-only · listings / my favorites / my bookings')}</span></div>`
     + `</nav>`
     + `<form class="my-logout" data-auth="logout" method="post" hidden><fieldset disabled><p>${t('Signed in as')} <strong data-session-email></strong></p><button class="my-row my-logout-row" type="submit"><span class="my-row-label">${t('Log out')}</span><span class="my-chevron" aria-hidden="true">›</span></button></fieldset><output aria-live="polite"></output></form><section data-account-deletion hidden>
       <h3>${t('Delete account')}</h3>
@@ -1359,7 +1361,7 @@ function myPage() {
       + (myHasMore.mine ? loadMoreButton('mine') : '')
       + `<div id="my-reviews" data-my-reviews>`+title(t('Reviews about me'))+'<output aria-live="polite">'+t('Loading…')+'</output></div>'
       + '</div>', 'surface') +
-    section(`<div id="my-bookings">`+title(t('Booking requests'))
+    section(`<div id="my-bookings" data-my-bookings>`+title(t('Booking requests'))
       + emptyState('No booking requests yet.',
           'When you request a stay or settlement help, its status will show here.',
           link('/',t('Browse stays')) + link('/help/',t('Request help'),'outline'))
@@ -1617,6 +1619,8 @@ const myReviews = content.querySelector('[data-my-reviews]');
 if (myReviews) import('./help-reviews.js').then(module => module.mountMyReviews(myReviews)).catch(() => {
   myReviews.querySelector('output').textContent = t('Reviews are unavailable right now.');
 });
+const myBookings = content.querySelector('[data-my-bookings]');
+if (myBookings) import('./booking-reviews.js').then(module => module.mountMyBookings(myBookings)).catch(() => {});
 const memberProfile = content.querySelector('[data-member-profile]');
 if (memberProfile) import('./member-profile.js').then(module => module.mountMemberProfile(memberProfile)).catch(() => {
   memberProfile.querySelector('output').textContent = t('Could not load your profile. Reload to try again.');
@@ -2526,7 +2530,8 @@ document.addEventListener('submit', async event => {
     output.textContent = t('Sending…');
     try {
       const {requestBooking} = await import('./listing-data.js');
-      await requestBooking(item, {moveIn:bookingForm.elements.moveIn.value, months:bookingForm.elements.months.value});
+      await requestBooking(item, {moveIn:bookingForm.elements.moveIn.value, months:bookingForm.elements.months.value,
+        bundleHelp: [...bookingForm.querySelectorAll('input[name="bundleHelp"]:checked')].map(input => input.value)});
       output.textContent = t('Booking request sent. The host will reply in messages.');
       bookingForm.reset();
     } catch (error) {
