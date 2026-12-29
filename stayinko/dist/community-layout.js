@@ -244,7 +244,7 @@ export function communityPostKind(post) {
 }
 
 export function communityPostUrl(post) {
-  const board = postBoard(post);
+  const board = renewalCategory(post) || 'info';
   const base = '/community/';
   return base+'?'+new URLSearchParams({cat:board,post:post.id})+
     '#thread-'+encodeURIComponent(post.id);

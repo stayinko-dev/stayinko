@@ -641,7 +641,7 @@ function communityEditor(kind = null) {
     `<label>${t(label)}<input name="${name}" type="${inputType}" value="${escape(Array.isArray(value) ? value.join(', ') : value)}" ${attributes} ${required ? 'required' : ''}></label>`;
   const region = () => field('region','Region','maxlength="80"', 'text', details.region || details.where);
   const select = (name,label,choices) => `<label>${t(label)}<select name="${name}" required>
-    <option value="">${t('Choose an option')}</option>${options(choices.map(([value,title])=>[value,t(title)]),(name === 'status' ? details.status || 'available' : details[name]))}</select></label>`;
+    <option value="">${t('Choose an option')}</option>${options(choices.map(([value,title])=>[value,t(title)]),(name === 'status' ? details.status || 'available' : details[name] || (name === 'service' ? params.get('service') : '')))}</select></label>`;
   const yesNo = (name,label) => select(name,label,[['yes','Yes'],['no','No']]);
   const roomFlag = (name,label) => `<label><span><input name="${name}" type="checkbox"${details[name] ? ' checked' : ''}> ${t(label)}</span></label>`;
   const serviceOptions = services.map(([name,,id])=>[id,name]);
@@ -1004,12 +1004,12 @@ function helpPage() {
     <div class="grid">${services.map(([name,description,id,price]) => `<article class="card">
       <span class="guide-icon">${guideIcon(id)}</span><h2>${t(name)}</h2><p>${t(description)}</p>
       <p class="post-meta">₩${price.toLocaleString()}${language === 'ko' ? '/시간부터' : '/hour from'}</p>
-      ${link('/community/?cat=help_request&compose=request',t('Request help'),'outline')}
+      ${link('/community/?cat=help_request&compose=request&service='+id,t('Request help'),'outline')}
     </article>`).join('')}</div>
     <article class="card settlement-package">
       <h2>${t('Arrival settlement package')}</h2>
       <p>${t('Airport pickup guidance, phone, bank, address registration, school paperwork and your first hospital visit — planned as one checklist with a verified helper.')}</p>
-      <div class="buttons">${link('/community/?cat=help_request&compose=request',t('Request the package'))}
+      <div class="buttons">${link('/community/?cat=help_request&compose=request&service=settlement',t('Request the package'))}
       ${link('/arrival-guide/',t('See the arrival guide'),'outline')}</div>
     </article>
     <h2>${t('Helpers by region')}</h2>
@@ -1749,7 +1749,7 @@ content.addEventListener('submit', async event => {
             request:[],offer:[],
             travel:[],food:[],language:[],
             beauty:['service_type','region','price','english_support'],
-            question:[],general:[],memory:[],sharing:[],
+            question:[],general:[],memory:[],sharing:[],review:[],
           };
           // 추억은 DB 제약 때문에 general 종류로 저장하고 topic 표식으로 구분한다.
           const details = ['memory','sharing'].includes(kind) ? {kind:'general'}
@@ -1891,8 +1891,10 @@ content.addEventListener('submit', async event => {
             }
             await writeSharedPost(remote,fields,files,original,replaceAttachments,attachmentPlan);
             form.composerDraft?.clear();
-            location.assign(withBase(path === '/community' ? '/community/?cat='+
-              (postTypes[kind]?.group || communityPostKind(original || fields)[0]) : path));
+            const renewalCat = {question:'question',general:'info',travel:'info',food:'info',
+              language:'info',sharing:'info',memory:'info',beauty:'info',review:'review',
+              request:'help_request',offer:'help_offer'}[kind] || communityPostKind(original || fields)[0];
+            location.assign(withBase(path === '/community' ? '/community/?cat='+renewalCat : path));
             return;
           } catch (error) {
             form.querySelector('output').textContent = friendlyError(error,t,navigator.onLine);
