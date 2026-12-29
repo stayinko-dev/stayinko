@@ -12,3 +12,11 @@ test('wabi-sabi design: big photos, one accent, no decoration', () => {
   assert.ok(!app.includes('hero-badges') && !app.includes('fx-marquee'));
   assert.ok(existsSync(new URL('../dist/fx.js', import.meta.url)));
 });
+
+test('7 UI criteria tokens: type/spacing/radius/contrast/affordance', () => {
+  for (const token of ['--grid:16px','--radius:12px','--text-1:13px','--text-5:28px',
+    '--space-1:8px','--tap:44px','--ws-muted:#6b6257','text-underline-offset'])
+    assert.ok(css.includes(token), token);
+  const sizes=[...css.matchAll(/font-size:([^;}]*)/g)].map(m=>m[1]);
+  assert.ok(sizes.every(v=>v.startsWith('var(--text-')), sizes.join(','));
+});
