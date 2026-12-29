@@ -1,5 +1,6 @@
 import {createDataClient} from './auth.js';
 import {interfaceLanguage, phrase} from './language.js';
+import {helpQuote, trackEvent} from './settlement.js';
 
 const t = english => phrase(english, interfaceLanguage());
 const esc = value => String(value ?? '').replace(/[&<>"]/g,
@@ -240,11 +241,12 @@ export async function mountHelperDirectory(box, region = '') {
       + `${h.hourly_rate_krw ? ` · ₩${Number(h.hourly_rate_krw).toLocaleString()}${interfaceLanguage() === 'ko' ? '/시간' : '/hour'}` : ''}</p>
       <p>${(h.categories || []).map(c => esc(t(categoryLabels[c] || c))).join(' · ')}</p>
       <button class="button" type="button" data-request-helper="${esc(h.user_id)}"
-        data-helper-name="${esc(h.display_name || '')}">${t('Request this helper')}</button>
+        data-helper-name="${esc(h.display_name || '')}" data-hourly-rate="${Number(h.hourly_rate_krw) || 0}">${t('Request this helper')}</button>
     </article>`).join('')}</div>
     <form class="form card" data-direct-help hidden>
       <h3 data-direct-help-title></h3>
       <input type="hidden" name="helperId">
+      <input type="hidden" name="helperRate">
       <label>${t('Category')}<select name="category" required>
         ${HELP_CATEGORIES.map(c => `<option value="${c}">${t(categoryLabels[c])}</option>`).join('')}
       </select></label>
@@ -252,6 +254,7 @@ export async function mountHelperDirectory(box, region = '') {
       <label>${t('Hours')}<input name="hours" type="number" min="0.5" max="40" step="0.5" inputmode="decimal"></label>
       <label>${t('Region')}<input name="region" maxlength="80" value="${esc(region)}"></label>
       <label>${t('Message')}<textarea name="details" maxlength="2000" required></textarea></label>
+      <output class="booking-quote" data-help-quote aria-live="polite"></output>
       <button class="button">${t('Send help request')}</button>
       <output aria-live="polite"></output>
     </form>`;
@@ -260,11 +263,24 @@ export async function mountHelperDirectory(box, region = '') {
     button.addEventListener('click', () => {
       form.hidden = false;
       form.elements.helperId.value = button.dataset.requestHelper;
+      form.elements.helperRate.value = button.dataset.hourlyRate || '';
+      updateHelpQuote();
       form.querySelector('[data-direct-help-title]').textContent =
         `${t('Request help from')} ${button.dataset.helperName}`;
       form.scrollIntoView({behavior:'smooth',block:'start'});
     });
   });
+  const updateHelpQuote = () => {
+    const quote = helpQuote(form.elements.helperRate.value, form.elements.hours.value || 2);
+    const box = form.querySelector('[data-help-quote]');
+    if (!box) return;
+    box.innerHTML = quote.rate
+      ? `<strong>${t('Estimated total')} ₩${quote.total.toLocaleString()}</strong>`
+        + `<span>₩${quote.rate.toLocaleString()} × ${quote.hours} ${t('hour(s)')}</span>`
+        + `<small>${t('Estimate only. Payment is arranged after your request is confirmed — never pay in advance.')}</small>`
+      : `<small>${t('Estimate only. Payment is arranged after your request is confirmed — never pay in advance.')}</small>`;
+  };
+  form.addEventListener('input', updateHelpQuote);
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const output = form.querySelector('output');
@@ -290,6 +306,7 @@ export async function mountHelperDirectory(box, region = '') {
       output.textContent = t('Could not send the help request. Please try again.');
       return;
     }
+    trackEvent('help_submit');
     form.reset();
     output.textContent = t('Help request sent. Check its status in My.');
   });

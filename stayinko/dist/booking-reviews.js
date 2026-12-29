@@ -11,14 +11,16 @@ export function bundleHelpFields() {
   return `<fieldset class="bundle-help"><legend>${t('Add settlement help')}</legend>`
     + BUNDLE_HELP_CATEGORIES.map(category =>
       `<label><input type="checkbox" name="bundleHelp" value="${category}"> ${t(labels[category])}</label>`).join('')
+    + `<label>${t('Hours per help')} <input name="bundleHelpHours" type="number" min="0.5" max="40" step="0.5" value="2" inputmode="decimal"></label>`
     + `</fieldset>`;
 }
 
-export async function createBundledHelpRequests(client, bookingId, categories = [], region = '') {
+export async function createBundledHelpRequests(client, bookingId, categories = [], region = '', hours = null) {
   const picked = [...new Set(categories)].filter(c => BUNDLE_HELP_CATEGORIES.includes(c));
   if (!picked.length) return [];
   const rows = picked.map(category => ({
     booking_id: bookingId, category, region: region || null,
+    hours: Number(hours) >= 0.5 && Number(hours) <= 40 ? Number(hours) : null,
     details: 'Bundled with booking request.',
   }));
   const {data, error} = await client.from('help_requests').insert(rows).select('id,category,status');

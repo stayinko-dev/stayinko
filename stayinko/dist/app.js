@@ -972,6 +972,7 @@ function homePage() {
       : String(b.created_at || '').localeCompare(String(a.created_at || '')));
   return section(`<div class="renewal-home" lang="${language}">
     <div data-site-notice></div>
+    <div data-onboarding></div>
     <div class="home-hero">
       <img class="home-hero-img" src="/assets/home-korea-explore.webp" alt="${t('Seoul cityscape at golden hour')}" loading="eager" decoding="async">
       <p class="home-hero-eyebrow">✦ ${t('For international students & long-term residents')}</p>
@@ -1034,6 +1035,7 @@ function helpPage() {
     <div class="fx-page-hero"><img src="/assets/generated-neighborhood.webp" alt="${t('A sunny neighborhood street in Korea')}" loading="eager" decoding="async">
     <h1 class="board-home-title">${t('Local help for settling in')}</h1>
     <p class="board-tagline">${t('Verified helpers, clear hourly pricing, and a report to you after every visit. Safety first.')}</p></div>
+    <div data-settlement-checklist><output aria-live="polite">${t('Loading…')}</output></div>
     <div class="grid">${services.map(([name,description,id,price]) => `<article class="card">
       <span class="guide-icon">${guideIcon(id)}</span><h2>${t(name)}</h2><p>${t(description)}</p>
       <p class="post-meta">₩${price.toLocaleString()}${language === 'ko' ? '/시간부터' : '/hour from'}</p>
@@ -1192,11 +1194,12 @@ function property() {
     <button class="button" data-favorite="${escape(item.id)}">${read('stayinko-favorites').includes(item.id) ? t('Remove saved stay') : t('Save this stay')}</button>
     ${link('/messages/?listing='+encodeURIComponent(item.id),t('Message host'),'outline')}
     </div>
-    ${item.renewal ? `<form class="form" data-booking-request data-id="${escape(item.id)}">
+    ${item.renewal ? `<form class="form" data-booking-request data-id="${escape(item.id)}" data-rent="${Number(item.price) || 0}" data-deposit="${Number(item.deposit) || 0}">
       <h3>${t('Request booking')}</h3>
       <label>${t('Move-in date')}<input name="moveIn" type="date"></label>
       <label>${t('Months')}<input name="months" type="number" min="1" max="36" inputmode="numeric"></label>
       ${bundleHelpFields()}
+      <output class="booking-quote" data-booking-quote aria-live="polite"></output>
       <button class="button">${t('Request booking')}</button>
       <output aria-live="polite"></output>
     </form>` : ''}
@@ -1670,6 +1673,17 @@ if (helperDirectory) import('./trade-flow.js').then(module => module.mountHelper
 });
 for (const applyBox of content.querySelectorAll('[data-helper-apply]')) {
   import('./trade-flow.js').then(module => module.mountHelperApply(applyBox)).catch(() => {});
+}
+const checklistBox = content.querySelector('[data-settlement-checklist]');
+if (checklistBox) import('./settlement.js').then(module => module.mountSettlementChecklist(checklistBox)).catch(() => {
+  checklistBox.innerHTML = '';
+});
+const onboardingBox = content.querySelector('[data-onboarding]');
+if (onboardingBox) import('./settlement.js').then(module => module.mountOnboarding(onboardingBox)).catch(() => {});
+const bookingQuoteForm = content.querySelector('[data-booking-request]');
+if (bookingQuoteForm) import('./settlement.js').then(module => module.mountBookingQuote(bookingQuoteForm)).catch(() => {});
+if (!path.startsWith('/operator')) {
+  import('./settlement.js').then(module => module.installAnalytics()).catch(() => {});
 }
 const hostTrade = content.querySelector('[data-host-trade]');
 if (hostTrade) import('./trade-flow.js').then(module => module.mountTradeCenter(hostTrade)).catch(() => {});
@@ -2583,7 +2597,9 @@ document.addEventListener('submit', async event => {
     try {
       const {requestBooking} = await import('./listing-data.js');
       await requestBooking(item, {moveIn:bookingForm.elements.moveIn.value, months:bookingForm.elements.months.value,
-        bundleHelp: [...bookingForm.querySelectorAll('input[name="bundleHelp"]:checked')].map(input => input.value)});
+        bundleHelp: [...bookingForm.querySelectorAll('input[name="bundleHelp"]:checked')].map(input => input.value),
+        bundleHelpHours: bookingForm.elements.bundleHelpHours?.value});
+      import('./settlement.js').then(module => module.trackEvent('booking_submit')).catch(() => {});
       output.textContent = t('Booking request sent. The host will reply in messages.');
       bookingForm.reset();
     } catch (error) {
@@ -2603,6 +2619,7 @@ document.addEventListener('submit', async event => {
     const helpers = posts().filter(post => (post.post_details?.kind === 'offer' || post.renewal_category === 'help_offer') && !post.renewal_hidden).slice(0, 3)
       .map(post => ({id:post.id, region:post.post_details?.region || post.region || '',
         hourly_rate_krw:post.post_details?.hourly_price || null}));
+    import('./settlement.js').then(module => module.trackEvent('ai_ask_submit')).catch(() => {});
     const result = await askAi(question,{posts:posts(),listings:listings(),helpers});
     const links = [
       ...(result.recommended_listings || []).map(item =>
