@@ -181,7 +181,8 @@ begin
         where p.deleted_at is null and not p.hidden
         order by e.embedding <=> query_embedding
         limit greatest(1, least(match_count, 20))
-      $body$$fn$;
+      $body$;
+    $fn$;
   else
     execute $ddl$
       create table if not exists public.post_embeddings (
