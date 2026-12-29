@@ -47,7 +47,7 @@ export async function loadListings({owner = false, id = null, keyword = '', limi
   // merge active ones so home/detail/booking use one card shape.
   if (!owner) {
     let renewalQuery = client.from('listings')
-      .select('id,created_at,host_id,title,description,city,neighborhood,university,monthly_rent,deposit,is_no_deposit,stay_type,min_months,photo_paths')
+      .select('id,created_at,host_id,title,description,city,neighborhood,university,monthly_rent,deposit,is_no_deposit,stay_type,min_months,photo_paths,legacy_housing_listing_id')
       .eq('status','active');
     if (id) renewalQuery = renewalQuery.eq('id',id);
     if (keyword) {
@@ -59,7 +59,10 @@ export async function loadListings({owner = false, id = null, keyword = '', limi
       .order('created_at',{ascending:false}).range(offset,offset+limit-1)
       .abortSignal(AbortSignal.timeout(5500));
     if (!renewalError && renewal) {
-      for (const row of renewal) rows.push({
+      const legacyIds = new Set(rows.map(row => row.id));
+      for (const row of renewal) {
+        if (row.legacy_housing_listing_id && legacyIds.has(row.legacy_housing_listing_id)) continue;
+        rows.push({
         id:row.id, created_at:row.created_at, name:row.title, city:row.city,
         type:'stay', price:row.monthly_rent, deposit:row.deposit,
         station:row.neighborhood || '', min_months:row.min_months,
@@ -67,7 +70,8 @@ export async function loadListings({owner = false, id = null, keyword = '', limi
         short_stay:row.stay_type === 'short', published:true,
         photo_paths:[], photos:[], noDeposit:row.is_no_deposit,
         shortStay:row.stay_type === 'short', renewal:true, host_id:row.host_id,
-      });
+        });
+      }
     }
   }
   rows.hasMore = data.length >= limit && !id;

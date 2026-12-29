@@ -1,0 +1,296 @@
+import {createDataClient} from './auth.js';
+import {interfaceLanguage, phrase} from './language.js';
+
+const t = english => phrase(english, interfaceLanguage());
+const esc = value => String(value ?? '').replace(/[&<>"]/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+export const HELP_CATEGORIES = ['airport','paperwork','hospital','translation','settlement','other'];
+const categoryLabels = {airport:'Airport pickup help',paperwork:'Paperwork help',
+  hospital:'Hospital help',translation:'Translation help',
+  settlement:'Arrival settlement package',other:'Other help'};
+
+export function helpRequestPayload(form, helperId) {
+  const category = HELP_CATEGORIES.includes(form.category) ? form.category : 'other';
+  const hours = Number(form.hours);
+  return {
+    helper_id: helperId || null,
+    category,
+    region: String(form.region || '').trim().slice(0,80) || null,
+    preferred_at: form.preferredAt ? new Date(form.preferredAt).toISOString() : null,
+    hours: Number.isFinite(hours) && hours >= 0.5 && hours <= 40 ? hours : null,
+    details: String(form.details || '').trim().slice(0,2000),
+  };
+}
+
+export function bookingActions(booking, userId) {
+  if (!booking || !userId) return [];
+  if (booking.host_id === userId && booking.status === 'requested') return ['accepted','declined'];
+  if (booking.host_id === userId && booking.status === 'accepted') return ['completed'];
+  if (booking.guest_id === userId && ['requested','accepted'].includes(booking.status)) return ['cancelled'];
+  return [];
+}
+
+export function canReviewBooking(booking, userId) {
+  return Boolean(booking && booking.guest_id === userId
+    && ['accepted','completed'].includes(booking.status));
+}
+
+async function clientAndUser() {
+  const client = await createDataClient().catch(() => null);
+  if (!client) return {client:null,user:null};
+  const {data:{session}} = await client.auth.getSession();
+  return {client,user:session?.user || null};
+}
+
+function messageForm(booking, userId) {
+  const recipient = booking.guest_id === userId ? booking.host_id : booking.guest_id;
+  return `<form class="form" data-booking-message data-booking="${esc(booking.id)}"
+      data-recipient="${esc(recipient)}">
+    <label>${t('Message')}<textarea name="body" maxlength="2000" required></textarea></label>
+    <button class="button outline">${t('Send message')}</button>
+    <output aria-live="polite"></output></form>`;
+}
+
+function bookingCard(booking, userId, {review = null, bundled = []} = {}) {
+  const actions = bookingActions(booking, userId);
+  const actionLabels = {accepted:'Approve booking',declined:'Decline booking',
+    completed:'Mark completed',cancelled:'Cancel booking'};
+  return `<article class="card booking-card">
+    <h3>${esc(booking.listings?.title || t('Stay'))}</h3>
+    <p>${esc(booking.listings?.city || '')} · ${t('Status')}: ${esc(t(booking.status))}`
+    + `${booking.move_in ? ` · ${t('Move-in date')}: ${esc(booking.move_in)}` : ''}`
+    + `${booking.months ? ` · ${esc(booking.months)} ${t('month(s)')}` : ''}</p>
+    ${bundled.length ? `<p>${t('Settlement help')}: ${bundled.map(h =>
+      `${esc(t(categoryLabels[h.category] || h.category))} (${esc(t(h.status))})`).join(', ')}</p>` : ''}
+    ${actions.length ? `<div class="buttons">${actions.map(status =>
+      `<button class="button${status === 'accepted' ? '' : ' outline'}" type="button"
+        data-booking-status="${status}" data-booking="${esc(booking.id)}">${t(actionLabels[status])}</button>`).join('')}
+      </div><output aria-live="polite" data-booking-output></output>` : ''}
+    ${review ? `<p>★ ${esc(review.rating)} — ${esc(review.body)}</p>` : ''}
+    ${!review && canReviewBooking(booking,userId) ? `<form class="form" data-booking-review
+        data-booking="${esc(booking.id)}" data-listing="${esc(booking.listing_id)}">
+      <label>${t('Rating')}<select name="rating" required>
+        ${[5,4,3,2,1].map(n => `<option value="${n}">${n}</option>`).join('')}
+      </select></label>
+      <label>${t('Your review')}<textarea name="body" maxlength="2000"></textarea></label>
+      <button class="button">${t('Write a review')}</button>
+      <output aria-live="polite"></output></form>` : ''}
+    <details><summary>${t('Messages')}</summary>
+      <div data-booking-thread="${esc(booking.id)}"><output aria-live="polite">${t('Loading…')}</output></div>
+      ${messageForm(booking,userId)}
+    </details>
+  </article>`;
+}
+
+async function loadThreads(box, client, userId) {
+  for (const thread of box.querySelectorAll('[data-booking-thread]')) {
+    const {data} = await client.from('messages')
+      .select('id,sender_id,body,created_at')
+      .eq('booking_id', thread.dataset.bookingThread)
+      .order('created_at',{ascending:true}).limit(100);
+    thread.innerHTML = data?.length
+      ? data.map(m => `<p><strong>${m.sender_id === userId ? t('You') : t('Other party')}</strong>: ${esc(m.body)}</p>`).join('')
+      : `<p>${t('No messages yet. Start the conversation here.')}</p>`;
+  }
+}
+
+function bindBookingControls(box, client, user, rerender) {
+  box.querySelectorAll('[data-booking-status]').forEach(button => {
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      const {error} = await client.from('bookings')
+        .update({status:button.dataset.bookingStatus})
+        .eq('id',button.dataset.booking).select('id,status').single();
+      if (error) {
+        const output = button.closest('.booking-card')?.querySelector('[data-booking-output]');
+        if (output) output.textContent = t('Could not update the booking. Please try again.');
+        button.disabled = false;
+        return;
+      }
+      await rerender();
+    });
+  });
+  box.querySelectorAll('[data-booking-message]').forEach(form => {
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const output = form.querySelector('output');
+      const body = form.elements.body.value.trim();
+      if (!body) return;
+      const {error} = await client.from('messages').insert({
+        recipient_id:form.dataset.recipient, booking_id:form.dataset.booking, body,
+      });
+      if (error) { output.textContent = t('Could not send the message. Please try again.'); return; }
+      form.reset();
+      output.textContent = t('Message sent.');
+      await loadThreads(box, client, user.id);
+    });
+  });
+  box.querySelectorAll('[data-booking-review]').forEach(form => {
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const output = form.querySelector('output');
+      await client.from('users').upsert({id:user.id},{onConflict:'id',ignoreDuplicates:true});
+      const {error} = await client.from('reviews').insert({
+        listing_id:form.dataset.listing, booking_id:form.dataset.booking,
+        rating:Number(form.elements.rating.value),
+        body:form.elements.body.value.trim(),
+      });
+      if (error) { output.textContent = t('Could not save your review. Please try again.'); return; }
+      output.textContent = t('Review saved.');
+      await rerender();
+    });
+  });
+}
+
+// My: guest bookings + host bookings + help requests (both sides).
+export async function mountTradeCenter(box) {
+  const {client,user} = await clientAndUser();
+  if (!client) { box.innerHTML = `<p>${t('Booking requests are temporarily unavailable.')}</p>`; return; }
+  if (!user) { box.innerHTML = `<p>${t('Log in to see your booking requests.')}</p>`; return; }
+  const rerender = () => mountTradeCenter(box);
+  const [guestRes,hostRes,helpRes,reviewRes] = await Promise.all([
+    client.from('bookings').select('id,listing_id,guest_id,host_id,move_in,months,status,created_at,listings(title,city)')
+      .eq('guest_id',user.id).order('created_at',{ascending:false}).limit(50),
+    client.from('bookings').select('id,listing_id,guest_id,host_id,move_in,months,status,created_at,listings(title,city)')
+      .eq('host_id',user.id).order('created_at',{ascending:false}).limit(50),
+    client.from('help_requests').select('id,requester_id,helper_id,booking_id,category,region,preferred_at,hours,details,status,created_at')
+      .or(`requester_id.eq.${user.id},helper_id.eq.${user.id}`)
+      .order('created_at',{ascending:false}).limit(50),
+    client.from('reviews').select('id,booking_id,rating,body').eq('author_id',user.id),
+  ]);
+  if (guestRes.error && hostRes.error) {
+    box.innerHTML = `<p>${t('Could not load booking requests.')}</p>`; return;
+  }
+  const guestBookings = guestRes.data || [];
+  const hostBookings = hostRes.data || [];
+  const help = helpRes.data || [];
+  const reviewByBooking = new Map((reviewRes.data || []).map(r => [r.booking_id,r]));
+  const helpByBooking = new Map();
+  for (const row of help) {
+    if (!row.booking_id) continue;
+    if (!helpByBooking.has(row.booking_id)) helpByBooking.set(row.booking_id,[]);
+    helpByBooking.get(row.booking_id).push(row);
+  }
+  const standaloneHelp = help.filter(row => !row.booking_id);
+  const helpCard = row => {
+    const mine = row.requester_id === user.id;
+    const actions = !mine && row.status === 'requested' ? ['matched','cancelled']
+      : mine && ['requested','matched'].includes(row.status) ? ['cancelled'] : [];
+    const labels = {matched:'Accept help request',cancelled:'Cancel help request'};
+    return `<article class="card">
+      <h3>${esc(t(categoryLabels[row.category] || row.category))}</h3>
+      <p>${t('Status')}: ${esc(t(row.status))}`
+      + `${row.region ? ` · ${esc(row.region)}` : ''}`
+      + `${row.preferred_at ? ` · ${esc(new Date(row.preferred_at).toLocaleString())}` : ''}`
+      + `${row.hours ? ` · ${esc(row.hours)} ${t('hour(s)')}` : ''}</p>
+      ${row.details ? `<p>${esc(row.details)}</p>` : ''}
+      ${actions.length ? `<div class="buttons">${actions.map(status =>
+        `<button class="button${status === 'matched' ? '' : ' outline'}" type="button"
+          data-help-status="${status}" data-help="${esc(row.id)}">${t(labels[status])}</button>`).join('')}
+        </div><output aria-live="polite"></output>` : ''}
+    </article>`;
+  };
+  box.innerHTML =
+    `<h2>${t('My booking requests')}</h2>`
+    + (guestBookings.length
+      ? guestBookings.map(b => bookingCard(b,user.id,
+          {review:reviewByBooking.get(b.id),bundled:helpByBooking.get(b.id) || []})).join('')
+      : `<p>${t('No booking requests yet.')}</p>`)
+    + `<h2>${t('Booking requests for my stays')}</h2>`
+    + (hostBookings.length
+      ? hostBookings.map(b => bookingCard(b,user.id,{bundled:helpByBooking.get(b.id) || []})).join('')
+      : `<p>${t('No booking requests for your stays yet.')}</p>`)
+    + `<h2>${t('My help requests')}</h2>`
+    + (standaloneHelp.length ? standaloneHelp.map(helpCard).join('')
+      : `<p>${t('No help requests yet.')}</p>`);
+  bindBookingControls(box, client, user, rerender);
+  box.querySelectorAll('[data-help-status]').forEach(button => {
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      const {error} = await client.from('help_requests')
+        .update({status:button.dataset.helpStatus})
+        .eq('id',button.dataset.help).select('id,status').single();
+      if (error) { button.disabled = false; return; }
+      await rerender();
+    });
+  });
+  await loadThreads(box, client, user.id);
+}
+
+// Help tab: verified helper directory + direct request form.
+export async function mountHelperDirectory(box, region = '') {
+  const {client,user} = await clientAndUser();
+  if (!client) { box.innerHTML = `<p>${t('Helpers are temporarily unavailable.')}</p>`; return; }
+  let query = client.from('helper_profiles')
+    .select('user_id,display_name,bio,regions,categories,languages,hourly_rate_krw,verified')
+    .eq('active',true).eq('verified',true).limit(24);
+  const {data:helpers,error} = await query;
+  if (error) { box.innerHTML = `<p>${t('Helpers are temporarily unavailable.')}</p>`; return; }
+  const visible = (helpers || []).filter(h => !region
+    || (h.regions || []).some(r => r.toLowerCase().includes(region.toLowerCase())));
+  if (!visible.length) {
+    box.innerHTML = `<p>${t('No verified helpers listed yet.')}</p>`; return;
+  }
+  box.innerHTML = `<div class="grid">${visible.map(h => `<article class="card">
+      <h3>${esc(h.display_name || t('Helper'))}</h3>
+      ${h.bio ? `<p>${esc(h.bio)}</p>` : ''}
+      <p>${esc((h.regions || []).join(', '))}`
+      + `${h.languages?.length ? ` · ${esc(h.languages.join(', '))}` : ''}`
+      + `${h.hourly_rate_krw ? ` · ₩${Number(h.hourly_rate_krw).toLocaleString()}${interfaceLanguage() === 'ko' ? '/시간' : '/hour'}` : ''}</p>
+      <p>${(h.categories || []).map(c => esc(t(categoryLabels[c] || c))).join(' · ')}</p>
+      <button class="button" type="button" data-request-helper="${esc(h.user_id)}"
+        data-helper-name="${esc(h.display_name || '')}">${t('Request this helper')}</button>
+    </article>`).join('')}</div>
+    <form class="form card" data-direct-help hidden>
+      <h3 data-direct-help-title></h3>
+      <input type="hidden" name="helperId">
+      <label>${t('Category')}<select name="category" required>
+        ${HELP_CATEGORIES.map(c => `<option value="${c}">${t(categoryLabels[c])}</option>`).join('')}
+      </select></label>
+      <label>${t('Preferred date and time')}<input name="preferredAt" type="datetime-local"></label>
+      <label>${t('Hours')}<input name="hours" type="number" min="0.5" max="40" step="0.5" inputmode="decimal"></label>
+      <label>${t('Region')}<input name="region" maxlength="80" value="${esc(region)}"></label>
+      <label>${t('Message')}<textarea name="details" maxlength="2000" required></textarea></label>
+      <button class="button">${t('Send help request')}</button>
+      <output aria-live="polite"></output>
+    </form>`;
+  const form = box.querySelector('[data-direct-help]');
+  box.querySelectorAll('[data-request-helper]').forEach(button => {
+    button.addEventListener('click', () => {
+      form.hidden = false;
+      form.elements.helperId.value = button.dataset.requestHelper;
+      form.querySelector('[data-direct-help-title]').textContent =
+        `${t('Request help from')} ${button.dataset.helperName}`;
+      form.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const output = form.querySelector('output');
+    if (!user) {
+      output.innerHTML = `${t('Log in to request help.')} <a href="/login/">${t('Log in')}</a>`;
+      return;
+    }
+    if (form.elements.helperId.value === user.id) {
+      output.textContent = t('You cannot request help from yourself.');
+      return;
+    }
+    await client.from('users').upsert({id:user.id},{onConflict:'id',ignoreDuplicates:true});
+    const payload = helpRequestPayload({
+      category:form.elements.category.value,
+      preferredAt:form.elements.preferredAt.value,
+      hours:form.elements.hours.value,
+      region:form.elements.region.value,
+      details:form.elements.details.value,
+    }, form.elements.helperId.value);
+    const {error:insertError} = await client.from('help_requests')
+      .insert(payload).select('id,status').single();
+    if (insertError) {
+      output.textContent = t('Could not send the help request. Please try again.');
+      return;
+    }
+    form.reset();
+    output.textContent = t('Help request sent. Check its status in My.');
+  });
+}

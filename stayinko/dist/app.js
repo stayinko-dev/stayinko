@@ -1047,6 +1047,7 @@ function helpPage() {
       <details><summary>${t('Is it safe?')}</summary><p>${t('Helpers are verified, contact stays in the app, and you get a report after every visit.')}</p></details>
       <details><summary>${t('Can I bundle help with a stay?')}</summary><p>${t('Yes — add airport, paperwork, hospital or translation help when you request a stay.')}</p></details>
     </div>
+    <h2>${t('Verified helpers')}</h2><div data-helper-directory><output aria-live="polite">${t('Loading…')}</output></div>
     <h2>${t('Helpers by region')}</h2>
     <form class="search" method="get" action="/help/">
       <label><span aria-hidden="true">⌕</span><input name="region" type="search" maxlength="80"
@@ -1137,7 +1138,7 @@ function host() {
   const legacyNotice = legacy.length ? `<p>${t('{count} older listing(s) are saved in this browser. Publish a new listing to share it.').replace('{count}',legacy.length)}</p>` : '';
   return section(title(t('Host Dashboard'),t('Manage the listings you publish.')) + link('/host/properties/new/',t('List your home')) + legacyNotice +
     (cards ? `<div class="grid">${cards}</div>` : `<p class="empty">${t('You have no listings yet.')}</p>`) +
-    (read('stayinko-stay-inquiries').length ? inquiryTracker() : ''));
+    (read('stayinko-stay-inquiries').length ? inquiryTracker() : '') + `<div data-host-trade></div>`);
 }
 
 function newProperty() {
@@ -1654,7 +1655,13 @@ if (myReviews) import('./help-reviews.js').then(module => module.mountMyReviews(
   myReviews.querySelector('output').textContent = t('Reviews are unavailable right now.');
 });
 const myBookings = content.querySelector('[data-my-bookings]');
-if (myBookings) import('./booking-reviews.js').then(module => module.mountMyBookings(myBookings)).catch(() => {});
+if (myBookings) import('./trade-flow.js').then(module => module.mountTradeCenter(myBookings)).catch(() => {});
+const helperDirectory = content.querySelector('[data-helper-directory]');
+if (helperDirectory) import('./trade-flow.js').then(module => module.mountHelperDirectory(helperDirectory, params.get('region') || '')).catch(() => {
+  helperDirectory.innerHTML = `<p>${t('Helpers are temporarily unavailable.')}</p>`;
+});
+const hostTrade = content.querySelector('[data-host-trade]');
+if (hostTrade) import('./trade-flow.js').then(module => module.mountTradeCenter(hostTrade)).catch(() => {});
 const memberProfile = content.querySelector('[data-member-profile]');
 if (memberProfile) import('./member-profile.js').then(module => module.mountMemberProfile(memberProfile)).catch(() => {
   memberProfile.querySelector('output').textContent = t('Could not load your profile. Reload to try again.');
