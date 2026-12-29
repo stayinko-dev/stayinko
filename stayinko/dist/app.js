@@ -1149,7 +1149,15 @@ function property() {
     <button class="button outline" type="button" data-report-kind="listing" data-report-id="${escape(item.id)}">${t('Report listing')}</button>
     <button class="button" data-favorite="${escape(item.id)}">${read('stayinko-favorites').includes(item.id) ? t('Remove saved stay') : t('Save this stay')}</button>
     ${link('/messages/?listing='+encodeURIComponent(item.id),t('Message host'),'outline')}
-    </div></div>`);
+    </div>
+    ${item.renewal ? `<form class="form" data-booking-request data-id="${escape(item.id)}">
+      <h3>${t('Request booking')}</h3>
+      <label>${t('Move-in date')}<input name="moveIn" type="date"></label>
+      <label>${t('Months')}<input name="months" type="number" min="1" max="36" inputmode="numeric"></label>
+      <button class="button">${t('Request booking')}</button>
+      <output aria-live="polite"></output>
+    </form>` : ''}
+    </div>`);
 }
 
 function operatorLoginPage() {
@@ -2346,8 +2354,10 @@ content.addEventListener('click', async event => {
   const id = event.target.closest('[data-favorite]')?.dataset.favorite;
   if (!id) return;
   const favorites = read('stayinko-favorites');
-  save('stayinko-favorites', favorites.includes(id) ? favorites.filter(item => item !== id) : [...favorites, id]);
-  event.target.textContent = read('stayinko-favorites').includes(id) ? t('Remove saved stay') : t('Save this stay');
+  const saved = !favorites.includes(id);
+  save('stayinko-favorites', saved ? [...favorites, id] : favorites.filter(item => item !== id));
+  event.target.textContent = saved ? t('Remove saved stay') : t('Save this stay');
+  import('./listing-data.js').then(({setFavorite}) => setFavorite(id, saved)).catch(() => {});
 });
 
 function sharedReplyEntry(row,postId,nested) {
@@ -2508,6 +2518,22 @@ document.addEventListener('click', event => {
 });
 
 document.addEventListener('submit', async event => {
+  const bookingForm = event.target.closest('[data-booking-request]');
+  if (bookingForm) {
+    event.preventDefault();
+    const output = bookingForm.querySelector('output');
+    const item = listings().find(listing => listing.id === bookingForm.dataset.id);
+    output.textContent = t('Sending…');
+    try {
+      const {requestBooking} = await import('./listing-data.js');
+      await requestBooking(item, {moveIn:bookingForm.elements.moveIn.value, months:bookingForm.elements.months.value});
+      output.textContent = t('Booking request sent. The host will reply in messages.');
+      bookingForm.reset();
+    } catch (error) {
+      output.textContent = t(error.message || 'Could not send the booking request. Please try again.');
+    }
+    return;
+  }
   const form = event.target.closest('[data-ai-ask]');
   if (!form) return;
   event.preventDefault();
