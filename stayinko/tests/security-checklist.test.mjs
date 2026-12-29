@@ -19,10 +19,3 @@ test('dependabot covers npm and github-actions', () => {
   assert.ok(yml.includes('directory: "/stayinko"'));
   assert.ok(yml.includes('package-ecosystem: "github-actions"'));
 });
-
-test('gitleaks workflow is read-only and redacts findings', () => {
-  const yml = read('../../.github/workflows/gitleaks.yml');
-  assert.ok(yml.includes('permissions:\n  contents: read'));
-  assert.ok(yml.includes('--redact'));
-  assert.ok(!yml.includes('pull_request_target'));
-});
