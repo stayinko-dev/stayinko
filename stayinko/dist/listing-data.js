@@ -42,6 +42,33 @@ export async function loadListings({owner = false, id = null, keyword = '', limi
     const reviews = new Map(reviewStatuses.map(review=>[review.id,review]));
     for (const row of rows) row.review = reviews.get(row.id);
   }
+  // Renewal listings (public.listings) live beside legacy housing_listings;
+  // merge active ones so home/detail/booking use one card shape.
+  if (!owner) {
+    let renewalQuery = client.from('listings')
+      .select('id,created_at,host_id,title,description,city,neighborhood,university,monthly_rent,deposit,is_no_deposit,stay_type,min_months,photo_paths')
+      .eq('status','active');
+    if (id) renewalQuery = renewalQuery.eq('id',id);
+    if (keyword) {
+      const term = keyword.replace(/[\\%_]/g,'\\$&').replaceAll('"','\\"');
+      renewalQuery = renewalQuery.or(['title','city','description','university','neighborhood'].map(column=>
+        `${column}.ilike."%${term}%"`).join(','));
+    }
+    const {data:renewal,error:renewalError} = await renewalQuery
+      .order('created_at',{ascending:false}).range(offset,offset+limit-1)
+      .abortSignal(AbortSignal.timeout(5500));
+    if (!renewalError && renewal) {
+      for (const row of renewal) rows.push({
+        id:row.id, created_at:row.created_at, name:row.title, city:row.city,
+        type:'stay', price:row.monthly_rent, deposit:row.deposit,
+        station:row.neighborhood || '', min_months:row.min_months,
+        university:row.university || '', description:row.description || '',
+        short_stay:row.stay_type === 'short', published:true,
+        photo_paths:[], photos:[], noDeposit:row.is_no_deposit,
+        shortStay:row.stay_type === 'short', renewal:true, host_id:row.host_id,
+      });
+    }
+  }
   rows.hasMore = data.length >= limit && !id;
   if (!user) return rows;
   const paths = [...new Set(rows.flatMap(row=>row.photo_paths))];
@@ -122,4 +149,28 @@ export async function setListingPublished(id,published) {
   if (!user) throw new Error('Log in to manage your listing.');
   const {error} = await client.from('housing_listings').update({published}).eq('id',id).select('id').single();
   if (error) throw new Error('Could not update visibility. Please try again.');
+}
+
+export async function requestBooking(listing, {moveIn = null, months = null} = {}) {
+  const {client,user} = await getConnection();
+  if (!user) throw new Error('Log in to request a booking.');
+  if (!listing?.renewal || !listing.host_id) throw new Error('Booking requests are available on verified stays.');
+  await client.from('users').upsert({id:user.id}, {onConflict:'id', ignoreDuplicates:true});
+  const {data,error} = await client.from('bookings').insert({
+    listing_id:listing.id, host_id:listing.host_id,
+    move_in:moveIn || null, months:months ? Number(months) : null,
+  }).select('id,status').single();
+  if (error) throw new Error('Could not send the booking request. Please try again.');
+  return data;
+}
+
+export async function setFavorite(listingId, saved) {
+  const {client,user} = await getConnection();
+  if (!user) return false;
+  await client.from('users').upsert({id:user.id}, {onConflict:'id', ignoreDuplicates:true});
+  const query = saved
+    ? client.from('favorites').upsert({listing_id:listingId}, {onConflict:'user_id,listing_id', ignoreDuplicates:true})
+    : client.from('favorites').delete().eq('listing_id',listingId);
+  const {error} = await query;
+  return !error;
 }
