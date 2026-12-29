@@ -65,7 +65,7 @@ export async function mountMyBookings(box) {
   box.innerHTML = bookings.map(booking => {
     const review = reviewByBooking.get(booking.id);
     const bundled = helpByBooking.get(booking.id) || [];
-    const canReview = !review && ['requested','accepted','completed'].includes(booking.status);
+    const canReview = !review && ['accepted','completed'].includes(booking.status);
     return `<article class="card booking-card">
       <h3>${esc(booking.listings?.title || t('Stay'))}</h3>
       <p>${esc(booking.listings?.city || '')} · ${t('Status')}: ${esc(booking.status)}`
