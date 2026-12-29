@@ -40,7 +40,7 @@ test('category labels exist in Korean', () => {
 test('FAB layout: 4-column nav, asset versions bumped', (t) => {
   assert.ok(css.includes('.primary-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}'));
   assert.ok(css.includes('.renewal-fab{position:fixed;right:1rem;bottom:5.5rem'));
-  assert.ok(home.includes('style.css?v=60') && home.includes('app.js?v=50'));
+  assert.ok(home.includes('style.css?v=60') && home.includes('app.js?v=51'));
   if (!sw) return t.skip('service-worker.js not in partial snapshot');
   assert.match(sw, /stayinko-v\d+/);
 });
