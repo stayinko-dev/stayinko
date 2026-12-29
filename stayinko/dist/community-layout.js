@@ -78,6 +78,7 @@ export function postTags(post) {
   return ['free-talk'];
 }
 export function renewalCategory(post) {
+  if (post?.renewal_hidden) return null;
   if (renewalCategories.includes(post?.renewal_category)) return post.renewal_category;
   if (renewalCategories.includes(post?.category)) return post.category;
   const kind = post?.post_details?.kind;
@@ -243,7 +244,7 @@ export function communityPostKind(post) {
 }
 
 export function communityPostUrl(post) {
-  const board = postBoard(post);
+  const board = renewalCategory(post) || 'info';
   const base = '/community/';
   return base+'?'+new URLSearchParams({cat:board,post:post.id})+
     '#thread-'+encodeURIComponent(post.id);

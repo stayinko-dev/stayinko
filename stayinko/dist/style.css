@@ -120,7 +120,7 @@ footer{border-top:1px solid var(--line);padding:3rem 0 1rem}
     inset:auto 0 0;
     z-index:8;
     display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-columns:repeat(4,minmax(0,1fr));
     gap:0;
     padding:.4rem max(.3rem, env(safe-area-inset-right)) calc(.4rem + env(safe-area-inset-bottom)) max(.3rem, env(safe-area-inset-left));
     background:var(--paper);
@@ -794,7 +794,7 @@ a.operator-stat:hover,a.operator-stat:focus-visible{border-color:var(--primary)}
  .main-layout>#content{grid-area:2/2;align-self:stretch;background:var(--paper);border-inline:1px solid var(--line)}
  .main-layout>.desktop-rail{display:block;grid-area:1/1/3/2;top:1rem;padding:.5rem 0 0}
  .main-layout.home-page>.desktop-rail,.main-layout>.discovery-rail{display:none}
- .main-layout .primary-nav{display:grid;position:fixed;inset:auto max(var(--gutter),calc((100% - var(--main-workspace)) / 2)) 0 auto;width:var(--main-width);z-index:8;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:.35rem;background:var(--surface);border:1px solid var(--line);border-radius:12px 12px 0 0}
+ .main-layout .primary-nav{display:grid;position:fixed;inset:auto max(var(--gutter),calc((100% - var(--main-workspace)) / 2)) 0 auto;width:var(--main-width);z-index:8;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:.35rem;background:var(--surface);border:1px solid var(--line);border-radius:12px 12px 0 0}
 }
 
 .auth-card .guest-browse{display:flex;margin-top:.85rem;width:100%;border-radius:12px;font-size:.875rem}
