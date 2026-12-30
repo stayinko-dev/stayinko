@@ -3,6 +3,16 @@ import {withBase} from './base-path.js';
 // 기본 영어보다 먼저 적용돼 한글이 뜨던 문제를 끊는다. 새 키에 저장된 선택만 존중한다.
 const storageKey = 'stayinko-interface-language-v2';
 const korean = {
+    "Filters":"필터",
+  "View comparison":"비교 보기",
+  "Added to comparison.":"비교에 담았어요.",
+  "Removed from comparison.":"비교에서 뺐어요.",
+  "Comparison cleared.":"비교를 비웠어요.",
+  "Saved to favorites.":"즐겨찾기에 저장했어요.",
+  "Removed from favorites.":"즐겨찾기에서 뺐어요.",
+  "View photo larger":"사진 크게 보기",
+  "Compare up to 3 stays":"숙소 최대 3개까지 비교",
+  "Sort stays":"숙소 정렬",
   "Compare":"비교 담기",
   "In comparison":"비교 중",
   "Compare stays":"숙소 비교",
