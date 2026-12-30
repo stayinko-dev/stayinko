@@ -259,3 +259,74 @@ body{font-family:Pretendard,-apple-system,"Segoe UI",sans-serif}
 .booking-quote strong{font-size:var(--text-4)}
 .booking-quote small{color:var(--ws-muted)}
 @media(prefers-reduced-motion:reduce){.checklist-bar>span{transition:none}}
+
+/* Reference B (listing exploration) + E (settlement steps).
+   B: big photo first, price on photo, filter chips, detail price + CTA.
+   E: numbered settlement stages with done/current state and progress.
+   Wabi-sabi tokens and 7 criteria above stay in force. */
+/* B — listing cards: photo leads, price sits on the photo */
+.renewal-home .grid{grid-template-columns:1fr}
+@media(min-width:640px){.renewal-home .grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.renewal-home .grid{grid-template-columns:repeat(3,1fr)}}
+.listing-media img{aspect-ratio:4/3}
+.listing-media::after{content:"";position:absolute;inset:auto 0 0;height:56px;
+  background:linear-gradient(180deg,transparent,rgb(20 14 8/.62));pointer-events:none}
+.listing-price{position:absolute;left:var(--space-2);bottom:var(--space-1);z-index:1;
+  color:#fff;font-size:var(--text-4);font-weight:900;letter-spacing:-.02em;
+  text-shadow:0 1px 8px rgb(0 0 0/.45);pointer-events:none}
+.listing-badge{background:var(--ws-accent);color:#fff}
+.listing-meta{display:flex;flex-wrap:wrap;gap:var(--space-1);margin-top:var(--space-1)}
+.listing-meta span{font-size:var(--text-1);font-weight:700;color:var(--ws-muted);
+  border:1px solid var(--ws-line);border-radius:var(--radius-pill);
+  padding:4px var(--space-1);cursor:default;pointer-events:none}
+.listing-meta .is-free{color:var(--ws-accent-dark);border-color:var(--ws-accent)}
+/* B — filter chips: one scrollable row, active chip gets a check */
+.home-quick-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:var(--space-1);
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.home-quick-chips::-webkit-scrollbar{display:none}
+.home-quick-chips .chip{flex:0 0 auto;white-space:nowrap}
+.home-quick-chips .chip.is-active::before{content:"✓";font-weight:900}
+/* B — property detail: big photo, price block, sticky booking CTA */
+.property-detail .listing-gallery{display:grid;gap:var(--space-1)}
+.property-detail .listing-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;
+  border-radius:var(--radius);display:block}
+@media(min-width:760px){.property-detail .listing-gallery{grid-template-columns:2fr 1fr}
+  .property-detail .listing-gallery img:first-child{grid-row:span 2;aspect-ratio:auto;height:100%}}
+.property-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-2);
+  margin:var(--space-2) 0}
+.property-price strong{font-size:var(--text-5);font-weight:900;letter-spacing:-.025em}
+.property-price span{color:var(--ws-muted);font-size:var(--text-2);font-weight:600}
+.property-price .is-free{color:var(--ws-accent-dark);font-weight:800}
+.property-cta{position:sticky;bottom:calc(var(--space-2) + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-3);
+  padding:var(--space-2);border:1px solid var(--ws-line);border-radius:var(--radius);
+  background:rgb(255 255 255/.96)}
+.property-cta strong{font-size:var(--text-4);font-weight:900;flex:1}
+.property-cta .button{flex:0 0 auto}
+/* E — settlement steps: numbered stepper, done/current, per-stage progress */
+.checklist-steps{display:flex;gap:0;margin:var(--space-3) 0;padding:0;list-style:none}
+.checklist-steps li{flex:1;display:grid;justify-items:center;gap:var(--space-1);
+  position:relative;text-align:center;font-size:var(--text-1);font-weight:700;
+  color:var(--ws-muted);cursor:default}
+.checklist-steps li::before{content:"";position:absolute;top:16px;left:-50%;width:100%;
+  height:2px;background:var(--ws-line)}
+.checklist-steps li:first-child::before{content:none}
+.checklist-steps li.is-done::before{background:var(--ws-accent)}
+.checklist-step-dot{position:relative;z-index:1;display:grid;place-items:center;
+  width:32px;height:32px;border-radius:50%;border:2px solid var(--ws-line);
+  background:var(--ws-bg);color:var(--ws-muted);font-size:var(--text-1);font-weight:900}
+.checklist-steps li.is-done{color:var(--ws-ink)}
+.checklist-steps li.is-done .checklist-step-dot{background:var(--ws-accent);
+  border-color:var(--ws-accent);color:#fff}
+.checklist-steps li.is-current{color:var(--ws-ink)}
+.checklist-steps li.is-current .checklist-step-dot{border-color:var(--ws-accent);
+  color:var(--ws-accent-dark);background:#fff}
+.checklist-progress strong{font-size:var(--text-4);font-weight:900}
+.checklist-percent{font-size:var(--text-2);font-weight:800;color:var(--ws-accent-dark)}
+.checklist-stage{border-top:1px solid var(--ws-line);padding-top:var(--space-2)}
+.checklist-stage-head{display:flex;align-items:baseline;gap:var(--space-2)}
+.checklist-stage-head h3{flex:1;margin:0}
+.checklist-stage-count{font-size:var(--text-1);font-weight:800;color:var(--ws-muted);cursor:default}
+.checklist-stage.is-done .checklist-stage-count{color:var(--ws-accent-dark)}
+.checklist-item.is-done strong{color:var(--ws-muted);text-decoration:line-through}
+@media(prefers-reduced-motion:reduce){.property-cta{position:static}}

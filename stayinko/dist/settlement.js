@@ -58,10 +58,21 @@ export async function mountSettlementChecklist(box) {
       <p>${t('From visa documents to your first clinic — one step at a time.')}</p>
       <p class="checklist-progress"><strong>${progress.done}/${progress.total}</strong>
         <span class="checklist-bar" role="progressbar" aria-valuenow="${progress.percent}"
-          aria-valuemin="0" aria-valuemax="100"><span style="width:${progress.percent}%"></span></span></p>
-      ${CHECKLIST_STAGES.map(stage => `<section class="checklist-stage">
-        <h3>${t(stage.title)}</h3>
-        ${stage.items.map(([key,title,detail,category]) => `<article class="checklist-item">
+          aria-valuemin="0" aria-valuemax="100"><span style="width:${progress.percent}%"></span></span>
+        <span class="checklist-percent">${progress.percent}%</span></p>
+      <ol class="checklist-steps">${CHECKLIST_STAGES.map((stage,index) => {
+        const stageDone = stage.items.every(([key]) => state[key]);
+        const isCurrent = !stageDone && CHECKLIST_STAGES.slice(0,index)
+          .every(prev => prev.items.every(([key]) => state[key]));
+        return `<li class="${stageDone ? 'is-done' : isCurrent ? 'is-current' : ''}"${isCurrent ? ' aria-current="step"' : ''}>
+          <span class="checklist-step-dot" aria-hidden="true">${stageDone ? '✓' : index + 1}</span>
+          <span>${t(stage.title)}</span></li>`;}).join('')}</ol>
+      ${CHECKLIST_STAGES.map(stage => {
+        const stageDoneCount = stage.items.filter(([key]) => state[key]).length;
+        return `<section class="checklist-stage${stageDoneCount === stage.items.length ? ' is-done' : ''}">
+        <div class="checklist-stage-head"><h3>${t(stage.title)}</h3>
+          <span class="checklist-stage-count">${stageDoneCount}/${stage.items.length}</span></div>
+        ${stage.items.map(([key,title,detail,category]) => `<article class="checklist-item${state[key] ? ' is-done' : ''}">
           <label><input type="checkbox" data-checklist-item="${key}" ${state[key] ? 'checked' : ''}>
             <span><strong>${t(title)}</strong><small>${t(detail)}</small></span></label>
           <nav aria-label="${esc(t(title))}">
@@ -70,7 +81,7 @@ export async function mountSettlementChecklist(box) {
             <a href="/community/?cat=question">${t('Ask AI')} ›</a>
           </nav>
         </article>`).join('')}
-      </section>`).join('')}
+      </section>`;}).join('')}
       <output aria-live="polite" data-checklist-output></output>`;
     box.querySelectorAll('[data-checklist-item]').forEach(input => {
       input.addEventListener('change', async () => {

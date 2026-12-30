@@ -485,7 +485,7 @@ function listingCards(items) {
   if (listingFailure) return `<div class="empty empty-state" role="status"><strong>${t('Could not load listings. Refresh to try again.')}</strong><div class="empty-actions"><button type="button" class="button outline" data-retry-load>${t('Try again')}</button></div></div>`;
   if (!items.length) return `<div class="empty"><strong>${t('No properties found')}</strong><p>${t('Try adjusting your filters or choosing another city.')}</p></div>`;
   const fallbackPhotos = ['/assets/city-seoul.jpg','/assets/generated-neighborhood.webp','/assets/city-busan.jpg','/assets/home-korea-explore.webp','/assets/community-life-explore.webp'];
-  return `<div class="grid">${items.map((item,index) => `<a class="card listing fx-reveal" href="/property?id=${encodeURIComponent(item.id)}"><span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">${item.deposit === 0 ? `<span class="listing-badge">${t('No deposit')}</span>` : ''}<span class="listing-price">₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</span></span><span class="listing-body"><h3>${escape(item.name)}</h3><p>${escape(item.city)}${item.university ? ' · ' + escape(item.university) : ''}</p></span></a>`).join('')}</div>`;
+  return `<div class="grid">${items.map((item,index) => `<a class="card listing fx-reveal" href="/property?id=${encodeURIComponent(item.id)}"><span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">${item.deposit === 0 || item.noDeposit ? `<span class="listing-badge">${t('No deposit')}</span>` : ''}<span class="listing-price">₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</span></span><span class="listing-body"><h3>${escape(item.name)}</h3><p>${escape(item.city)}${item.university ? ' · ' + escape(item.university) : ''}</p><span class="listing-meta">${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t(item.shortStay ? 'Short stay' : 'Long stay')}</span></span></span></a>`).join('')}</div>`;
 }
 
 const options = (values, selected = '') => values.map(([value, label]) =>
@@ -979,10 +979,10 @@ function homePage() {
       <h1 class="board-home-title">${t('Find a stay. Get settled in Korea.')}</h1>
       <p class="board-tagline">${t('Verified stays and local help for international students and long-term residents.')}</p>
       <nav class="home-quick-chips" aria-label="${t('Quick filters')}">
-        <a class="chip${noDeposit ? ' is-active' : ''}" href="./?noDeposit=1">${t('No deposit')}</a>
-        <a class="chip${city === 'Seoul' ? ' is-active' : ''}" href="./?city=Seoul">${t('Seoul')}</a>
-        <a class="chip${stayType === 'long' ? ' is-active' : ''}" href="./?stayType=long">${t('Long stay')}</a>
-        <a class="chip${stayType === 'short' ? ' is-active' : ''}" href="./?stayType=short">${t('Short stay')}</a>
+        <a class="chip${noDeposit ? ' is-active' : ''}" aria-pressed="${noDeposit}" href="./?noDeposit=1">${t('No deposit')}</a>
+        <a class="chip${city === 'Seoul' ? ' is-active' : ''}" aria-pressed="${city === 'Seoul'}" href="./?city=Seoul">${t('Seoul')}</a>
+        <a class="chip${stayType === 'long' ? ' is-active' : ''}" aria-pressed="${stayType === 'long'}" href="./?stayType=long">${t('Long stay')}</a>
+        <a class="chip${stayType === 'short' ? ' is-active' : ''}" aria-pressed="${stayType === 'short'}" href="./?stayType=short">${t('Short stay')}</a>
         <a class="chip" href="/help/">${t('Settlement help')}</a>
       </nav>
     </div>
@@ -1184,17 +1184,17 @@ function property() {
   if (listingFailure) return section(title(t('Listing unavailable'),t('Refresh to try again.')) + `<div class="empty-actions"><button type="button" class="button outline" data-retry-load>${t('Try again')}</button></div>`);
   const item = listings().find(listing => listing.id === params.get('id'));
   if (!item) return missing();
-  return section(`${title(item.name, item.city)}<div class="card listing">
+  return section(`${title(item.name, item.city)}<div class="card listing property-detail">
     ${item.photos?.length ? `<div class="listing-gallery">${item.photos.map((src,index)=>`<img src="${escape(src)}" alt="${escape(item.name)} ${t('Photo')} ${index+1}" loading="${index ? 'lazy' : 'eager'}"${index ? '' : ' fetchpriority="high"'} decoding="async">`).join('')}</div>` :
       item.photo_paths?.length ? `<p><a href="/login/">${t('Log in')}</a>${t(' to view listing photos.')}</p>` : ''}
-    <h3>₩${Number(item.price).toLocaleString()}${language === 'ko' ? '/월' : '/month'}</h3><p>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()} · ${t('Minimum stay')} ${Number(item.min_months) || ''}${language === 'ko' ? '개월' : ' month(s)'}</p>
+    <p class="property-price"><strong>₩${Number(item.price).toLocaleString()}${language === 'ko' ? '/월' : '/month'}</strong>${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t('Minimum stay')} ${Number(item.min_months) || ''}${language === 'ko' ? '개월' : ' month(s)'}</span></p>
     ${item.station ? `<p>${t('Nearest station')}: ${escape(item.station)}</p>` : ''}
     <p>${escape(item.description)}</p><div class="buttons">
     <button class="button outline" type="button" data-report-kind="listing" data-report-id="${escape(item.id)}">${t('Report listing')}</button>
     <button class="button" data-favorite="${escape(item.id)}">${read('stayinko-favorites').includes(item.id) ? t('Remove saved stay') : t('Save this stay')}</button>
     ${link('/messages/?listing='+encodeURIComponent(item.id),t('Message host'),'outline')}
     </div>
-    ${item.renewal ? `<form class="form" data-booking-request data-id="${escape(item.id)}" data-rent="${Number(item.price) || 0}" data-deposit="${Number(item.deposit) || 0}">
+    ${item.renewal ? `<form class="form" id="booking-request" data-booking-request data-id="${escape(item.id)}" data-rent="${Number(item.price) || 0}" data-deposit="${Number(item.deposit) || 0}">
       <h3>${t('Request booking')}</h3>
       <label>${t('Move-in date')}<input name="moveIn" type="date"></label>
       <label>${t('Months')}<input name="months" type="number" min="1" max="36" inputmode="numeric"></label>
@@ -1203,6 +1203,7 @@ function property() {
       <button class="button">${t('Request booking')}</button>
       <output aria-live="polite"></output>
     </form>` : ''}
+    ${item.renewal ? `<div class="property-cta"><strong>₩${Number(item.price).toLocaleString()}${language === 'ko' ? '/월' : '/month'}</strong><a class="button" href="#booking-request">${t('Request booking')}</a></div>` : ''}
     </div>`);
 }
 
