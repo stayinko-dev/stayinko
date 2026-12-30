@@ -2,7 +2,7 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://stayinko.github.io/stayinko/sitemap.xml
+Sitemap: https://stayinko.pages.dev/sitemap.xml
 
 # Private and account pages.
 Disallow: /stayinko/operator

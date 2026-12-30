@@ -480,12 +480,43 @@ let ownListings = null;
 let listingFailure = false;
 let listingsLoaded = false;
 const listings = () => serverListings;
+// Compare (max 3) + recently viewed stays, local only.
+const compareIds = () => read('stayinko-compare').filter(id => typeof id === 'string').slice(0,3);
+const recentIds = () => read('stayinko-recent-stays').filter(id => typeof id === 'string').slice(0,8);
+function recordRecentStay(id) {
+  if (!id) return;
+  save('stayinko-recent-stays', [id, ...recentIds().filter(item => item !== id)].slice(0,8));
+}
+function compareSection() {
+  const items = compareIds().map(id => listings().find(item => item.id === id)).filter(Boolean);
+  if (!items.length) return '';
+  const row = (label, value) => `<tr><th scope="row">${t(label)}</th>${items.map(item => `<td>${value(item)}</td>`).join('')}</tr>`;
+  return `<section class="compare-stays" aria-label="${t('Compare stays')}">
+    <div class="home-section-head"><h2>${t('Compare stays')}</h2><button type="button" class="chip" data-compare-clear>${t('Clear comparison')}</button></div>
+    <div class="compare-scroll"><table class="compare-table"><thead><tr><th scope="col"></th>${items.map(item => `<th scope="col"><a href="/property?id=${encodeURIComponent(item.id)}">${escape(item.name)}</a> <button type="button" class="chip compare-remove" data-compare="${escape(item.id)}" aria-label="${t('Remove from comparison')}">×</button></th>`).join('')}</tr></thead>
+    <tbody>
+    ${row('Monthly rent', item => `₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}`)}
+    ${row('Deposit', item => item.deposit === 0 || item.noDeposit ? t('No deposit') : `₩${Number(item.deposit).toLocaleString()}`)}
+    ${row('City', item => escape(item.city || ''))}
+    ${row('Stay length', item => t(item.shortStay ? 'Short stay' : 'Long stay'))}
+    ${row('No deposit', item => item.deposit === 0 || item.noDeposit ? t('Yes') : t('No'))}
+    </tbody></table></div>
+    ${items.length < 2 ? `<p class="post-meta">${t('Add one more stay to compare side by side.')}</p>` : ''}
+  </section>`;
+}
+function recentSection() {
+  const items = recentIds().map(id => listings().find(item => item.id === id)).filter(Boolean).slice(0,4);
+  if (!items.length) return '';
+  return `<div class="home-section-head"><h2>${t('Recently viewed')}</h2></div>${listingCards(items)}`;
+}
+
 
 function listingCards(items) {
   if (listingFailure) return `<div class="empty empty-state" role="status"><strong>${t('Could not load listings. Refresh to try again.')}</strong><div class="empty-actions"><button type="button" class="button outline" data-retry-load>${t('Try again')}</button></div></div>`;
   if (!items.length) return `<div class="empty"><strong>${t('No properties found')}</strong><p>${t('Try adjusting your filters or choosing another city.')}</p></div>`;
   const fallbackPhotos = ['/assets/city-seoul.jpg','/assets/generated-neighborhood.webp','/assets/city-busan.jpg','/assets/home-korea-explore.webp','/assets/community-life-explore.webp'];
-  return `<div class="grid">${items.map((item,index) => `<a class="card listing fx-reveal" href="/property?id=${encodeURIComponent(item.id)}"><span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">${item.deposit === 0 || item.noDeposit ? `<span class="listing-badge">${t('No deposit')}</span>` : ''}<span class="listing-price">₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</span></span><span class="listing-body"><h3>${escape(item.name)}</h3><p>${escape(item.city)}${item.university ? ' · ' + escape(item.university) : ''}</p><span class="listing-meta">${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t(item.shortStay ? 'Short stay' : 'Long stay')}</span></span></span></a>`).join('')}</div>`;
+  const compared = compareIds();
+  return `<div class="grid">${items.map((item,index) => `<article class="card listing fx-reveal"><a class="listing-link" href="/property?id=${encodeURIComponent(item.id)}"><span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">${item.deposit === 0 || item.noDeposit ? `<span class="listing-badge">${t('No deposit')}</span>` : ''}<span class="listing-price">₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</span></span><span class="listing-body"><h3>${escape(item.name)}</h3><p>${escape(item.city)}${item.university ? ' · ' + escape(item.university) : ''}</p><span class="listing-meta">${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t(item.shortStay ? 'Short stay' : 'Long stay')}</span></span></span></a><button type="button" class="chip compare-toggle" data-compare="${escape(item.id)}" aria-pressed="${compared.includes(item.id)}">${compared.includes(item.id) ? t('In comparison') : t('Compare')}</button></article>`).join('')}</div>`;
 }
 
 const options = (values, selected = '') => values.map(([value, label]) =>
@@ -1009,6 +1040,8 @@ function homePage() {
     ${communityLoading && !listingsLoaded
       ? `<div class="page-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div>`
       : listingCards(found.slice(0, 12))}
+    ${compareSection()}
+    ${recentSection()}
     <section class="qr-guide fx-reveal" aria-label="${t('Digital guidebook')}">
       <div class="qr-guide-photo"><img src="/assets/city-seoul.jpg" alt="${t('Seoul')}" loading="lazy" decoding="async"></div>
       <div class="qr-guide-body">
@@ -1022,7 +1055,7 @@ function homePage() {
           <a class="qr-guide-card" href="/help/"><span aria-hidden="true">✦</span><strong>${t('Contact us')}</strong><span class="qr-guide-arrow" aria-hidden="true">›</span></a>
         </div>
       </div>
-      <a class="qr-guide-qr" href="https://stayinko.github.io/stayinko/" aria-label="StayInKo"><svg viewBox="0 0 33 33" role="img" aria-label="QR code to StayInKo" xmlns="http://www.w3.org/2000/svg"><rect width="33" height="33" fill="#fff"/><path d="M2 2h7v1h-7zM11 2h4v1h-4zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h2v1h-2zM24 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM17 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM12 4h3v1h-3zM17 4h1v1h-1zM19 4h2v1h-2zM22 4h1v1h-1zM24 4h1v1h-1zM26 4h3v1h-3zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM15 5h1v1h-1zM21 5h2v1h-2zM24 5h1v1h-1zM26 5h3v1h-3zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM11 6h2v1h-2zM14 6h1v1h-1zM16 6h2v1h-2zM19 6h2v1h-2zM24 6h1v1h-1zM26 6h3v1h-3zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h2v1h-2zM14 7h1v1h-1zM17 7h6v1h-6zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h7v1h-7zM11 9h3v1h-3zM15 9h1v1h-1zM19 9h1v1h-1zM2 10h1v1h-1zM5 10h1v1h-1zM7 10h2v1h-2zM10 10h2v1h-2zM16 10h3v1h-3zM21 10h1v1h-1zM23 10h1v1h-1zM25 10h1v1h-1zM3 11h3v1h-3zM9 11h1v1h-1zM11 11h1v1h-1zM14 11h2v1h-2zM18 11h1v1h-1zM22 11h3v1h-3zM27 11h1v1h-1zM30 11h1v1h-1zM2 12h5v1h-5zM8 12h3v1h-3zM12 12h1v1h-1zM14 12h3v1h-3zM18 12h1v1h-1zM20 12h3v1h-3zM24 12h6v1h-6zM2 13h3v1h-3zM6 13h2v1h-2zM10 13h1v1h-1zM14 13h2v1h-2zM20 13h2v1h-2zM26 13h1v1h-1zM28 13h2v1h-2zM3 14h2v1h-2zM7 14h3v1h-3zM11 14h2v1h-2zM16 14h4v1h-4zM23 14h3v1h-3zM27 14h1v1h-1zM29 14h2v1h-2zM4 15h3v1h-3zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM15 15h2v1h-2zM21 15h3v1h-3zM3 16h1v1h-1zM5 16h1v1h-1zM8 16h2v1h-2zM15 16h2v1h-2zM18 16h1v1h-1zM22 16h2v1h-2zM26 16h5v1h-5zM3 17h2v1h-2zM6 17h2v1h-2zM10 17h1v1h-1zM12 17h3v1h-3zM18 17h4v1h-4zM23 17h3v1h-3zM27 17h1v1h-1zM29 17h1v1h-1zM2 18h1v1h-1zM5 18h2v1h-2zM8 18h1v1h-1zM10 18h2v1h-2zM13 18h1v1h-1zM15 18h1v1h-1zM17 18h1v1h-1zM19 18h2v1h-2zM22 18h2v1h-2zM29 18h1v1h-1zM4 19h1v1h-1zM10 19h3v1h-3zM15 19h2v1h-2zM18 19h2v1h-2zM23 19h3v1h-3zM27 19h1v1h-1zM30 19h1v1h-1zM2 20h1v1h-1zM5 20h2v1h-2zM8 20h1v1h-1zM10 20h2v1h-2zM13 20h2v1h-2zM16 20h1v1h-1zM19 20h1v1h-1zM26 20h1v1h-1zM29 20h2v1h-2zM4 21h1v1h-1zM6 21h2v1h-2zM9 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h7v1h-7zM29 21h2v1h-2zM2 22h1v1h-1zM5 22h1v1h-1zM8 22h2v1h-2zM13 22h1v1h-1zM17 22h2v1h-2zM22 22h5v1h-5zM28 22h1v1h-1zM10 23h1v1h-1zM13 23h1v1h-1zM16 23h1v1h-1zM18 23h5v1h-5zM26 23h1v1h-1zM28 23h3v1h-3zM2 24h7v1h-7zM11 24h1v1h-1zM14 24h1v1h-1zM18 24h3v1h-3zM22 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM29 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM16 25h2v1h-2zM20 25h1v1h-1zM22 25h1v1h-1zM26 25h4v1h-4zM2 26h1v1h-1zM4 26h3v1h-3zM8 26h1v1h-1zM11 26h1v1h-1zM13 26h2v1h-2zM17 26h1v1h-1zM19 26h1v1h-1zM22 26h5v1h-5zM29 26h2v1h-2zM2 27h1v1h-1zM4 27h3v1h-3zM8 27h1v1h-1zM10 27h1v1h-1zM12 27h4v1h-4zM19 27h2v1h-2zM22 27h1v1h-1zM24 27h1v1h-1zM26 27h4v1h-4zM2 28h1v1h-1zM4 28h3v1h-3zM8 28h1v1h-1zM14 28h1v1h-1zM19 28h1v1h-1zM21 28h2v1h-2zM26 28h3v1h-3zM30 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h2v1h-2zM15 29h1v1h-1zM17 29h1v1h-1zM19 29h1v1h-1zM21 29h2v1h-2zM24 29h1v1h-1zM26 29h1v1h-1zM29 29h1v1h-1zM2 30h7v1h-7zM10 30h3v1h-3zM14 30h1v1h-1zM19 30h1v1h-1zM21 30h4v1h-4zM26 30h1v1h-1zM29 30h1v1h-1z" fill="#211d19"/></svg><span>stayinko.github.io/stayinko</span></a>
+      <a class="qr-guide-qr" href="https://stayinko.pages.dev/" aria-label="StayInKo"><svg viewBox="0 0 33 33" role="img" aria-label="QR code to StayInKo" xmlns="http://www.w3.org/2000/svg"><rect width="33" height="33" fill="#fff"/><path d="M2 2h7v1h-7zM10 2h3v1h-3zM17 2h1v1h-1zM20 2h1v1h-1zM24 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h2v1h-2zM15 3h1v1h-1zM17 3h2v1h-2zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM11 4h7v1h-7zM21 4h2v1h-2zM24 4h1v1h-1zM26 4h3v1h-3zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM18 5h2v1h-2zM21 5h1v1h-1zM24 5h1v1h-1zM26 5h3v1h-3zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h3v1h-3zM15 6h2v1h-2zM18 6h1v1h-1zM21 6h2v1h-2zM24 6h1v1h-1zM26 6h3v1h-3zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h4v1h-4zM17 7h1v1h-1zM20 7h1v1h-1zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h7v1h-7zM15 9h3v1h-3zM20 9h1v1h-1zM22 9h1v1h-1zM3 10h7v1h-7zM13 10h1v1h-1zM15 10h1v1h-1zM17 10h2v1h-2zM20 10h1v1h-1zM25 10h2v1h-2zM30 10h1v1h-1zM2 11h3v1h-3zM6 11h2v1h-2zM9 11h1v1h-1zM11 11h3v1h-3zM15 11h2v1h-2zM18 11h4v1h-4zM23 11h2v1h-2zM26 11h1v1h-1zM30 11h1v1h-1zM4 12h1v1h-1zM7 12h2v1h-2zM10 12h1v1h-1zM13 12h1v1h-1zM16 12h1v1h-1zM20 12h1v1h-1zM23 12h3v1h-3zM2 13h2v1h-2zM7 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM13 13h2v1h-2zM21 13h4v1h-4zM26 13h2v1h-2zM29 13h1v1h-1zM2 14h1v1h-1zM5 14h1v1h-1zM7 14h2v1h-2zM10 14h1v1h-1zM12 14h1v1h-1zM17 14h3v1h-3zM22 14h2v1h-2zM25 14h1v1h-1zM28 14h3v1h-3zM2 15h2v1h-2zM5 15h1v1h-1zM11 15h1v1h-1zM14 15h3v1h-3zM18 15h7v1h-7zM26 15h2v1h-2zM30 15h1v1h-1zM2 16h1v1h-1zM6 16h1v1h-1zM8 16h2v1h-2zM11 16h4v1h-4zM19 16h1v1h-1zM22 16h1v1h-1zM24 16h2v1h-2zM2 17h6v1h-6zM11 17h3v1h-3zM15 17h1v1h-1zM17 17h1v1h-1zM19 17h3v1h-3zM23 17h2v1h-2zM26 17h2v1h-2zM29 17h2v1h-2zM2 18h4v1h-4zM8 18h3v1h-3zM12 18h4v1h-4zM18 18h1v1h-1zM22 18h1v1h-1zM25 18h1v1h-1zM27 18h2v1h-2zM30 18h1v1h-1zM2 19h3v1h-3zM7 19h1v1h-1zM10 19h1v1h-1zM13 19h2v1h-2zM16 19h2v1h-2zM19 19h8v1h-8zM29 19h2v1h-2zM2 20h1v1h-1zM5 20h4v1h-4zM10 20h2v1h-2zM15 20h1v1h-1zM17 20h2v1h-2zM20 20h1v1h-1zM22 20h1v1h-1zM24 20h4v1h-4zM2 21h1v1h-1zM17 21h1v1h-1zM22 21h1v1h-1zM24 21h4v1h-4zM30 21h1v1h-1zM2 22h1v1h-1zM4 22h5v1h-5zM10 22h1v1h-1zM12 22h1v1h-1zM15 22h3v1h-3zM19 22h1v1h-1zM22 22h5v1h-5zM28 22h3v1h-3zM10 23h2v1h-2zM15 23h2v1h-2zM18 23h1v1h-1zM20 23h3v1h-3zM26 23h2v1h-2zM29 23h2v1h-2zM2 24h7v1h-7zM10 24h2v1h-2zM13 24h1v1h-1zM17 24h2v1h-2zM20 24h3v1h-3zM24 24h1v1h-1zM26 24h1v1h-1zM29 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM10 25h5v1h-5zM21 25h2v1h-2zM26 25h2v1h-2zM30 25h1v1h-1zM2 26h1v1h-1zM4 26h3v1h-3zM8 26h1v1h-1zM10 26h4v1h-4zM15 26h2v1h-2zM20 26h1v1h-1zM22 26h7v1h-7zM30 26h1v1h-1zM2 27h1v1h-1zM4 27h3v1h-3zM8 27h1v1h-1zM10 27h1v1h-1zM14 27h6v1h-6zM21 27h3v1h-3zM25 27h1v1h-1zM27 27h1v1h-1zM2 28h1v1h-1zM4 28h3v1h-3zM8 28h1v1h-1zM10 28h2v1h-2zM13 28h1v1h-1zM16 28h1v1h-1zM19 28h1v1h-1zM21 28h9v1h-9zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h3v1h-3zM14 29h3v1h-3zM18 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM26 29h2v1h-2zM29 29h1v1h-1zM2 30h7v1h-7zM12 30h3v1h-3zM19 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM26 30h1v1h-1zM28 30h1v1h-1z" fill="#211d19"/></svg><span>stayinko.pages.dev</span></a>
     </section>
   </div>`);
 }
@@ -1184,6 +1217,7 @@ function property() {
   if (listingFailure) return section(title(t('Listing unavailable'),t('Refresh to try again.')) + `<div class="empty-actions"><button type="button" class="button outline" data-retry-load>${t('Try again')}</button></div>`);
   const item = listings().find(listing => listing.id === params.get('id'));
   if (!item) return missing();
+  recordRecentStay(item.id);
   return section(`${title(item.name, item.city)}<div class="card listing property-detail">
     ${item.photos?.length ? `<div class="listing-gallery">${item.photos.map((src,index)=>`<img src="${escape(src)}" alt="${escape(item.name)} ${t('Photo')} ${index+1}" loading="${index ? 'lazy' : 'eager'}"${index ? '' : ' fetchpriority="high"'} decoding="async">`).join('')}</div>` :
       item.photo_paths?.length ? `<p><a href="/login/">${t('Log in')}</a>${t(' to view listing photos.')}</p>` : ''}
@@ -2422,6 +2456,17 @@ content.addEventListener('click', async event => {
     }
     return;
   }
+  const compareButton = event.target.closest('[data-compare]');
+  if (compareButton) {
+    const cid = compareButton.dataset.compare;
+    const current = compareIds();
+    if (current.includes(cid)) save('stayinko-compare', current.filter(item => item !== cid));
+    else if (current.length >= 3) { window.alert(t('You can compare up to 3 stays.')); return; }
+    else save('stayinko-compare', [...current, cid]);
+    location.reload();
+    return;
+  }
+  if (event.target.closest('[data-compare-clear]')) { save('stayinko-compare', []); location.reload(); return; }
   const id = event.target.closest('[data-favorite]')?.dataset.favorite;
   if (!id) return;
   const favorites = read('stayinko-favorites');

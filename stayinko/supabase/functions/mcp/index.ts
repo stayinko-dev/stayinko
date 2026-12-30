@@ -8,6 +8,7 @@ import {createClient} from 'jsr:@supabase/supabase-js@2';
 // MCP clients are not browsers and send no Origin, so they are unaffected.
 const ALLOWED_ORIGINS = new Set([
   'https://stayinko.github.io',
+  'https://stayinko.pages.dev',
   'http://localhost:4173',
   'http://127.0.0.1:4173',
 ]);
