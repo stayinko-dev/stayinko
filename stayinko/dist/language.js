@@ -3,6 +3,9 @@ import {withBase} from './base-path.js';
 // 기본 영어보다 먼저 적용돼 한글이 뜨던 문제를 끊는다. 새 키에 저장된 선택만 존중한다.
 const storageKey = 'stayinko-interface-language-v2';
 const korean = {
+  "Booking steps":"예약 단계",
+  "Dates":"날짜",
+  "Confirm":"확인",
     "Filters":"필터",
   "View comparison":"비교 보기",
   "Added to comparison.":"비교에 담았어요.",

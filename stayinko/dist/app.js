@@ -7,6 +7,11 @@ import {installBasePath,stripBase,withBase} from './base-path.js';
 import {bundleHelpFields} from './booking-reviews.js';
 import './fx.js';
 
+// Lucide-style inline icons (ISC license paths, no CDN).
+const lucidePaths={home:'M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M9 21v-6h6v6',heart:'M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z',message:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z',user:'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3',sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14M15 6v14',calendar:'M8 2v4M16 2v4M3 8h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z',bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0',bookmark:'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z',scale:'M12 3v18M5 7l7-4 7 4M3 13l2-6 2 6a3.5 3.5 0 0 1-4 0Zm14 0 2-6 2 6a3.5 3.5 0 0 1-4 0ZM8 21h8'};
+const lucide=(name,size=20)=>`<svg class="lucide-icon" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${lucidePaths[name]||''}"></path></svg>`;
+
+
 installBasePath();
 
 const content = document.querySelector('#content');
@@ -63,12 +68,13 @@ if (!path.startsWith('/operator') && !['/login','/signup'].includes(path)) {
   if (nav && !nav.querySelector('[data-create-plus]')) {
     // 정적 HTML의 옛 하단 메뉴(홈·검색·메시지·MY)를 새 구조로 바꾼다:
     // 메모리 · 룸 · +(글·사진·동영상) · 커뮤니티 · 설정
-    const navIcon = path => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"></path></svg>`;
+    
+    const navIcon = name => lucide(name,22); const _oldNavIcon = path => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"></path></svg>`;
     nav.innerHTML =
-      `<a data-nav="home" href="./">${navIcon('M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-6h4v6')}<span>${t('Home')}</span></a>`
-      + `<a data-nav="help" href="help/">${navIcon('M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21Z')}<span>${t('Help')}</span></a>`
-      + `<a data-nav="community" href="community/?cat=question">${navIcon('M8 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-3 3z')}<span>${t('Community')}</span></a>`
-      + `<a data-nav="my" href="my/">${navIcon('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 9a8 8 0 0 1 16 0')}<span>${t('My')}</span></a>`;
+      `<a data-nav="home" href="./">${navIcon('home')}<span>${t('Home')}</span></a>`
+      + `<a data-nav="help" href="help/">${navIcon('heart')}<span>${t('Help')}</span></a>`
+      + `<a data-nav="community" href="community/?cat=question">${navIcon('message')}<span>${t('Community')}</span></a>`
+      + `<a data-nav="my" href="my/">${navIcon('user')}<span>${t('My')}</span></a>`;
     for (const item of nav.querySelectorAll('[data-nav]')) {
       if (item.dataset.nav === currentSection) item.setAttribute('aria-current','page');
     }
@@ -636,7 +642,7 @@ function listingCards(items, carousel = false) {
   if (!items.length) return `<div class="empty"><strong>${t('No properties found')}</strong><p>${t('Try adjusting your filters or choosing another city.')}</p></div>`;
   const fallbackPhotos = ['/assets/city-seoul.jpg','/assets/generated-neighborhood.webp','/assets/city-busan.jpg','/assets/home-korea-explore.webp','/assets/community-life-explore.webp'];
   const compared = compareIds();
-  return `<div class="grid${carousel ? ' listing-carousel' : ''}"${carousel ? ` tabindex="0" aria-label="${t('Recommended stays')}"` : ''}>${items.map((item,index) => `<article class="card listing fx-reveal"><a class="listing-link" href="/property?id=${encodeURIComponent(item.id)}"><span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">${item.deposit === 0 || item.noDeposit ? `<span class="listing-badge">${t('No deposit')}</span>` : ''}<span class="listing-price">₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</span></span><span class="listing-body"><h3>${escape(item.name)}</h3><p>${escape(item.city)}${item.university ? ' · ' + escape(item.university) : ''}</p><span class="listing-meta">${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t(item.shortStay ? 'Short stay' : 'Long stay')}</span></span></span></a><button type="button" class="chip compare-toggle" data-compare="${escape(item.id)}" aria-pressed="${compared.includes(item.id)}" title="${t('Compare up to 3 stays')}">${compared.includes(item.id) ? t('In comparison') : t('Compare')}</button></article>`).join('')}</div>`;
+  return `<div class="grid${carousel ? ' listing-carousel' : ''}"${carousel ? ` tabindex="0" aria-label="${t('Recommended stays')}"` : ''}>${items.map((item,index) => `<article class="card listing fx-reveal"><a class="listing-link" href="/property?id=${encodeURIComponent(item.id)}"><span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">${item.deposit === 0 || item.noDeposit ? `<span class="listing-badge">${t('No deposit')}</span>` : ''}<span class="listing-price">₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</span></span><span class="listing-body"><h3>${escape(item.name)}</h3><p>${escape(item.city)}${item.university ? ' · ' + escape(item.university) : ''}</p><span class="listing-meta">${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t(item.shortStay ? 'Short stay' : 'Long stay')}</span></span></span></a><button type="button" class="chip compare-toggle" data-compare="${escape(item.id)}" aria-pressed="${compared.includes(item.id)}" title="${t('Compare up to 3 stays')}">${lucide('scale',16)}${compared.includes(item.id) ? t('In comparison') : t('Compare')}</button></article>`).join('')}</div>`;
 }
 
 const options = (values, selected = '') => values.map(([value, label]) =>
@@ -1384,7 +1390,7 @@ function property() {
     ${link('/messages/?listing='+encodeURIComponent(item.id),t('Message host'),'outline')}
     </div></div>
     ${item.renewal ? `<aside class="property-booking"><form class="form" id="booking-request" data-booking-request data-id="${escape(item.id)}" data-rent="${Number(item.price) || 0}" data-deposit="${Number(item.deposit) || 0}" data-min-months="${Math.max(1, Number(item.min_months) || 1)}">
-      <h3>${t('Request booking')}</h3>
+      <h3>${t('Request booking')}</h3><ol class="booking-steps" aria-label="${t('Booking steps')}"><li class="is-current">${lucide('calendar',16)}<span>1. ${t('Dates')}</span></li><li>${lucide('heart',16)}<span>2. ${t('Help')}</span></li><li>${lucide('bookmark',16)}<span>3. ${t('Confirm')}</span></li></ol>
       <p class="post-meta">${t('Minimum stay')}: ${Math.max(1, Number(item.min_months) || 1)} ${t('month(s)')}</p>
       <div data-booking-calendar>${bookingCalendar()}</div>
       <label>${t('Move-in date')}<input name="moveIn" type="date" min="${new Date().toISOString().slice(0,10)}" required></label>
