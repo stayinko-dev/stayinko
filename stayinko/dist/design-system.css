@@ -341,3 +341,90 @@ body{font-family:Pretendard,-apple-system,"Segoe UI",sans-serif}
 .compare-table th,.compare-table td{padding:var(--space-1) var(--space-2);text-align:left;border-bottom:1px solid var(--ws-line);vertical-align:top}
 .compare-table thead th{font-size:var(--text-3)}
 .compare-remove{min-height:32px;padding:0 var(--space-1)}
+
+/* UI pattern selection pass: only gaps that fit this app.
+   Adopted here: sticky filter toolbar, carousel + scroll snap,
+   drawer/modal (filter + compare), photo lightbox, sort dropdown,
+   weak glass on header/toolbar/bottom tab only, desktop split detail.
+   Already present (not duplicated): hero, responsive, cards, bento,
+   tabs, accordion, dropdown menu, tooltip, toast, skeleton,
+   hover, scroll reveal + stagger, smooth transitions, micro-interactions.
+   Excluded: sidebar (mobile app, bottom tabs already), strong parallax
+   (performance/motion sickness; hero keeps its slow zoom only). */
+header{background:rgb(250 247 242/.88);backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px)}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap}
+/* Sticky toolbar: quick filters + sort stay reachable while scrolling */
+.sticky-toolbar{position:sticky;top:calc(var(--header-height,56px) + var(--space-1));
+  z-index:15;display:flex;align-items:center;gap:var(--space-1);
+  overflow-x:auto;padding:var(--space-1);margin:var(--space-3) 0 var(--space-2);
+  border:1px solid var(--ws-line);border-radius:var(--radius);
+  background:rgb(250 247 242/.88);backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);scrollbar-width:none;
+  scroll-snap-type:x proximity}
+.sticky-toolbar::-webkit-scrollbar{display:none}
+.sticky-toolbar .chip{flex:0 0 auto;scroll-snap-align:start;background:#fff}
+.sort-dropdown{flex:0 0 auto;margin-left:auto}
+.sort-dropdown select{min-height:var(--tap);border:1px solid var(--ws-line);
+  border-radius:var(--radius-pill);background:#fff;padding:0 var(--space-2);
+  font-size:var(--text-1);font-weight:700;cursor:pointer}
+/* Carousel: recommended/recent snap sideways on mobile, grid on desktop */
+@media(max-width:639px){
+  .renewal-home .grid.listing-carousel{display:flex;overflow-x:auto;
+    scroll-snap-type:x mandatory;gap:var(--grid);
+    padding-bottom:var(--space-1);scrollbar-width:none;
+    -webkit-overflow-scrolling:touch}
+  .renewal-home .grid.listing-carousel::-webkit-scrollbar{display:none}
+  .renewal-home .grid.listing-carousel .card.listing{flex:0 0 84%;
+    scroll-snap-align:start}
+}
+/* Drawer/modal: bottom sheet on mobile, centered modal on desktop */
+dialog.ui-drawer{border:1px solid var(--ws-line);border-radius:var(--radius);
+  background:var(--ws-bg);color:var(--ws-ink);padding:var(--grid);
+  width:min(720px,calc(100% - 32px));max-height:calc(100dvh - 64px);overflow:auto}
+dialog.ui-drawer::backdrop{background:rgb(33 29 25/.45)}
+.ui-drawer-head{display:flex;align-items:center;justify-content:space-between;
+  gap:var(--space-2);margin-bottom:var(--space-2)}
+.ui-drawer-head h2{font-size:var(--text-4)}
+.drawer-filters{display:grid;gap:var(--space-2)}
+.compare-actions{display:flex;gap:var(--space-1);flex-wrap:wrap}
+@media(max-width:700px){
+  dialog.ui-drawer{margin:auto auto 0;width:100%;max-width:none;
+    border-radius:var(--radius) var(--radius) 0 0;
+    padding-bottom:calc(var(--grid) + env(safe-area-inset-bottom))}
+  dialog.ui-drawer::before{content:"";display:block;width:40px;height:4px;
+    margin:0 auto var(--space-2);border-radius:var(--radius-pill);
+    background:var(--ws-line)}
+  @starting-style{dialog.ui-drawer[open]{transform:translateY(100%)}}
+  dialog.ui-drawer[open]{transition:transform .28s ease,opacity .2s ease}
+}
+/* Photo lightbox */
+.gallery-photo{display:block;width:100%;padding:0;border:0;background:none;
+  cursor:zoom-in;border-radius:var(--radius);overflow:hidden}
+.gallery-photo img{width:100%}
+dialog.lightbox{border:0;padding:0;background:transparent;
+  width:min(960px,calc(100% - 32px))}
+dialog.lightbox::backdrop{background:rgb(20 14 8/.82)}
+dialog.lightbox img{width:100%;max-height:calc(100dvh - 96px);
+  object-fit:contain;border-radius:var(--radius)}
+dialog.lightbox .chip{position:absolute;top:var(--space-1);right:var(--space-1);
+  background:#fff;min-width:var(--tap);justify-content:center}
+/* Split detail: gallery/content left, booking panel sticky right (desktop) */
+@media(min-width:1024px){
+  .property-split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);
+    gap:var(--space-4);align-items:start}
+  .property-booking{position:sticky;
+    top:calc(var(--header-height,56px) + var(--space-2));
+    border:1px solid var(--ws-line);border-radius:var(--radius);
+    background:#fff;padding:var(--grid)}
+  .property-booking .property-cta{position:static}
+}
+/* Helper skeleton + micro-interactions */
+.helper-skeleton .skeleton-card{aspect-ratio:4/3}
+.compare-toggle:active,.sticky-toolbar .chip:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){
+  dialog.ui-drawer[open]{transition:none}
+  .compare-toggle:active,.sticky-toolbar .chip:active{transform:none}
+  .renewal-home .grid.listing-carousel{scroll-snap-type:none}
+}

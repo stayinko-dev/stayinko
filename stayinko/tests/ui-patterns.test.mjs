@@ -8,8 +8,10 @@ test('fitting UI patterns are present', () => {
   assert.ok(js.includes('IntersectionObserver'));
   assert.ok(js.includes('stayinkoToast'));
 });
-test('no glassmorphism or parallax', () => {
-  assert.ok(!css.includes('backdrop-filter'));
+test('glass stays weak and parallax stays out', () => {
+  const design = readFileSync(new URL('../dist/design-system.css', import.meta.url), 'utf8');
+  assert.ok(design.includes('backdrop-filter:blur(12px)'));
+  assert.ok(!design.includes('.parallax'));
 });
 test('tooltip, drawer and dropdown patterns are present', () => {
   for (const token of ['[data-tooltip]::after', 'dropdown-in', 'scroll-snap-type:x proximity', 'dialog.post-editor::before']) assert.ok(css.includes(token), token);

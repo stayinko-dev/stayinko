@@ -491,32 +491,37 @@ function compareSection() {
   const items = compareIds().map(id => listings().find(item => item.id === id)).filter(Boolean);
   if (!items.length) return '';
   const row = (label, value) => `<tr><th scope="row">${t(label)}</th>${items.map(item => `<td>${value(item)}</td>`).join('')}</tr>`;
-  return `<section class="compare-stays" aria-label="${t('Compare stays')}">
-    <div class="home-section-head"><h2>${t('Compare stays')}</h2><button type="button" class="chip" data-compare-clear>${t('Clear comparison')}</button></div>
-    <div class="compare-scroll"><table class="compare-table"><thead><tr><th scope="col"></th>${items.map(item => `<th scope="col"><a href="/property?id=${encodeURIComponent(item.id)}">${escape(item.name)}</a> <button type="button" class="chip compare-remove" data-compare="${escape(item.id)}" aria-label="${t('Remove from comparison')}">×</button></th>`).join('')}</tr></thead>
+  const table = `<div class="compare-scroll"><table class="compare-table"><thead><tr><th scope="col"></th>${items.map(item => `<th scope="col"><a href="/property?id=${encodeURIComponent(item.id)}">${escape(item.name)}</a> <button type="button" class="chip compare-remove" data-compare="${escape(item.id)}" aria-label="${t('Remove from comparison')}">×</button></th>`).join('')}</tr></thead>
     <tbody>
     ${row('Monthly rent', item => `₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}`)}
     ${row('Deposit', item => item.deposit === 0 || item.noDeposit ? t('No deposit') : `₩${Number(item.deposit).toLocaleString()}`)}
     ${row('City', item => escape(item.city || ''))}
     ${row('Stay length', item => t(item.shortStay ? 'Short stay' : 'Long stay'))}
     ${row('No deposit', item => item.deposit === 0 || item.noDeposit ? t('Yes') : t('No'))}
-    </tbody></table></div>
+    </tbody></table></div>`;
+  return `<section class="compare-stays" aria-label="${t('Compare stays')}">
+    <div class="home-section-head"><h2>${t('Compare stays')}</h2><span class="compare-actions"><button type="button" class="chip" data-open-dialog="compare-dialog">${t('View comparison')}</button><button type="button" class="chip" data-compare-clear>${t('Clear comparison')}</button></span></div>
+    ${table}
     ${items.length < 2 ? `<p class="post-meta">${t('Add one more stay to compare side by side.')}</p>` : ''}
+    <dialog class="ui-drawer" id="compare-dialog" aria-label="${t('Compare stays')}">
+      <div class="ui-drawer-head"><h2>${t('Compare stays')}</h2><button type="button" class="chip" data-close-dialog>${t('Close')}</button></div>
+      ${table}
+    </dialog>
   </section>`;
 }
 function recentSection() {
   const items = recentIds().map(id => listings().find(item => item.id === id)).filter(Boolean).slice(0,4);
   if (!items.length) return '';
-  return `<div class="home-section-head"><h2>${t('Recently viewed')}</h2></div>${listingCards(items)}`;
+  return `<div class="home-section-head"><h2>${t('Recently viewed')}</h2></div>${listingCards(items,true)}`;
 }
 
 
-function listingCards(items) {
+function listingCards(items, carousel = false) {
   if (listingFailure) return `<div class="empty empty-state" role="status"><strong>${t('Could not load listings. Refresh to try again.')}</strong><div class="empty-actions"><button type="button" class="button outline" data-retry-load>${t('Try again')}</button></div></div>`;
   if (!items.length) return `<div class="empty"><strong>${t('No properties found')}</strong><p>${t('Try adjusting your filters or choosing another city.')}</p></div>`;
   const fallbackPhotos = ['/assets/city-seoul.jpg','/assets/generated-neighborhood.webp','/assets/city-busan.jpg','/assets/home-korea-explore.webp','/assets/community-life-explore.webp'];
   const compared = compareIds();
-  return `<div class="grid">${items.map((item,index) => `<article class="card listing fx-reveal"><a class="listing-link" href="/property?id=${encodeURIComponent(item.id)}"><span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">${item.deposit === 0 || item.noDeposit ? `<span class="listing-badge">${t('No deposit')}</span>` : ''}<span class="listing-price">₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</span></span><span class="listing-body"><h3>${escape(item.name)}</h3><p>${escape(item.city)}${item.university ? ' · ' + escape(item.university) : ''}</p><span class="listing-meta">${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t(item.shortStay ? 'Short stay' : 'Long stay')}</span></span></span></a><button type="button" class="chip compare-toggle" data-compare="${escape(item.id)}" aria-pressed="${compared.includes(item.id)}">${compared.includes(item.id) ? t('In comparison') : t('Compare')}</button></article>`).join('')}</div>`;
+  return `<div class="grid${carousel ? ' listing-carousel' : ''}"${carousel ? ` tabindex="0" aria-label="${t('Recommended stays')}"` : ''}>${items.map((item,index) => `<article class="card listing fx-reveal"><a class="listing-link" href="/property?id=${encodeURIComponent(item.id)}"><span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">${item.deposit === 0 || item.noDeposit ? `<span class="listing-badge">${t('No deposit')}</span>` : ''}<span class="listing-price">₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</span></span><span class="listing-body"><h3>${escape(item.name)}</h3><p>${escape(item.city)}${item.university ? ' · ' + escape(item.university) : ''}</p><span class="listing-meta">${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t(item.shortStay ? 'Short stay' : 'Long stay')}</span></span></span></a><button type="button" class="chip compare-toggle" data-compare="${escape(item.id)}" aria-pressed="${compared.includes(item.id)}" title="${t('Compare up to 3 stays')}">${compared.includes(item.id) ? t('In comparison') : t('Compare')}</button></article>`).join('')}</div>`;
 }
 
 const options = (values, selected = '') => values.map(([value, label]) =>
@@ -1036,10 +1041,33 @@ function homePage() {
     <a class="help-banner" href="/help/"><span class="help-banner-icon" aria-hidden="true">✦</span><span class="help-banner-text"><strong><mark class="fx-highlight">${t('New in Korea?')}</mark></strong>
       <span>${t('Airport, hospital, paperwork and translation help, plus an arrival settlement package.')}</span></span>
       <span class="help-banner-arrow" aria-hidden="true">›</span></a>
+    <nav class="sticky-toolbar" aria-label="${t('Quick filters')}">
+      <button type="button" class="chip" data-open-dialog="filter-dialog">${t('Filters')}</button>
+      <a class="chip${noDeposit ? ' is-active' : ''}" href="./?noDeposit=1">${t('No deposit')}</a>
+      <a class="chip${city === 'Seoul' ? ' is-active' : ''}" href="./?city=Seoul">${t('Seoul')}</a>
+      <a class="chip${stayType === 'long' ? ' is-active' : ''}" href="./?stayType=long">${t('Long stay')}</a>
+      <form class="sort-dropdown" method="get" action="./">
+        ${['keyword','city','maxPrice','stayType','university','noDeposit'].map(name => params.get(name) ? `<input type="hidden" name="${name}" value="${escape(params.get(name))}">` : '').join('')}
+        <label><span class="visually-hidden">${t('Sort stays')}</span><select name="sort" data-sort-dropdown aria-label="${t('Sort stays')}">${options([['newest',t('Newest first')],['priceAsc',t('Lowest rent first')],['priceDesc',t('Highest rent first')]],sort)}</select></label>
+      </form>
+    </nav>
+    <dialog class="ui-drawer" id="filter-dialog" aria-label="${t('Filters')}">
+      <div class="ui-drawer-head"><h2>${t('Filters')}</h2><button type="button" class="chip" data-close-dialog>${t('Close')}</button></div>
+      <form class="renewal-filters drawer-filters" method="get" action="./">
+        <label>${t('Keyword')}<input name="keyword" type="search" maxlength="100" value="${escape(params.get('keyword'))}" placeholder="${t('Try Seoul or Hanyang University')}"></label>
+        <label>${t('City')}<select name="city"><option value="">${t('All cities')}</option>${cityOptions(city)}</select></label>
+        <label>${t('Max monthly rent (KRW)')}<input name="maxPrice" type="number" min="0" step="10000" inputmode="numeric" value="${escape(params.get('maxPrice'))}"></label>
+        <label>${t('Stay length')}<select name="stayType"><option value="">${t('Short and long')}</option>${options([['short',t('Short stay')],['long',t('Long stay')]],stayType)}</select></label>
+        <label>${t('University')}<input name="university" maxlength="80" value="${escape(params.get('university'))}"></label>
+        <label class="room-filter-check"><span><input type="checkbox" name="noDeposit" value="1"${noDeposit ? ' checked' : ''}> ${t('No deposit')}</span></label>
+        <label>${t('Sort stays')}<select name="sort">${options([['newest',t('Newest first')],['priceAsc',t('Lowest rent first')],['priceDesc',t('Highest rent first')]],sort)}</select></label>
+        <button class="button">${t('Search stays')}</button>
+      </form>
+    </dialog>
     <div class="home-section-head"><h2>${t('Recommended stays')}</h2>${found.length ? `<span class="home-section-count" data-count="${found.length}">0</span>` : ''}</div>
     ${communityLoading && !listingsLoaded
       ? `<div class="page-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div>`
-      : listingCards(found.slice(0, 12))}
+      : listingCards(found.slice(0, 12), true)}
     ${compareSection()}
     ${recentSection()}
     <section class="qr-guide fx-reveal" aria-label="${t('Digital guidebook')}">
@@ -1087,7 +1115,7 @@ function helpPage() {
       <details><summary>${t('Is it safe?')}</summary><p>${t('Helpers are verified, contact stays in the app, and you get a report after every visit.')}</p></details>
       <details><summary>${t('Can I bundle help with a stay?')}</summary><p>${t('Yes — add airport, paperwork, hospital or translation help when you request a stay.')}</p></details>
     </div>
-    <h2>${t('Verified helpers')}</h2><div data-helper-directory><output aria-live="polite">${t('Loading…')}</output></div>
+    <h2>${t('Verified helpers')}</h2><div data-helper-directory><div class="page-skeleton helper-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div></div>
     <div data-helper-apply><output aria-live="polite">${t('Loading…')}</output></div>
     <h2>${t('Helpers by region')}</h2>
     <form class="search" method="get" action="/help/">
@@ -1218,17 +1246,17 @@ function property() {
   const item = listings().find(listing => listing.id === params.get('id'));
   if (!item) return missing();
   recordRecentStay(item.id);
-  return section(`${title(item.name, item.city)}<div class="card listing property-detail">
-    ${item.photos?.length ? `<div class="listing-gallery">${item.photos.map((src,index)=>`<img src="${escape(src)}" alt="${escape(item.name)} ${t('Photo')} ${index+1}" loading="${index ? 'lazy' : 'eager'}"${index ? '' : ' fetchpriority="high"'} decoding="async">`).join('')}</div>` :
+  return section(`${title(item.name, item.city)}<div class="card listing property-detail"><div class="property-split"><div class="property-main">
+    ${item.photos?.length ? `<div class="listing-gallery">${item.photos.map((src,index)=>`<button type="button" class="gallery-photo" data-lightbox="${escape(src)}" aria-label="${t('View photo larger')}"><img src="${escape(src)}" alt="${escape(item.name)} ${t('Photo')} ${index+1}" loading="${index ? 'lazy' : 'eager'}"${index ? '' : ' fetchpriority="high"'} decoding="async"></button>`).join('')}</div>` :
       item.photo_paths?.length ? `<p><a href="/login/">${t('Log in')}</a>${t(' to view listing photos.')}</p>` : ''}
     <p class="property-price"><strong>₩${Number(item.price).toLocaleString()}${language === 'ko' ? '/월' : '/month'}</strong>${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t('Minimum stay')} ${Number(item.min_months) || ''}${language === 'ko' ? '개월' : ' month(s)'}</span></p>
     ${item.station ? `<p>${t('Nearest station')}: ${escape(item.station)}</p>` : ''}
     <p>${escape(item.description)}</p><div class="buttons">
     <button class="button outline" type="button" data-report-kind="listing" data-report-id="${escape(item.id)}">${t('Report listing')}</button>
-    <button class="button" data-favorite="${escape(item.id)}">${read('stayinko-favorites').includes(item.id) ? t('Remove saved stay') : t('Save this stay')}</button>
+    <button class="button" data-favorite="${escape(item.id)}" title="${t('Save this stay')}">${read('stayinko-favorites').includes(item.id) ? t('Remove saved stay') : t('Save this stay')}</button>
     ${link('/messages/?listing='+encodeURIComponent(item.id),t('Message host'),'outline')}
-    </div>
-    ${item.renewal ? `<form class="form" id="booking-request" data-booking-request data-id="${escape(item.id)}" data-rent="${Number(item.price) || 0}" data-deposit="${Number(item.deposit) || 0}">
+    </div></div>
+    ${item.renewal ? `<aside class="property-booking"><form class="form" id="booking-request" data-booking-request data-id="${escape(item.id)}" data-rent="${Number(item.price) || 0}" data-deposit="${Number(item.deposit) || 0}">
       <h3>${t('Request booking')}</h3>
       <label>${t('Move-in date')}<input name="moveIn" type="date"></label>
       <label>${t('Months')}<input name="months" type="number" min="1" max="36" inputmode="numeric"></label>
@@ -1237,8 +1265,8 @@ function property() {
       <button class="button">${t('Request booking')}</button>
       <output aria-live="polite"></output>
     </form>` : ''}
-    ${item.renewal ? `<div class="property-cta"><strong>₩${Number(item.price).toLocaleString()}${language === 'ko' ? '/월' : '/month'}</strong><a class="button" href="#booking-request">${t('Request booking')}</a></div>` : ''}
-    </div>`);
+    ${item.renewal ? `<div class="property-cta"><strong>₩${Number(item.price).toLocaleString()}${language === 'ko' ? '/월' : '/month'}</strong><a class="button" href="#booking-request">${t('Request booking')}</a></div></aside>` : ''}
+    </div></div>`);
 }
 
 function operatorLoginPage() {
@@ -2337,7 +2365,7 @@ content.addEventListener('click', async event => {
           return;
         }
         await navigator.clipboard.writeText(url);
-        status.textContent = t('Link copied.');
+        status.textContent = t('Link copied.'); window.stayinkoToast?.(t('Link copied.'));
       } catch (error) {
         if (error.name === 'AbortError') return;
         const link = document.createElement('a');
@@ -2460,19 +2488,22 @@ content.addEventListener('click', async event => {
   if (compareButton) {
     const cid = compareButton.dataset.compare;
     const current = compareIds();
-    if (current.includes(cid)) save('stayinko-compare', current.filter(item => item !== cid));
-    else if (current.length >= 3) { window.alert(t('You can compare up to 3 stays.')); return; }
-    else save('stayinko-compare', [...current, cid]);
+    let toastMessage;
+    if (current.includes(cid)) { save('stayinko-compare', current.filter(item => item !== cid)); toastMessage = t('Removed from comparison.'); }
+    else if (current.length >= 3) { window.stayinkoToast?.(t('You can compare up to 3 stays.')); return; }
+    else { save('stayinko-compare', [...current, cid]); toastMessage = t('Added to comparison.'); }
+    try { sessionStorage.setItem('stayinko-toast', toastMessage); } catch {}
     location.reload();
     return;
   }
-  if (event.target.closest('[data-compare-clear]')) { save('stayinko-compare', []); location.reload(); return; }
+  if (event.target.closest('[data-compare-clear]')) { save('stayinko-compare', []); try { sessionStorage.setItem('stayinko-toast', t('Comparison cleared.')); } catch {} location.reload(); return; }
   const id = event.target.closest('[data-favorite]')?.dataset.favorite;
   if (!id) return;
   const favorites = read('stayinko-favorites');
   const saved = !favorites.includes(id);
   save('stayinko-favorites', saved ? [...favorites, id] : favorites.filter(item => item !== id));
   event.target.textContent = saved ? t('Remove saved stay') : t('Save this stay');
+  window.stayinkoToast?.(t(saved ? 'Saved to favorites.' : 'Removed from favorites.'));
   import('./listing-data.js').then(({setFavorite}) => setFavorite(id, saved)).catch(() => {});
 });
 
@@ -2725,7 +2756,7 @@ if (['/alerts','/messages','/direct-messages','/my','/profile'].includes(path)) 
   }, { rootMargin: '0px 0px -6% 0px' });
   // Tooltip: move title to data-tooltip on icon buttons (aria-label
   // already names them) so only the styled tooltip shows.
-  const tagTooltips = () => document.querySelectorAll('.post-icon[title],.header-icon[title],.post-more summary[title]').forEach(el => {
+  const tagTooltips = () => document.querySelectorAll('.post-icon[title],.header-icon[title],.post-more summary[title],.compare-toggle[title],[data-favorite][title]').forEach(el => {
     el.dataset.tooltip = el.title; el.removeAttribute('title');
   });
   // Dropdown: one post-more menu at a time; outside tap / Escape closes.
@@ -2745,4 +2776,31 @@ if (['/alerts','/messages','/direct-messages','/my','/profile'].includes(path)) 
   };
   tag();
   new MutationObserver(tag).observe(document.getElementById('content') || document.body, { childList: true, subtree: true });
+  // Toast queued before a reload (compare add/remove/clear).
+  try {
+    const queued = sessionStorage.getItem('stayinko-toast');
+    if (queued) { sessionStorage.removeItem('stayinko-toast'); setTimeout(() => window.stayinkoToast(queued), 60); }
+  } catch {}
+  // Drawer/modal dialogs + sort dropdown + photo lightbox.
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-open-dialog]');
+    if (opener) { document.getElementById(opener.dataset.openDialog)?.showModal(); return; }
+    if (event.target.closest('[data-close-dialog]')) { event.target.closest('dialog')?.close(); return; }
+    if (event.target.matches?.('dialog.ui-drawer,dialog.lightbox')) { event.target.close(); return; }
+    const photo = event.target.closest('[data-lightbox]');
+    if (photo) {
+      let box = document.querySelector('dialog.lightbox');
+      if (!box) {
+        box = document.createElement('dialog'); box.className = 'lightbox';
+        box.innerHTML = '<img alt=""><button type="button" class="chip" data-close-dialog>×</button>';
+        document.body.append(box);
+      }
+      const img = box.querySelector('img');
+      img.src = photo.dataset.lightbox; img.alt = photo.querySelector('img')?.alt || '';
+      box.showModal();
+    }
+  });
+  document.addEventListener('change', event => {
+    if (event.target.matches?.('[data-sort-dropdown]')) event.target.form?.requestSubmit();
+  });
 })();
