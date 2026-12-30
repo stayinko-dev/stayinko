@@ -32,6 +32,22 @@ export function bookingActions(booking, userId) {
   return [];
 }
 
+export const WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+export function helperAvailability(helper) {
+  const days = (helper?.available_weekdays || []).map(Number)
+    .filter(day => day >= 0 && day <= 6);
+  return [...new Set(days)].sort((a,b) => a - b);
+}
+export function helperDateError(preferredAt, availableWeekdays, now = new Date()) {
+  if (!preferredAt) return '';
+  const when = new Date(preferredAt);
+  if (Number.isNaN(when.getTime())) return 'Choose a valid date and time.';
+  if (when < now) return 'Preferred date and time cannot be in the past.';
+  const days = (availableWeekdays || []).map(Number).filter(day => day >= 0 && day <= 6);
+  if (days.length && !days.includes(when.getDay()))
+    return 'This helper is not available on that weekday.';
+  return '';
+}
 export function helperReviewSummary(reviews, helperId) {
   const mine = (reviews || []).filter(r => r.helper_id === helperId && Number(r.rating) >= 1);
   const average = mine.length ? mine.reduce((sum,r) => sum + Number(r.rating),0) / mine.length : null;
@@ -231,7 +247,7 @@ export async function mountHelperDirectory(box, region = '') {
   const {client,user} = await clientAndUser();
   if (!client) { box.innerHTML = `<p>${t('Helpers are temporarily unavailable.')}</p>`; return; }
   let query = client.from('helper_profiles')
-    .select('user_id,display_name,bio,regions,categories,languages,hourly_rate_krw,verified')
+    .select('user_id,display_name,bio,regions,categories,languages,hourly_rate_krw,verified,available_weekdays')
     .eq('active',true).eq('verified',true).limit(24);
   const {data:helpers,error} = await query;
   if (error) { box.innerHTML = `<p>${t('Helpers are temporarily unavailable.')}</p>`; return; }
@@ -259,6 +275,9 @@ export async function mountHelperDirectory(box, region = '') {
         <p><strong>${t('Languages')}</strong> ${esc((h.languages || []).join(', ') || '—')}</p>
         <p><strong>${t('Help categories')}</strong> ${esc((h.categories || []).map(c => t(categoryLabels[c] || c)).join(' · ') || '—')}</p>
         <p><strong>${t('Hourly rate')}</strong> ${h.hourly_rate_krw ? `₩${Number(h.hourly_rate_krw).toLocaleString()}${interfaceLanguage() === 'ko' ? '/시간' : '/hour'}` : '—'}</p>
+        <p><strong>${t('Available weekdays')}</strong> ${helperAvailability(h).length
+          ? helperAvailability(h).map(day => `<span class="chip weekday-chip">${t(WEEKDAYS[day])}</span>`).join(' ')
+          : t('Ask for availability')}</p>
         ${h.bio ? `<p>${esc(h.bio)}</p>` : ''}
         <p><strong>${t('Reviews')}</strong> ${summary.count
           ? `★ ${summary.average.toFixed(1)} (${summary.count})` : t('No reviews yet')}</p>
@@ -270,12 +289,14 @@ export async function mountHelperDirectory(box, region = '') {
       + `${h.hourly_rate_krw ? ` · ₩${Number(h.hourly_rate_krw).toLocaleString()}${interfaceLanguage() === 'ko' ? '/시간' : '/hour'}` : ''}</p>
       <p>${(h.categories || []).map(c => esc(t(categoryLabels[c] || c))).join(' · ')}</p>
       <button class="button" type="button" data-request-helper="${esc(h.user_id)}"
-        data-helper-name="${esc(h.display_name || '')}" data-hourly-rate="${Number(h.hourly_rate_krw) || 0}">${t('Request this helper')}</button>
+        data-helper-name="${esc(h.display_name || '')}" data-hourly-rate="${Number(h.hourly_rate_krw) || 0}"
+        data-available-weekdays="${helperAvailability(h).join(',')}">${t('Request this helper')}</button>
     </article>`; }).join('')}</div>
     <form class="form card" data-direct-help hidden>
       <h3 data-direct-help-title></h3>
       <input type="hidden" name="helperId">
       <input type="hidden" name="helperRate">
+      <input type="hidden" name="helperWeekdays">
       <label>${t('Category')}<select name="category" required>
         ${HELP_CATEGORIES.map(c => `<option value="${c}">${t(categoryLabels[c])}</option>`).join('')}
       </select></label>
@@ -301,6 +322,7 @@ export async function mountHelperDirectory(box, region = '') {
       form.hidden = false;
       form.elements.helperId.value = button.dataset.requestHelper;
       form.elements.helperRate.value = button.dataset.hourlyRate || '';
+      form.elements.helperWeekdays.value = button.dataset.availableWeekdays || '';
       updateHelpQuote();
       form.querySelector('[data-direct-help-title]').textContent =
         `${t('Request help from')} ${button.dataset.helperName}`;
@@ -325,6 +347,9 @@ export async function mountHelperDirectory(box, region = '') {
       output.innerHTML = `${t('Log in to request help.')} <a href="/login/">${t('Log in')}</a>`;
       return;
     }
+    const dateError = helperDateError(form.elements.preferredAt.value,
+      form.elements.helperWeekdays.value.split(',').filter(Boolean));
+    if (dateError) { output.textContent = t(dateError); return; }
     if (form.elements.helperId.value === user.id) {
       output.textContent = t('You cannot request help from yourself.');
       return;
@@ -361,6 +386,8 @@ export function helperApplicationPayload(form, existing = null) {
     languages: split(form.languages),
     categories: categories.length ? categories : ['other'],
     hourly_rate_krw: Number.isFinite(rate) && rate > 0 ? Math.min(Math.round(rate), 1000000) : null,
+    available_weekdays: [...new Set((form.availableWeekdays || []).map(Number)
+      .filter(day => day >= 0 && day <= 6))].sort((a,b) => a - b),
     // Pending until an operator verifies; DB trigger also enforces this.
     verified: Boolean(existing?.verified),
     active: Boolean(existing?.verified && existing?.active),
@@ -385,7 +412,7 @@ export async function mountHelperApply(box) {
     return;
   }
   const {data:existing} = await client.from('helper_profiles')
-    .select('user_id,display_name,bio,regions,categories,languages,hourly_rate_krw,verified,active')
+    .select('user_id,display_name,bio,regions,categories,languages,hourly_rate_krw,verified,active,available_weekdays')
     .eq('user_id',user.id).maybeSingle();
   const status = helperApplicationStatus(existing);
   const statusText = {
@@ -408,6 +435,12 @@ export async function mountHelperApply(box) {
             ${(existing?.categories || []).includes(c) ? 'checked' : ''}>
           ${t(categoryLabels[c])}</span></label>`).join('')}
       </fieldset>
+      <fieldset><legend>${t('Available weekdays')}</legend>
+        ${WEEKDAYS.map((day,index) => `<label class="room-filter-check"><span>
+          <input type="checkbox" name="availableWeekdays" value="${index}"
+            ${(existing?.available_weekdays || []).includes(index) ? 'checked' : ''}>
+          ${t(day)}</span></label>`).join('')}
+      </fieldset>
       <label>${t('Hourly rate (KRW)')}<input name="hourlyRate" type="number" min="0"
         max="1000000" step="1000" inputmode="numeric" required
         value="${esc(existing?.hourly_rate_krw || '')}"></label>
@@ -425,6 +458,7 @@ export async function mountHelperApply(box) {
       regions:form.elements.regions.value,
       languages:form.elements.languages.value,
       categories:[...form.querySelectorAll('input[name="categories"]:checked')].map(i => i.value),
+      availableWeekdays:[...form.querySelectorAll('input[name="availableWeekdays"]:checked')].map(i => i.value),
       hourlyRate:form.elements.hourlyRate.value,
       bio:form.elements.bio.value,
     }, existing);
