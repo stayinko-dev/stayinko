@@ -429,3 +429,68 @@ export async function mountMemberProfile(container) {
     }
   });
 }
+
+export function profileCompleteness(profile) {
+  const checks = [
+    ['Nickname', Boolean(profile?.nickname)],
+    ['Profile photo', Boolean(profile?.photo_path)],
+    ['About you', Boolean(profile?.bio?.trim())],
+    ['City', Boolean(profile?.city?.trim())],
+    ['Country', Boolean(profile?.country?.trim())],
+    ['Preferred language', Boolean(profile?.language)],
+    ['Interests', Boolean(profile?.interests?.length)],
+  ];
+  const done = checks.filter(([,ok])=>ok).length;
+  return {percent: Math.round(done / checks.length * 100),
+    missing: checks.filter(([,ok])=>!ok).map(([label])=>label)};
+}
+
+export async function mountProfileCompleteness(container, cityForm) {
+  const output = container.querySelector('output');
+  try {
+    const client = await createDataClient();
+    const savedCity = (()=>{ try { return localStorage.getItem('stayinko-my-city') || ''; } catch { return ''; } })();
+    if (cityForm && savedCity) cityForm.elements.city.value = savedCity;
+    cityForm?.addEventListener('submit', async event => {
+      event.preventDefault();
+      const city = cityForm.elements.city.value.trim().slice(0,60);
+      const note = cityForm.querySelector('output');
+      try { localStorage.setItem('stayinko-my-city', city); } catch {}
+      try {
+        const {data:{session}} = client ? await client.auth.getSession() : {data:{session:null}};
+        if (client && session) {
+          const {error} = await client.from('member_profiles').update({city}).eq('member_id',session.user.id);
+          if (error) throw error;
+        }
+        note.textContent = t('City saved.');
+        void mountProfileCompleteness(container, null);
+      } catch { note.textContent = t('Saved on this device. Log in to sync your city.'); }
+    });
+    if (!client) { output.textContent = t('Log in to complete your profile.'); return; }
+    const {data:{session}} = await client.auth.getSession();
+    if (!session) { output.textContent = t('Log in to complete your profile.'); return; }
+    const {data:profile} = await client.from('member_profiles')
+      .select('nickname,bio,country,city,language,interests,photo_path')
+      .eq('member_id',session.user.id).maybeSingle();
+    const merged = {...profile, city: profile?.city || savedCity};
+    const {percent, missing} = profileCompleteness(merged);
+    container.replaceChildren();
+    const head = document.createElement('p');
+    head.innerHTML = `<strong>${t('Profile completeness')} ${percent}%</strong>`;
+    const bar = document.createElement('div');
+    bar.className = 'completeness-bar'; bar.setAttribute('role','progressbar');
+    bar.setAttribute('aria-valuenow', String(percent));
+    bar.setAttribute('aria-valuemin','0'); bar.setAttribute('aria-valuemax','100');
+    const fill = document.createElement('span'); fill.style.width = percent + '%';
+    bar.append(fill);
+    container.append(head, bar);
+    if (missing.length) {
+      const hint = document.createElement('p');
+      hint.textContent = t('Still missing: {items}').replace('{items}', missing.map(label=>t(label)).join(', '));
+      const link = document.createElement('a');
+      link.href = '/profile/'; link.className = 'button outline'; link.textContent = t('Complete profile');
+      container.append(hint, link);
+    }
+    if (cityForm && merged.city && !cityForm.elements.city.value) cityForm.elements.city.value = merged.city;
+  } catch { output.textContent = t('Could not load profile completeness.'); }
+}

@@ -193,10 +193,22 @@ export async function mountAlerts(container) {
   markAll.hidden = true;
   const controls = node('div','','buttons');
   controls.append(refresh,markAll);
+  let alertFilter = 'all';
+  const filterBar = node('div','','alert-filter-tabs');
+  filterBar.setAttribute('role','tablist');
+  const filterButtons = [['all',t('All')],['unread',t('Unread')]].map(([value,label])=>{
+    const button = node('button',label,'chip');
+    button.type='button'; button.dataset.alertFilter=value;
+    button.setAttribute('aria-pressed', String(value===alertFilter));
+    button.addEventListener('click',()=>{ alertFilter=value;
+      for (const b of filterButtons) b.setAttribute('aria-pressed',String(b.dataset.alertFilter===value));
+      void load(); });
+    filterBar.append(button); return button;
+  });
   const more = node('button',t('Load more'),'button outline load-more');
   more.type = 'button';
   more.hidden = true;
-  container.append(controls,list,more);
+  container.append(controls,filterBar,list,more);
   let offset = 0;
   const seen = new Set();
   mountAlertPreferences(container,client);
@@ -246,9 +258,11 @@ export async function mountAlerts(container) {
           actions);
         list.replaceChildren(empty);
       } else if (append) {
-        list.append(...rows.filter(row=>!seen.has(row.id)).map(card));
+        list.append(...rows.filter(row=>!seen.has(row.id) && (alertFilter==='all' || !row.read_at)).map(card));
       } else {
-        list.replaceChildren(...rows.map(card));
+        const visible = rows.filter(row=>alertFilter==='all' || !row.read_at);
+        list.replaceChildren(...(visible.length ? visible.map(card)
+          : [node('p',t('No unread notifications.'),'empty')]));
       }
       for (const row of rows) seen.add(row.id);
       const counts = await refreshUnreadBadges(client);
