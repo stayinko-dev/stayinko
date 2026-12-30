@@ -698,7 +698,7 @@ function postComposer(board, category) {
         ${editing?.media?.length ? `<p>${editing.media.length} ${t('existing attachments')}</p>
           <label><span><input type="checkbox" name="replaceAttachments"> ${t('Remove existing attachments')}</span></label>
           <p>${t('Select new files as well to replace the existing attachments.')}</p>` : ''}
-        <p data-media-selection aria-live="polite"></p>
+        <div class="media-preview" data-media-preview aria-live="polite"></div><p data-media-selection aria-live="polite"></p>
       </div>
       <div class="buttons"><button class="button">${editing ? t('Save changes') : t('Publish post')}</button>${editing || quote ? link(path,t('Cancel'),'outline') : ''}</div>
       <output aria-live="polite"></output>
@@ -821,7 +821,7 @@ function communityEditor(kind = null) {
        <p id="community-photo-limit">${t('Up to 5 attachments. Photos up to 20 MB (resized before upload) and short videos (MP4, WebM, or MOV) up to 60 seconds and 25 MB each.')}</p>
        <p>${t('New photos and short videos are reviewed before other members can see them.')}</p>
        ${editing?.media?.length ? `<label><span><input type="checkbox" name="replaceAttachments"> ${t('Remove existing attachments')}</span></label>` : ''}
-       <p data-media-selection aria-live="polite"></p>`;
+       <div class="media-preview" data-media-preview aria-live="polite"></div><p data-media-selection aria-live="polite"></p>`;
   const fields = {
     room:()=>neighborhood()+amount('rent','Monthly rent (KRW)',1)+amount('deposit','Deposit',0)
       +roomFlag('utilities','Maintenance fee included')+field('available','Available from','','date')
@@ -1545,6 +1545,7 @@ function myPage() {
     + oldRoomBanner
     + (stats.length ? `<div class="my-stats">${stats.map(([count,label])=>`<div class="my-stat"><b>${count}</b><span>${label}</span></div>`).join('')}</div>` : '')
     + (firstMemory ? `<p class="my-first-memory">${t('First memory')}: ${escape(firstMemory)}</p>` : '')
+    + `<div class="profile-completeness" data-profile-completeness><output aria-live="polite">${t('Loading…')}</output></div>`
     + `<nav class="my-menu" aria-label="${t('My activity')}">`
     + myRow('#my-memories',icons.posts,'My Korea Memories',memoryPosts.length)
     + myRow('#my-records',icons.posts,'My posts',myRecords.length)
@@ -1572,6 +1573,7 @@ function myPage() {
     </section>`
     + `<h2 class="my-section-title">${t('Notifications')}</h2><div data-settings-notifications><output aria-live="polite">${t('Loading…')}</output></div>`
     + `<h2 class="my-section-title">${t('Language')}</h2><nav class="my-menu" aria-label="${t('Language')}">`
+    + `<form class="my-city-setting" data-my-city-setting><label>${t('My city')}<input name="city" maxlength="60" placeholder="${t('e.g. Seoul')}"></label><button class="button outline" type="submit">${t('Save city')}</button><output aria-live="polite"></output></form>`
     + `<button class="my-row" type="button" data-my-language><span class="my-row-icon">${myIcon(icons.language)}</span><span class="my-row-label">${t('Language')}</span><span class="my-row-value">${language === 'ko' ? '한국어' : 'English'}</span><span class="my-chevron" aria-hidden="true">›</span></button>`
     + `</nav><h2 class="my-section-title">${t('Privacy')}</h2><nav class="my-menu" aria-label="${t('Privacy')}">`
     + myRow('/profile/#blocked-members',icons.block,'Blocked members')
@@ -1899,6 +1901,8 @@ if (accountDeletion) import('./account-deletion.js').then(module => module.mount
   accountDeletion.querySelector('output').textContent = t('Account settings could not load.');
 });
 const settingsNotifications = content.querySelector('[data-settings-notifications]');
+const completenessBox = content.querySelector('[data-profile-completeness]');
+if (completenessBox) import('./member-profile.js').then(m=>m.mountProfileCompleteness(completenessBox, content.querySelector('[data-my-city-setting]'))).catch(()=>{});
 if (settingsNotifications) import('./member-alerts.js').then(module => module.mountSettingsNotifications(settingsNotifications)).catch(() => {
   settingsNotifications.querySelector('output').textContent = t('Notifications are temporarily unavailable.');
 });
@@ -2796,9 +2800,47 @@ content.addEventListener('change', event => {
     return;
   }
   if (!event.target.matches('input[name="media"]')) return;
-  const names = [...event.target.files].map(file => file.name);
-  event.target.form.querySelector('[data-media-selection]').textContent = names.join(', ');
+  renderMediaPreview(event.target);
 });
+
+function renderMediaPreview(input) {
+  const form = input.form;
+  const box = form?.querySelector('[data-media-preview]');
+  const label = form?.querySelector('[data-media-selection]');
+  const files = [...(input.files || [])];
+  if (label) label.textContent = files.length
+    ? t('{count} file(s) selected. Draft text is saved on this device; photos are not.').replace('{count}',files.length) : '';
+  if (!box) return;
+  box.replaceChildren();
+  files.forEach((file,index) => {
+    const item = document.createElement('figure');
+    item.className = 'media-preview-item';
+    if (file.type.startsWith('image/')) {
+      const img = document.createElement('img');
+      img.alt = file.name; img.src = URL.createObjectURL(file);
+      img.addEventListener('load',()=>URL.revokeObjectURL(img.src),{once:true});
+      item.append(img);
+    } else {
+      const span = document.createElement('span');
+      span.className = 'media-preview-file'; span.textContent = file.name;
+      item.append(span);
+    }
+    const remove = document.createElement('button');
+    remove.type = 'button'; remove.className = 'chip media-preview-remove';
+    remove.textContent = t('Remove');
+    remove.setAttribute('aria-label', t('Remove {name}').replace('{name}',file.name));
+    remove.addEventListener('click',()=>{
+      try {
+        const transfer = new DataTransfer();
+        files.filter((_,i)=>i!==index).forEach(f=>transfer.items.add(f));
+        input.files = transfer.files;
+      } catch { input.value = ''; }
+      renderMediaPreview(input);
+    });
+    item.append(remove);
+    box.append(item);
+  });
+}
 
 revealThread();
 if (['/community','/room'].includes(path)) {

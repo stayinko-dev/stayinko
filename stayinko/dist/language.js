@@ -3,6 +3,21 @@ import {withBase} from './base-path.js';
 // 기본 영어보다 먼저 적용돼 한글이 뜨던 문제를 끊는다. 새 키에 저장된 선택만 존중한다.
 const storageKey = 'stayinko-interface-language-v2';
 const korean = {
+  "Remove":"빼기",
+  "Remove {name}":"{name} 빼기",
+  "{count} file(s) selected. Draft text is saved on this device; photos are not.":"파일 {count}개 선택됨. 글은 이 기기에 임시저장되지만 사진은 저장되지 않아요.",
+  "All":"전체",
+  "Unread":"안 읽음",
+  "No unread notifications.":"안 읽은 알림이 없어요.",
+  "Profile completeness":"프로필 완성도",
+  "Still missing: {items}":"아직 없는 것: {items}",
+  "Complete profile":"프로필 완성하기",
+  "Log in to complete your profile.":"로그인하면 프로필을 완성할 수 있어요.",
+  "Could not load profile completeness.":"프로필 완성도를 불러오지 못했어요.",
+  "My city":"내 도시",
+  "Save city":"도시 저장",
+  "City saved.":"도시를 저장했어요.",
+  "Saved on this device. Log in to sync your city.":"이 기기에 저장했어요. 로그인하면 동기화돼요.",
   "Booking steps":"예약 단계",
   "Dates":"날짜",
   "Confirm":"확인",
