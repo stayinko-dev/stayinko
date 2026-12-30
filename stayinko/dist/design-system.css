@@ -330,3 +330,14 @@ body{font-family:Pretendard,-apple-system,"Segoe UI",sans-serif}
 .checklist-stage.is-done .checklist-stage-count{color:var(--ws-accent-dark)}
 .checklist-item.is-done strong{color:var(--ws-muted);text-decoration:line-through}
 @media(prefers-reduced-motion:reduce){.property-cta{position:static}}
+
+/* Compare + recently viewed (B listing cards keep photo/price lead) */
+.listing-link{display:block;color:inherit;text-decoration:none}
+.compare-toggle{margin-top:var(--space-1);min-height:var(--tap);cursor:pointer}
+.compare-toggle[aria-pressed="true"]{background:var(--ws-accent);color:#fff;border-color:var(--ws-accent)}
+.compare-stays{margin-top:var(--space-4)}
+.compare-scroll{overflow-x:auto}
+.compare-table{border-collapse:collapse;width:100%;min-width:520px;font-size:var(--text-2)}
+.compare-table th,.compare-table td{padding:var(--space-1) var(--space-2);text-align:left;border-bottom:1px solid var(--ws-line);vertical-align:top}
+.compare-table thead th{font-size:var(--text-3)}
+.compare-remove{min-height:32px;padding:0 var(--space-1)}
