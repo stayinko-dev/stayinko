@@ -427,6 +427,7 @@ const korean = {
   "No account deletion requests are waiting.":"처리 대기 중인 탈퇴 요청이 없습니다.",
   "Account deletion requests waiting":"처리 대기 중인 탈퇴 요청",
   "Loading work queues…":"처리 대기열을 불러오는 중…",
+  "Admin workbench":"관리자 워크벤치","Pending helpers":"대기 헬퍼","Listings to review":"검수 매물","Open reports":"신고","Open bookings":"예약","Open help requests":"헬프 요청","Search name, city, content":"검색 (이름·도시·내용)","All states":"전체 상태","Pending only":"대기만","Processed":"처리됨","Newest first":"최신순","Oldest first":"오래된순","Name order":"이름순","No matching items.":"조건에 맞는 항목이 없습니다.","Approve selected":"선택 승인","Reject selected":"선택 반려",
   "Operator access is required.":"관리자 권한이 필요합니다.",
   "Could not load work queues. Please try again.":"처리 대기열을 불러오지 못했습니다. 다시 시도해 주세요.",
   "Submitted":"제출일",
