@@ -543,6 +543,87 @@ function savedSearchSection() {
     }).join('')}</ul>` : `<p class="post-meta">${t('Save the current filters to check for new stays later.')}</p>`}
   </section>`;
 }
+
+// Map view: own lightweight pin map (no external map API key).
+// Pins use listing latitude/longitude when present, else city centre + offset.
+export const CITY_CENTERS = {Seoul:[37.5665,126.978],Busan:[35.1796,129.0756],
+  Incheon:[37.4563,126.7052],Daejeon:[36.3504,127.3845],Daegu:[35.8714,128.6014],
+  Gwangju:[35.1595,126.8526],Suwon:[37.2636,127.0286],Jeju:[33.4996,126.5312]};
+export function listingCoords(item, index = 0) {
+  const lat = Number(item.latitude), lng = Number(item.longitude);
+  if (Number.isFinite(lat) && Number.isFinite(lng) && lat && lng)
+    return {lat, lng, approximate:false};
+  const center = CITY_CENTERS[item.city] || CITY_CENTERS.Seoul;
+  const angle = index * 2.399963; // golden-angle spread around the city centre
+  const radius = 0.012 + (index % 5) * 0.008;
+  return {lat:center[0] + Math.sin(angle) * radius,
+    lng:center[1] + Math.cos(angle) * radius, approximate:true};
+}
+export function mapPinPosition(coords) {
+  const x = Math.min(96, Math.max(4, (coords.lng - 124.5) / (130.2 - 124.5) * 100));
+  const y = Math.min(94, Math.max(6, (39.6 - coords.lat) / (39.6 - 33.0) * 100));
+  return {x:Math.round(x * 10) / 10, y:Math.round(y * 10) / 10};
+}
+function mapSection(items) {
+  if (!items.length) return `<div class="empty"><strong>${t('No properties found')}</strong><p>${t('Try adjusting your filters or choosing another city.')}</p></div>`;
+  const pins = items.slice(0, 24).map((item,index) => {
+    const coords = listingCoords(item,index), pos = mapPinPosition(coords);
+    const sample = String(item.name || '').includes('[Sample]');
+    return `<button type="button" class="map-pin" data-map-pin="${escape(item.id)}"
+      style="left:${pos.x}%;top:${pos.y}%" aria-label="${escape(item.name)}">
+      ₩${Math.round(Number(item.price) / 10000)}${language==='ko' ? '만' : '0k'}${sample ? ' [Sample]' : ''}</button>`;
+  }).join('');
+  const cards = items.slice(0, 24).map(item => `<article class="card map-card" data-map-card="${escape(item.id)}" hidden>
+      <h3><a href="/property?id=${encodeURIComponent(item.id)}">${escape(item.name)}</a></h3>
+      <p>${escape(item.city)}${item.university ? ' · ' + escape(item.university) : ''} · ₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</p>
+      <p class="post-meta">${t('Approximate location near the city centre.')}</p></article>`).join('');
+  return `<div class="stay-map" role="group" aria-label="${t('Map of stays')}">
+    <span class="map-city" style="left:38%;top:32%">${t('Seoul')}</span>
+    <span class="map-city" style="left:72%;top:66%">${t('Busan')}</span>
+    <span class="map-city" style="left:44%;top:52%">${t('Daejeon')}</span>
+    ${pins}</div><div data-map-cards>${cards}</div>`;
+}
+// Booking calendar helpers: move-in + months -> checkout, minimum stay.
+export function checkoutDate(moveIn, months) {
+  const start = new Date(moveIn + 'T00:00:00');
+  const count = Number(months);
+  if (!moveIn || Number.isNaN(start.getTime()) || !Number.isFinite(count) || count < 1) return '';
+  const end = new Date(start); end.setMonth(end.getMonth() + Math.round(count));
+  return end.toISOString().slice(0, 10);
+}
+export function bookingDateError(moveIn, months, minMonths, today = new Date()) {
+  if (!moveIn) return 'Choose a move-in date.';
+  const start = new Date(moveIn + 'T00:00:00');
+  const floor = new Date(today); floor.setHours(0,0,0,0);
+  if (Number.isNaN(start.getTime()) || start < floor) return 'Move-in date cannot be in the past.';
+  if (Number(months) < Math.max(1, Number(minMonths) || 1))
+    return 'This stay needs a longer minimum stay.';
+  return '';
+}
+function calendarMonth(year, month, selected, todayIso) {
+  const first = new Date(year, month, 1);
+  const days = new Date(year, month + 1, 0).getDate();
+  const blanks = first.getDay();
+  const label = first.toLocaleDateString(language === 'ko' ? 'ko-KR' : 'en-US',
+    {year:'numeric', month:'long'});
+  const cells = Array.from({length:blanks}, () => '<span></span>').join('')
+    + Array.from({length:days}, (_,i) => {
+      const iso = `${year}-${String(month + 1).padStart(2,'0')}-${String(i + 1).padStart(2,'0')}`;
+      return `<button type="button" class="cal-day${iso === selected ? ' is-selected' : ''}"
+        data-cal-date="${iso}" ${iso < todayIso ? 'disabled' : ''}
+        aria-pressed="${iso === selected}">${i + 1}</button>`;
+    }).join('');
+  return `<div class="booking-calendar" data-cal-month="${year}-${month}">
+    <p class="cal-head"><strong>${escape(label)}</strong></p>
+    <div class="cal-grid" role="group" aria-label="${t('Move-in calendar')}">${cells}</div></div>`;
+}
+function bookingCalendar(selected = '') {
+  const now = new Date();
+  const todayIso = now.toISOString().slice(0, 10);
+  return calendarMonth(now.getFullYear(), now.getMonth(), selected, todayIso)
+    + calendarMonth(now.getFullYear(), now.getMonth() + 1, selected, todayIso);
+}
+
 function recentSection() {
   const items = recentIds().map(id => listings().find(item => item.id === id)).filter(Boolean).slice(0,4);
   if (!items.length) return '';
@@ -1037,6 +1118,8 @@ function homePage() {
   const university = (params.get('university') || '').trim().toLowerCase();
   const noDeposit = params.get('noDeposit') === '1';
   const sort = ['priceAsc','priceDesc','newest'].includes(params.get('sort')) ? params.get('sort') : 'newest';
+  const view = params.get('view') === 'map' ? 'map' : 'list';
+  const viewQuery = next => { const q = new URLSearchParams(params); q.set('view', next); return './?' + q; };
   const found = listings().filter(item =>
     (!keyword || matchesKeyword(keyword,item.name,item.city,item.description,item.university,item.station))
     && (!city || item.city === city)
@@ -1084,6 +1167,8 @@ function homePage() {
       <span class="help-banner-arrow" aria-hidden="true">›</span></a>
     <nav class="sticky-toolbar" aria-label="${t('Quick filters')}">
       <button type="button" class="chip" data-open-dialog="filter-dialog">${t('Filters')}</button>
+      <a class="chip${view === 'list' ? ' is-active' : ''}" aria-pressed="${view === 'list'}" href="${escape(viewQuery('list'))}">${t('List view')}</a>
+      <a class="chip${view === 'map' ? ' is-active' : ''}" aria-pressed="${view === 'map'}" href="${escape(viewQuery('map'))}">${t('Map view')}</a>
       <a class="chip${noDeposit ? ' is-active' : ''}" href="./?noDeposit=1">${t('No deposit')}</a>
       <a class="chip${city === 'Seoul' ? ' is-active' : ''}" href="./?city=Seoul">${t('Seoul')}</a>
       <a class="chip${stayType === 'long' ? ' is-active' : ''}" href="./?stayType=long">${t('Long stay')}</a>
@@ -1108,7 +1193,7 @@ function homePage() {
     <div class="home-section-head"><h2>${t('Recommended stays')}</h2>${found.length ? `<span class="home-section-count" data-count="${found.length}">0</span>` : ''}</div>
     ${communityLoading && !listingsLoaded
       ? `<div class="page-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div>`
-      : listingCards(found.slice(0, 12), true)}
+      : view === 'map' ? mapSection(found) : listingCards(found.slice(0, 12), true)}
     ${savedSearchSection()}
     ${compareSection()}
     ${recentSection()}
@@ -1298,10 +1383,13 @@ function property() {
     <button class="button" data-favorite="${escape(item.id)}" title="${t('Save this stay')}">${read('stayinko-favorites').includes(item.id) ? t('Remove saved stay') : t('Save this stay')}</button>
     ${link('/messages/?listing='+encodeURIComponent(item.id),t('Message host'),'outline')}
     </div></div>
-    ${item.renewal ? `<aside class="property-booking"><form class="form" id="booking-request" data-booking-request data-id="${escape(item.id)}" data-rent="${Number(item.price) || 0}" data-deposit="${Number(item.deposit) || 0}">
+    ${item.renewal ? `<aside class="property-booking"><form class="form" id="booking-request" data-booking-request data-id="${escape(item.id)}" data-rent="${Number(item.price) || 0}" data-deposit="${Number(item.deposit) || 0}" data-min-months="${Math.max(1, Number(item.min_months) || 1)}">
       <h3>${t('Request booking')}</h3>
-      <label>${t('Move-in date')}<input name="moveIn" type="date"></label>
-      <label>${t('Months')}<input name="months" type="number" min="1" max="36" inputmode="numeric"></label>
+      <p class="post-meta">${t('Minimum stay')}: ${Math.max(1, Number(item.min_months) || 1)} ${t('month(s)')}</p>
+      <div data-booking-calendar>${bookingCalendar()}</div>
+      <label>${t('Move-in date')}<input name="moveIn" type="date" min="${new Date().toISOString().slice(0,10)}" required></label>
+      <label>${t('Months')}<input name="months" type="number" min="${Math.max(1, Number(item.min_months) || 1)}" max="36" value="${Math.max(1, Number(item.min_months) || 1)}" inputmode="numeric" required></label>
+      <p class="booking-checkout" data-booking-checkout aria-live="polite"></p>
       ${bundleHelpFields()}
       <output class="booking-quote" data-booking-quote aria-live="polite"></output>
       <button class="button">${t('Request booking')}</button>
@@ -2544,6 +2632,24 @@ content.addEventListener('click', async event => {
     try { sessionStorage.setItem('stayinko-toast', t('Saved search deleted.')); } catch {}
     location.reload(); return;
   }
+  const mapPin = event.target.closest('[data-map-pin]');
+  if (mapPin) {
+    document.querySelectorAll('[data-map-card]').forEach(card =>
+      { card.hidden = card.dataset.mapCard !== mapPin.dataset.mapPin; });
+    document.querySelectorAll('[data-map-pin]').forEach(pin =>
+      pin.classList.toggle('is-active', pin === mapPin));
+    return;
+  }
+  const calDay = event.target.closest('[data-cal-date]');
+  if (calDay) {
+    const form = calDay.closest('[data-booking-request]');
+    if (form) {
+      form.elements.moveIn.value = calDay.dataset.calDate;
+      form.querySelector('[data-booking-calendar]').innerHTML = bookingCalendar(calDay.dataset.calDate);
+      updateBookingCheckout(form);
+    }
+    return;
+  }
   const compareButton = event.target.closest('[data-compare]');
   if (compareButton) {
     const cid = compareButton.dataset.compare;
@@ -2724,12 +2830,25 @@ document.addEventListener('click', event => {
   toggle.setAttribute('aria-pressed', String(show));
 });
 
+function updateBookingCheckout(form) {
+  const out = form.querySelector('[data-booking-checkout]');
+  if (!out) return;
+  const end = checkoutDate(form.elements.moveIn.value, form.elements.months.value);
+  out.textContent = end ? `${t('Check-out')}: ${end}` : '';
+}
+document.addEventListener('input', event => {
+  const form = event.target.closest?.('[data-booking-request]');
+  if (form) updateBookingCheckout(form);
+});
 document.addEventListener('submit', async event => {
   const bookingForm = event.target.closest('[data-booking-request]');
   if (bookingForm) {
     event.preventDefault();
     const output = bookingForm.querySelector('output');
     const item = listings().find(listing => listing.id === bookingForm.dataset.id);
+    const dateError = bookingDateError(bookingForm.elements.moveIn.value,
+      bookingForm.elements.months.value, bookingForm.dataset.minMonths);
+    if (dateError) { output.textContent = t(dateError); return; }
     output.textContent = t('Sending…');
     try {
       const {requestBooking} = await import('./listing-data.js');

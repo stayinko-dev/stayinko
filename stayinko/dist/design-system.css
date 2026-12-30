@@ -439,3 +439,33 @@ dialog.lightbox .chip{position:absolute;top:var(--space-1);right:var(--space-1);
 .saved-search-list{list-style:none;padding:0;display:grid;gap:8px}
 .saved-search{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .saved-search a{display:grid;gap:2px}.saved-search span{color:var(--muted,#6b6257);font-size:13px}
+
+/* Map view, booking calendar, helper weekdays */
+.stay-map{position:relative;min-height:420px;border-radius:var(--radius);
+  border:1px solid var(--ws-line,#e5ded4);overflow:hidden;
+  background:
+    radial-gradient(circle at 38% 32%,rgb(199 91 57/.16),transparent 18%),
+    radial-gradient(circle at 72% 66%,rgb(199 91 57/.14),transparent 16%),
+    linear-gradient(rgb(107 98 87/.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgb(107 98 87/.10) 1px,transparent 1px),
+    var(--surface-muted,#f5f0e8);
+  background-size:auto,auto,48px 48px,48px 48px,auto}
+.map-city{position:absolute;transform:translate(-50%,-50%);color:var(--muted,#6b6257);
+  font-size:13px;font-weight:700;letter-spacing:.04em}
+.map-pin{position:absolute;transform:translate(-50%,-100%);min-height:var(--tap);
+  padding:6px 10px;border:0;border-radius:999px;background:#211d19;color:#fff;
+  font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgb(33 29 25/.25)}
+.map-pin::after{content:"";position:absolute;left:50%;bottom:-6px;
+  transform:translateX(-50%);border:6px solid transparent;border-top-color:#211d19;border-bottom:0}
+.map-pin.is-active{background:var(--accent,#c75b39)}
+.map-pin.is-active::after{border-top-color:var(--accent,#c75b39)}
+.map-card{margin-top:var(--space-2)}
+.booking-calendar{margin:var(--space-1) 0}
+.cal-head{margin:8px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day{min-height:var(--tap);border:1px solid var(--ws-line,#e5ded4);
+  border-radius:var(--radius);background:#fff;cursor:pointer}
+.cal-day.is-selected{background:var(--accent,#c75b39);color:#fff;border-color:transparent}
+.cal-day:disabled{opacity:.35;cursor:not-allowed}
+.booking-checkout{font-weight:700}
+.weekday-chip{margin:2px 2px 2px 0}

@@ -30,6 +30,6 @@ test('saved searches local save/load/delete + new count with sample label', () =
 test('korean translations and cache bump', () => {
   for (const k of ['헬퍼 프로필 보기','검색 결과','저장한 검색','이 검색 저장'])
     assert.ok(lang.includes(k), k);
-  assert.match(read('dist/index.html'), /app\.js\?v=59/);
-  assert.match(read('dist/service-worker.js'), /stayinko-v71/);
+  assert.match(read('dist/index.html'), /app\.js\?v=60/);
+  assert.match(read('dist/service-worker.js'), /stayinko-v72/);
 });
