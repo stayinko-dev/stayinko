@@ -32,6 +32,13 @@ export function bookingActions(booking, userId) {
   return [];
 }
 
+export function helperReviewSummary(reviews, helperId) {
+  const mine = (reviews || []).filter(r => r.helper_id === helperId && Number(r.rating) >= 1);
+  const average = mine.length ? mine.reduce((sum,r) => sum + Number(r.rating),0) / mine.length : null;
+  return {count: mine.length, average,
+    latest: mine.slice().sort((a,b) => String(b.created_at||'').localeCompare(String(a.created_at||''))).slice(0,3)};
+}
+
 export function canReviewBooking(booking, userId) {
   return Boolean(booking && booking.guest_id === userId
     && ['accepted','completed'].includes(booking.status));
@@ -230,11 +237,33 @@ export async function mountHelperDirectory(box, region = '') {
   if (error) { box.innerHTML = `<p>${t('Helpers are temporarily unavailable.')}</p>`; return; }
   const visible = (helpers || []).filter(h => !region
     || (h.regions || []).some(r => r.toLowerCase().includes(region.toLowerCase())));
+  let reviews = [];
+  if (visible.length) {
+    const {data} = await client.from('reviews')
+      .select('helper_id,rating,body,created_at')
+      .in('helper_id', visible.map(h => h.user_id)).limit(200);
+    reviews = data || [];
+  }
   if (!visible.length) {
     box.innerHTML = `<p>${t('No verified helpers listed yet.')}</p>`; return;
   }
-  box.innerHTML = `<div class="grid">${visible.map(h => `<article class="card">
-      <h3>${esc(h.display_name || t('Helper'))}</h3>
+  box.innerHTML = `<div class="grid">${visible.map(h => { const summary = helperReviewSummary(reviews, h.user_id); return `<article class="card helper-card">
+      <button type="button" class="helper-card-open" data-helper-detail="${esc(h.user_id)}" aria-expanded="false">
+        <h3>${esc(h.display_name || t('Helper'))}</h3>
+        <span class="helper-rating">${summary.count
+          ? `★ ${summary.average.toFixed(1)} · ${summary.count} ${t('review(s)')}`
+          : t('No reviews yet')}</span>
+        <span class="chip">${t('View helper profile')}</span>
+      </button>
+      <div class="helper-detail" data-helper-detail-panel="${esc(h.user_id)}" hidden>
+        <p><strong>${t('Languages')}</strong> ${esc((h.languages || []).join(', ') || '—')}</p>
+        <p><strong>${t('Help categories')}</strong> ${esc((h.categories || []).map(c => t(categoryLabels[c] || c)).join(' · ') || '—')}</p>
+        <p><strong>${t('Hourly rate')}</strong> ${h.hourly_rate_krw ? `₩${Number(h.hourly_rate_krw).toLocaleString()}${interfaceLanguage() === 'ko' ? '/시간' : '/hour'}` : '—'}</p>
+        ${h.bio ? `<p>${esc(h.bio)}</p>` : ''}
+        <p><strong>${t('Reviews')}</strong> ${summary.count
+          ? `★ ${summary.average.toFixed(1)} (${summary.count})` : t('No reviews yet')}</p>
+        ${summary.latest.map(r => `<blockquote class="helper-review">★ ${Number(r.rating)} ${esc(r.body || '')}</blockquote>`).join('')}
+      </div>
       ${h.bio ? `<p>${esc(h.bio)}</p>` : ''}
       <p>${esc((h.regions || []).join(', '))}`
       + `${h.languages?.length ? ` · ${esc(h.languages.join(', '))}` : ''}`
@@ -242,7 +271,7 @@ export async function mountHelperDirectory(box, region = '') {
       <p>${(h.categories || []).map(c => esc(t(categoryLabels[c] || c))).join(' · ')}</p>
       <button class="button" type="button" data-request-helper="${esc(h.user_id)}"
         data-helper-name="${esc(h.display_name || '')}" data-hourly-rate="${Number(h.hourly_rate_krw) || 0}">${t('Request this helper')}</button>
-    </article>`).join('')}</div>
+    </article>`; }).join('')}</div>
     <form class="form card" data-direct-help hidden>
       <h3 data-direct-help-title></h3>
       <input type="hidden" name="helperId">
@@ -258,6 +287,14 @@ export async function mountHelperDirectory(box, region = '') {
       <button class="button">${t('Send help request')}</button>
       <output aria-live="polite"></output>
     </form>`;
+  box.querySelectorAll('[data-helper-detail]').forEach(button => {
+    button.addEventListener('click', () => {
+      const panel = box.querySelector(`[data-helper-detail-panel="${CSS.escape(button.dataset.helperDetail)}"]`);
+      if (!panel) return;
+      panel.hidden = !panel.hidden;
+      button.setAttribute('aria-expanded', String(!panel.hidden));
+    });
+  });
   const form = box.querySelector('[data-direct-help]');
   box.querySelectorAll('[data-request-helper]').forEach(button => {
     button.addEventListener('click', () => {

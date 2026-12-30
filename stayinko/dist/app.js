@@ -509,6 +509,40 @@ function compareSection() {
     </dialog>
   </section>`;
 }
+// Saved searches, local only. New = matching stays created after saving.
+export function savedSearchMatches(item, filters) {
+  const keyword = String(filters.keyword || '').trim().toLowerCase();
+  return (!keyword || matchesKeyword(keyword,item.name,item.city,item.description,item.university,item.station))
+    && (!filters.city || item.city === filters.city)
+    && (!filters.maxPrice || Number(item.price) <= Number(filters.maxPrice))
+    && (!filters.stayType || (filters.stayType === 'short' ? item.shortStay : !item.shortStay))
+    && (!filters.university || String(item.university || '').toLowerCase().includes(String(filters.university).toLowerCase()))
+    && (!filters.noDeposit || item.deposit === 0 || item.noDeposit);
+}
+const savedSearches = () => read('stayinko-saved-searches').filter(item => item && item.id && item.filters).slice(0,8);
+function savedSearchLabel(filters) {
+  return [filters.keyword, filters.city, filters.university,
+    filters.maxPrice ? '≤ ₩' + Number(filters.maxPrice).toLocaleString() : '',
+    filters.stayType ? t(filters.stayType === 'short' ? 'Short stay' : 'Long stay') : '',
+    filters.noDeposit ? t('No deposit') : ''].filter(Boolean).join(' · ') || t('All stays');
+}
+function savedSearchSection() {
+  const items = savedSearches();
+  return `<section class="saved-searches" aria-label="${t('Saved searches')}">
+    <div class="home-section-head"><h2>${t('Saved searches')}</h2>
+    <button type="button" class="chip" data-save-search>${t('Save this search')}</button></div>
+    ${items.length ? `<ul class="saved-search-list">${items.map(item => {
+      const fresh = listings().filter(listing => savedSearchMatches(listing,item.filters)
+        && String(listing.created_at || '') > String(item.savedAt || ''));
+      const sampleFresh = fresh.filter(listing => String(listing.name || '').includes('[Sample]')).length;
+      const query = new URLSearchParams(Object.entries(item.filters).filter(([,v]) => v !== '' && v != null)
+        .map(([k,v]) => [k, k === 'noDeposit' ? '1' : String(v)]));
+      return `<li class="card saved-search"><a href="./?${query}"><strong>${escape(savedSearchLabel(item.filters))}</strong>
+        <span>${fresh.length ? `${t('New stays since saved')}: ${fresh.length}${sampleFresh ? ` (${t('includes')} [Sample] ${sampleFresh})` : ''}` : t('No new stays since saved')}</span></a>
+        <button type="button" class="chip" data-delete-saved-search="${escape(item.id)}">${t('Delete')}</button></li>`;
+    }).join('')}</ul>` : `<p class="post-meta">${t('Save the current filters to check for new stays later.')}</p>`}
+  </section>`;
+}
 function recentSection() {
   const items = recentIds().map(id => listings().find(item => item.id === id)).filter(Boolean).slice(0,4);
   if (!items.length) return '';
@@ -613,10 +647,14 @@ function communityPage() {
       <button type="button" class="button board-write" data-open-composer>${t(writeLabel)}</button>
     </div>
     <button type="button" class="renewal-fab" data-open-composer aria-label="${t('Write a post')}">+</button>
-    <form class="search" data-community-search>
+    <form class="search community-search" data-community-search>
       <label><span aria-hidden="true">⌕</span><input name="keyword" type="search" maxlength="100" aria-label="${t('Search posts, rooms, help…')}" placeholder="${t('Search posts, rooms, help…')}" value="${escape(params.get('keyword'))}"></label>
+      <label><span class="visually-hidden">${t('Post category')}</span><select name="cat" aria-label="${t('Post category')}">
+        ${options([['question',t('Question')],['info',t('Info')],['review',t('Review')],['help_request',t('Help request')],['help_offer',t('Help offer')]],category)}
+      </select></label>
       <button class="button">${t('Search')}</button>
     </form>
+    <p class="community-result-count" data-community-result-count role="status"></p>
     <details class="room-filters" data-room-filters-panel hidden>
       <summary>${t('Room filters')}<span class="room-filter-count" data-room-filter-count hidden></span></summary>
       <form class="room-filter-form" data-room-filters>
@@ -930,6 +968,9 @@ function renderCommunityFeed() {
         ? `<div class="empty empty-state" role="status"><strong>${t('Could not load posts. Refresh to try again.')}</strong><div class="empty-actions"><button type="button" class="button outline" data-retry-load>${t('Try again')}</button></div></div>`
         : communityEmptyState(category, term, roomFilterActive ? roomFilters : null))
     + (feedHasMore ? loadMoreButton('community') : '');
+  const countBox = content.querySelector('[data-community-result-count]');
+  if (countBox) countBox.textContent = (term || category)
+    ? `${t('Search results')}: ${sorted.length}` : '';
   const media = [...feed.querySelectorAll('[data-media-id]')];
   if (media.length) import('./post-media.js').then(module=>module.showMedia(media));
   const reviewBoxes = [...feed.querySelectorAll('[data-help-reviews]')];
@@ -1068,6 +1109,7 @@ function homePage() {
     ${communityLoading && !listingsLoaded
       ? `<div class="page-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div>`
       : listingCards(found.slice(0, 12), true)}
+    ${savedSearchSection()}
     ${compareSection()}
     ${recentSection()}
     <section class="qr-guide fx-reveal" aria-label="${t('Digital guidebook')}">
@@ -1804,9 +1846,11 @@ content.addEventListener('submit', async event => {
   if (event.target.matches('[data-community-search]')) {
     event.preventDefault();
     const keyword = event.target.elements.keyword.value.trim();
+    const cat = event.target.elements.cat?.value;
     changeCommunityFilters(query=>{
       if (keyword) query.set('keyword',keyword);
       else query.delete('keyword');
+      if (cat) query.set('cat',cat);
     });
     void refreshCommunitySearch();
     return;
@@ -2483,6 +2527,22 @@ content.addEventListener('click', async event => {
       }
     }
     return;
+  }
+  if (event.target.closest('[data-save-search]')) {
+    const filters = {keyword:params.get('keyword') || '', city:params.get('city') || '',
+      maxPrice:params.get('maxPrice') || '', stayType:params.get('stayType') || '',
+      university:params.get('university') || '', noDeposit:params.get('noDeposit') === '1' ? true : ''};
+    const key = JSON.stringify(filters);
+    const current = savedSearches().filter(item => JSON.stringify(item.filters) !== key);
+    save('stayinko-saved-searches', [{id:'s' + Date.now(), filters, savedAt:new Date().toISOString()}, ...current].slice(0,8));
+    try { sessionStorage.setItem('stayinko-toast', t('Search saved.')); } catch {}
+    location.reload(); return;
+  }
+  const deleteSaved = event.target.closest('[data-delete-saved-search]');
+  if (deleteSaved) {
+    save('stayinko-saved-searches', savedSearches().filter(item => item.id !== deleteSaved.dataset.deleteSavedSearch));
+    try { sessionStorage.setItem('stayinko-toast', t('Saved search deleted.')); } catch {}
+    location.reload(); return;
   }
   const compareButton = event.target.closest('[data-compare]');
   if (compareButton) {

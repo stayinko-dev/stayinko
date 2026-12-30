@@ -44,7 +44,7 @@ test('recently viewed recorded on detail and shown on home', () => {
 test('korean translations and cache versions bumped', () => {
   const lang = read('../dist/language.js');
   for (const ko of ['비교 담기', '숙소 비교', '최근 본 숙소', '월세']) assert.ok(lang.includes(ko), ko);
-  assert.ok(read('../dist/index.html').includes('app.js?v=58'));
-  assert.ok(read('../dist/index.html').includes('design-system.css?v=9'));
-  assert.ok(read('../dist/service-worker.js').includes('stayinko-v70'));
+  assert.ok(read('../dist/index.html').includes('app.js?v=59'));
+  assert.ok(read('../dist/index.html').includes('design-system.css?v=10'));
+  assert.ok(read('../dist/service-worker.js').includes('stayinko-v71'));
 });
