@@ -469,3 +469,18 @@ dialog.lightbox .chip{position:absolute;top:var(--space-1);right:var(--space-1);
 .cal-day:disabled{opacity:.35;cursor:not-allowed}
 .booking-checkout{font-weight:700}
 .weekday-chip{margin:2px 2px 2px 0}
+
+/* Admin workbench (Ant Design/Sesama table pattern, vanilla) */
+.admin-stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:16px 0}
+.admin-stat-card{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid var(--border,#e5ded4);border-radius:12px;background:var(--surface,#fff);cursor:pointer;text-align:left;min-height:44px}
+.admin-stat-card strong{font-size:28px}.admin-tabs{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+.admin-tab{padding:8px 16px;border-radius:999px;border:1px solid var(--border,#e5ded4);background:transparent;cursor:pointer;white-space:nowrap;min-height:44px}
+.admin-tab.active{background:var(--ink,#211d19);color:#fff}
+.admin-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.admin-toolbar input,.admin-toolbar select{min-height:44px;padding:8px;border:1px solid var(--border,#e5ded4);border-radius:12px}
+.admin-table-wrap{overflow-x:auto}.admin-table{width:100%;border-collapse:collapse;font-size:15px}
+.admin-table th,.admin-table td{padding:8px;border-bottom:1px solid var(--border,#e5ded4);text-align:left;vertical-align:top}
+.admin-meta{color:var(--muted,#6b6257);font-size:13px}.admin-pager,.admin-bulk{display:flex;gap:8px;align-items:center;margin:16px 0;flex-wrap:wrap}
+.admin-empty{color:var(--muted,#6b6257);padding:24px 0}.skeleton-row{height:48px;margin:8px 0;border-radius:12px;background:linear-gradient(90deg,#eee,#f7f3ec,#eee);background-size:200% 100%;animation:admin-shimmer 1.2s infinite}
+@keyframes admin-shimmer{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skeleton-row{animation:none}}
