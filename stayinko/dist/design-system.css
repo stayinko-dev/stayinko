@@ -428,3 +428,14 @@ dialog.lightbox .chip{position:absolute;top:var(--space-1);right:var(--space-1);
   .compare-toggle:active,.sticky-toolbar .chip:active{transform:none}
   .renewal-home .grid.listing-carousel{scroll-snap-type:none}
 }
+
+/* Helper detail, community search, saved searches */
+.helper-card-open{display:block;width:100%;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:inherit}
+.helper-rating{display:block;margin:4px 0 8px;color:var(--muted,#6b6257);font-size:13px}
+.helper-detail{border-top:1px solid var(--border,#e5ded4);margin-top:12px;padding-top:12px}
+.helper-review{margin:8px 0;padding:8px 12px;border-left:3px solid var(--accent,#c75b39);background:var(--surface-muted,#f5f0e8);border-radius:0 12px 12px 0}
+.community-search{display:flex;gap:8px;flex-wrap:wrap}.community-search label:first-child{flex:1 1 200px}
+.community-result-count{color:var(--muted,#6b6257);font-size:13px;margin:8px 0}
+.saved-search-list{list-style:none;padding:0;display:grid;gap:8px}
+.saved-search{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.saved-search a{display:grid;gap:2px}.saved-search span{color:var(--muted,#6b6257);font-size:13px}
