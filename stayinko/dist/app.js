@@ -1,6 +1,6 @@
 import {blockedContentMessage,blockedPublicContent,boardGuides,boardTabs,cityFromNeighborhood,communityCategories,communityPostKind,communityPostUrl,isMemoryPost,isSharingPost,matchesBoard,memoryStats,memoryTags,normalizeCommunityCategory,oldRoomPost,postTypes,roomReconfirmation,roomTabs} from './community-layout.js';
 import {curatedTranslation,hasCuratedTranslation,mountPostTranslation} from './post-translation.js';
-import {interfaceLanguage,mountLanguageMenu,phrase} from './language.js?v=98';
+import {interfaceLanguage,mountLanguageMenu,phrase} from './language.js?v=99';
 import {friendlyError,guardSubmit,mountConnectionBanner,releaseSubmit} from './connection-status.js';
 import {applyRoomFiltersToParams,hasRoomFilters,matchesListingRoomFilters,matchesRoomFilters,parseRoomFilters,roomFilterCount,roomFilterKey,roomRentValue,sortRoomCards} from './room-filters.js';
 import {installBasePath,stripBase,withBase} from './base-path.js';
@@ -200,7 +200,7 @@ const emptyState = (heading, description, actions = '', note = '') =>
 const composeActions = (href, label, extra = '') => signedIn === false
   ? link('/signup/',t('Create account')) + link('/login/',t('Log in'),'outline') + extra
   : link(href,t(label)) + (signedIn === null ? link('/login/',t('Log in'),'outline') : '') + extra;
-const evidenceNote = 'Room posts are checked against private evidence documents before they go public.';
+const evidenceNote = 'Listings are checked against private evidence documents before they go public.';
 const guideIcons = {
   compass:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.5 5.5-2.9 6.1-6.1 2.9 2.9-6.1z',
   pin:'M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Zm-7-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
@@ -262,7 +262,7 @@ const samplePosts = [
   },
   {
     id:'sample-study-room',category:'Places to stay',topic:'Offering a room',region:'Seoul',area:'Hongdae',
-    subject:'Bright studio near Hongdae',body:'An example room post for a short walk to the station and a quiet place to study.',
+    subject:'Bright studio near Hongdae',body:'An example listing for a short walk to the station and a quiet place to study.',
     sampleAuthor:'Mia',sampleCity:'Tokyo',
     media:[{type:'image/webp',name:'Sunlit studio bedroom',src:'/assets/home-korea-explore.webp',position:'left'}],
   },
@@ -457,13 +457,13 @@ function postFeed(items, {manage = false, cards = false, badges = false, photoGr
       ${post.owned && post.media.some(file=>file.reviewStatus === 'pending') ? `<p>${t('Photos and short videos awaiting review are visible only to you and moderators.')}</p>` : ''}
       ${post.owned && post.media.some(file=>file.reviewStatus === 'rejected') ? `<p>${t('Rejected photos and short videos remain private.')}</p>` : ''}
       ${post.owned && post.moderation_hidden ? `<p class="safety-notice">${t('This post is hidden from public view while an operator reviews reports about it. It will be restored if it follows the rules.')}</p>` : ''}
-      ${post.owned && post.post_details?.kind==='room' && post.review_status==='pending' ? `<p>${t('This room post is private until an operator checks your evidence.')}</p>` : ''}
+      ${post.owned && post.post_details?.kind==='room' && post.review_status==='pending' ? `<p>${t('This listing is private until an operator checks your evidence.')}</p>` : ''}
       ${post.owned && post.roomReview?.review_note ? `<p>${t('Operator note')}: ${escape(post.roomReview.review_note)}</p>` : ''}
       ${post.owned && post.post_details?.kind==='room' && post.roomReview?.status==='evidence_needed' ? `<p>${t('Evidence needed: attach a new evidence document by editing this post so an operator can check it.')}</p>` : ''}
       ${post.owned && post.post_details?.kind==='room' && post.roomReview && post.roomReview.status!=='evidence_needed' ? `<button class="button outline" type="button" data-post-action="delete-evidence" data-id="${id}">${t('Delete evidence document')}</button>` : ''}
-      ${post.owned && roomReconfirmation(post)?.needed ? `<p>${t('Reconfirmation needed: this room post is hidden from the list and search until you confirm it is still available.')}</p><button class="button outline" type="button" data-post-action="reconfirm-room" data-id="${id}">${t('Still available — reconfirm')}</button>` : ''}
+      ${post.owned && roomReconfirmation(post)?.needed ? `<p>${t('Reconfirmation needed: this listing is hidden from the list and search until you confirm it is still available.')}</p><button class="button outline" type="button" data-post-action="reconfirm-room" data-id="${id}">${t('Still available — reconfirm')}</button>` : ''}
       ${post.owned && roomReconfirmation(post)?.dueSoon ? `<p class="reconfirm-soon"><strong>${t('Reconfirmation due in {days} day(s)').replace('{days}',roomReconfirmation(post).daysLeft)}</strong> ${t('Reconfirm before the deadline so this room stays visible.')}</p><button class="button outline" type="button" data-post-action="reconfirm-room" data-id="${id}">${t('Still available — reconfirm')}</button>` : post.owned && roomReconfirmation(post) && !roomReconfirmation(post).needed ? `<p><small>${t('Room confirmed until')} ${escape(new Intl.DateTimeFormat(language,{dateStyle:'medium'}).format(roomReconfirmation(post).dueAt))}</small></p>` : ''}
-      ${post.owned && oldRoomPost(post) ? `<p class="old-room-note"><strong>${t('This room post is {days} days old.').replace('{days}',oldRoomPost(post).ageDays)}</strong> ${t('If the room is no longer available, close the post so newcomers are not misled.')}</p><button class="button outline" type="button" data-post-action="close-room" data-id="${id}">${t('Close post')}</button>` : ''}
+      ${post.owned && oldRoomPost(post) ? `<p class="old-room-note"><strong>${t('This listing is {days} days old.').replace('{days}',oldRoomPost(post).ageDays)}</strong> ${t('If the room is no longer available, close the post so newcomers are not misled.')}</p><button class="button outline" type="button" data-post-action="close-room" data-id="${id}">${t('Close post')}</button>` : ''}
       ${post.shared && !post.viewerSignedIn && post.media.length ? `<p>${t("Log in to view attachments.")}</p>` : ''}
       ${recommendation ? `<p><a class="quiet-link" href="${escape(recommendation)}" target="_blank" rel="noopener noreferrer">${t('Recommended link')}</a></p>` : ''}
       ${post.quoteId || post.is_repost ? quotedPost(post.originalPost || originals.get(post.quoteId)) : ''}
@@ -680,7 +680,7 @@ export function bookingDateError(moveIn, months, minMonths, today = new Date()) 
   if (!Number.isInteger(count) || count > 36)
     return 'Months must be a whole number up to 36.';
   if (count < Math.max(1, Number(minMonths) || 1))
-    return 'Your stay is shorter than this place's minimum stay.';
+    return 'Your stay is shorter than this place’s minimum stay.';
   return '';
 }
 function calendarMonth(year, month, selected, todayIso) {
@@ -944,13 +944,13 @@ function communityEditor(kind = null) {
       +roomFlag('women_only','Female Only')+roomFlag('pets','Pets allowed')+roomFlag('smoking','Smoking allowed')
       +select('status','Availability',[['available','Available'],['reserved','Reserved'],['taken','Taken']])
       +`<label class="chip attachment-picker">${t('Photos or videos')}<input type="file" name="roomPhotos" multiple data-room-photo-picker accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"></label>
-        <p>${t('Add up to 10 photos or short videos per room post.')} ${t('Short videos (MP4, WebM, or MOV) up to 60 seconds and 25 MB each.')} ${t('The first attachment is the cover.')}</p>
+        <p>${t('Add up to 10 photos or short videos per listing.')} ${t('Short videos (MP4, WebM, or MOV) up to 60 seconds and 25 MB each.')} ${t('The first attachment is the cover.')}</p>
         <p>${t('New photos and short videos are reviewed before other members can see them.')}</p>
         <ol class="room-photo-list" data-room-photo-list></ol><p role="status"></p>`
       +select('roomEvidenceType','Evidence type',[['lease','Lease contract'],['business','Business registration'],['other','Other proof of authority']])
       +`<label class="chip attachment-picker">${t(editing && editing.review_status==='approved' ? 'Replace evidence (optional)' : 'Evidence document (required)')}<input type="file" name="roomEvidence" accept="application/pdf,image/jpeg,image/png"${editing && editing.review_status==='approved' ? '' : ' required'}></label>
         <p>${t('Attach a lease contract, business registration, or other proof that you may list this room. Only operators can see it. PDF, JPG, or PNG up to 8 MB.')}</p>
-        <p>${t('We keep your evidence document until you delete your account or ask us to delete it, and delete it then. You can delete it yourself from My room posts; the post then needs new evidence before it can be public again.')}</p>
+        <p>${t('We keep your evidence document until you delete your account or ask us to delete it, and delete it then. You can delete it yourself from My listings; the post then needs new evidence before it can be public again.')}</p>
         <label><span><input type="checkbox" name="roomEvidenceConsent" required> ${t('I agree that I am responsible if this listing is false or misleading.')}</span></label>`,
     looking:()=>neighborhood()+field('moveIn','Move-in date','','date')+field('months','Stay (months)','min="1" max="120" step="1"','number')+amount('budget','Monthly budget (KRW)',1)+media,
     request:()=>titleField()+select('service','Service',[...serviceOptions,['settlement','Arrival settlement package'],['moving','Moving'],['other','Other']])
@@ -984,7 +984,7 @@ function communityEditor(kind = null) {
     <div class="composer-heading"><h2 id="post-editor-title">${t(editing ? 'Edit post' : quote ? 'Quote a post' : type.label)}</h2><button type="button" class="chip" data-close-composer aria-label="${t('Close composer')}">${t('Close')}</button></div>
     <form class="form" data-mode="posts" data-post-kind="${escape(kind)}" data-id="${escape(editing?.id)}" data-quote-id="${escape(quote?.id)}">
       ${quote ? quotedPost(quote) : ''}
-      ${kind === 'room' ? `<p>${t('Your room post stays private until an operator checks your evidence. It becomes public after approval.')}</p>` : ''}
+      ${kind === 'room' ? `<p>${t('Your listing stays private until an operator checks your evidence. It becomes public after approval.')}</p>` : ''}
       ${kind === 'request' ? `<p>${t('This post is public and other members can answer.')}</p>` : ''}
       ${signedIn === false && !editing ? `<p class="post-meta">${t('Log in to publish a shared post.')} ${t('Drafts are saved on this device for 7 days.')} <a href="/login/?next=${encodeURIComponent(location.pathname+location.search)}">${t('Log in')}</a></p>` : ''}
       ${fields[kind]()}
@@ -1659,7 +1659,7 @@ function myPage() {
   const myGroup = (id,label,items,empty) => `<div id="${id}">`+title(t(label))
     + (items.length ? postFeed(items,{manage:true,badges:true}) : empty)+'</div>';
   const myEmpty = {
-    rooms: emptyState('No room posts yet.',
+    rooms: emptyState('No listings yet.',
       'List a verified stay as a host, or browse stays on Home.',
       composeActions('/host/properties/new/','List your home',
         link('/',t('Browse stays'),'outline')), evidenceNote),
@@ -1671,9 +1671,9 @@ function myPage() {
       composeActions('/community/?cat=question&compose=question','Ask a question')),
   };
   const reconfirmSoon = roomPosts.filter(post=>{const r=roomReconfirmation(post);return r&&(r.needed||r.dueSoon);});
-  const reconfirmBanner = reconfirmSoon.length ? `<div class="reconfirm-banner" role="status"><strong>${t('Room reconfirmation due soon')}</strong><p>${t('{count} room post(s) need reconfirmation within 3 days. Reconfirm to keep them visible in the list and search.').replace('{count}',reconfirmSoon.length)}</p><a class="button outline" href="#my-rooms">${t('Check my room posts')}</a></div>` : '';
+  const reconfirmBanner = reconfirmSoon.length ? `<div class="reconfirm-banner" role="status"><strong>${t('Room reconfirmation due soon')}</strong><p>${t('{count} listing(s) need reconfirmation within 3 days. Reconfirm to keep them visible in the list and search.').replace('{count}',reconfirmSoon.length)}</p><a class="button outline" href="#my-rooms">${t('Manage my listings')}</a></div>` : '';
   const oldRooms = roomPosts.filter(post=>oldRoomPost(post));
-  const oldRoomBanner = oldRooms.length ? `<div class="reconfirm-banner" role="status"><strong>${t('Old room posts to check')}</strong><p>${t('{count} room post(s) have been open for 60 days or more. Close any that are no longer available.').replace('{count}',oldRooms.length)}</p><a class="button outline" href="#my-rooms">${t('Check my room posts')}</a></div>` : '';
+  const oldRoomBanner = oldRooms.length ? `<div class="reconfirm-banner" role="status"><strong>${t('Old listings to check')}</strong><p>${t('{count} listing(s) have been open for 60 days or more. Close any that are no longer available.').replace('{count}',oldRooms.length)}</p><a class="button outline" href="#my-rooms">${t('Manage my listings')}</a></div>` : '';
   const firstMemory = memories.firstDate
     ? new Intl.DateTimeFormat(language,{dateStyle:'medium'}).format(new Date(memories.firstDate)) : '';
   const stats = [[memories.count,t('My Korea Memories')],[memories.places,t('Places visited')],
@@ -1707,7 +1707,7 @@ function myPage() {
     + `<nav class="my-menu" aria-label="${t('My activity')}">`
     + myRow('#my-memories',icons.posts,'My Korea Memories',memoryPosts.length)
     + myRow('#my-records',icons.posts,'My posts',myRecords.length)
-    + myRow('#my-rooms',icons.rooms,'My room posts',roomPosts.length)
+    + myRow('#my-rooms',icons.rooms,'My listings',roomPosts.length)
     + myRow('#my-community',icons.posts,'My community posts',communityPosts.length)
     + myRow('#my-saved',icons.saved,'Saved',savedPosts.length + savedListings.length)
     + myRow('#my-bookings',icons.rooms,'Booking requests')
@@ -1742,7 +1742,7 @@ function myPage() {
     </section>`
     + `<h2 class="my-section-title">${t('Support')}</h2>
       <details class="settings-faq"><summary>${t('Frequently asked questions')}</summary>
-        <p><strong>${t('How do I post a room?')}</strong><br>${t('Tap + and choose Offering a room. Attach evidence such as a lease or business registration; an operator checks it before the post becomes public.')}</p>
+        <p><strong>${t('How do I post a room?')}</strong><br>${t('Tap + and choose List a room. Attach evidence such as a lease or business registration; an operator checks it before the post becomes public.')}</p>
         <p><strong>${t('Should I pay before seeing a room?')}</strong><br>${t('No. Never send a deposit or advance payment before seeing the room and signing a contract.')}</p>
         <p><strong>${t('How do I change my password?')}</strong><br>${t('Use Change password above. We email you a reset link.')}</p>
       </details>
@@ -1759,7 +1759,7 @@ function myPage() {
     + `</nav>`) +
     section(`<div id="my-records">`
       + myGroup('my-memories','My Korea Memories',memoryPosts,myEmpty.memories)
-      + myGroup('my-rooms','My room posts',roomPosts,myEmpty.rooms)
+      + myGroup('my-rooms','My listings',roomPosts,myEmpty.rooms)
       + myGroup('my-community','My community posts',communityPosts,myEmpty.community)
       + (myHasMore.mine ? loadMoreButton('mine') : '')
       + `<div id="my-reviews" data-my-reviews>`+title(t('Reviews about me'))+'<output aria-live="polite">'+t('Loading…')+'</output></div>'
@@ -1841,7 +1841,7 @@ const routes = {
 
   '/operator/login':operatorLoginPage,
   '/operator': () => section(`<div class="operator-shell" lang="ko" data-help-operator>${title('운영 대시보드', 'StayInKo 운영 업무를 확인하고 처리합니다.')}<output aria-live="polite">연결 확인 중…</output></div>`),
-  '/privacy': () => section(title(t('Privacy Policy'),t('StayInKo stores your account email, profile, posts, messages, saved posts and notifications so the service can work. Published posts are visible to visitors; messages are visible only to their participants.')) + `<p>${t('Room evidence documents are private: only you and authorized operators can view them, and they are never shown publicly. We keep your evidence document until you delete your account or ask us to delete it, and delete it then. The review record (who checked it, when, and the result) may be kept after the file is deleted.')}</p><p>${t('Drafts you write are saved only in this browser for up to 7 days so you can restore them; photos and evidence documents are never saved in drafts.')} ${t('Operators can review reported content and its submitted reason to enforce community rules. If you delete your account, an operator deletes your account and your room post evidence documents.')} ${t('You can download a JSON file of your profile, posts, replies and messages from Settings. Evidence documents and other members’ private information are not included in the file.')} ${t('We record the version of the terms you accepted and when you accepted it, and ask you to accept again when the terms change.')}</p>`),
+  '/privacy': () => section(title(t('Privacy Policy'),t('StayInKo stores your account email, profile, posts, messages, saved posts and notifications so the service can work. Published posts are visible to visitors; messages are visible only to their participants.')) + `<p>${t('Room evidence documents are private: only you and authorized operators can view them, and they are never shown publicly. We keep your evidence document until you delete your account or ask us to delete it, and delete it then. The review record (who checked it, when, and the result) may be kept after the file is deleted.')}</p><p>${t('Drafts you write are saved only in this browser for up to 7 days so you can restore them; photos and evidence documents are never saved in drafts.')} ${t('Operators can review reported content and its submitted reason to enforce community rules. If you delete your account, an operator deletes your account and your listing evidence documents.')} ${t('You can download a JSON file of your profile, posts, replies and messages from Settings. Evidence documents and other members’ private information are not included in the file.')} ${t('We record the version of the terms you accepted and when you accepted it, and ask you to accept again when the terms change.')}</p>`),
   '/terms': () => section(title(t('Terms of Service'),t('StayInKo is a community for people newly arriving in Korea. In this version StayInKo does not collect payments, and there is no payment protection.')) + `<p>${t('Anyone may post a room, but the poster must attach evidence such as a lease or business registration, and the poster is responsible if the listing is false or misleading. An evidence-checked badge means an operator checked the document; it is not a guarantee of the room or the contract.')}</p><p>${t('Never send a deposit or advance payment before seeing the room and signing a contract. Keep contact in in-app messages, do not share contact details publicly, and report or block anyone who asks for advance payment. Operators may hide reported content and restrict accounts that break these rules.')}</p><p>${t('Help is provided by community members, not professionals, unless a qualification is shown. For visa, legal or medical matters, check with a qualified professional.')}</p><p>${t('If several members report a post or reply, it may be hidden temporarily until an operator reviews it, and the author is notified. Operators may also post a notice at the top of the home page.')}</p>`),
 };
 
@@ -2778,10 +2778,10 @@ content.addEventListener('click', async event => {
         location.assign(withBase(path));
       } catch {
         postControl.disabled = false;
-        window.alert(t('Could not reconfirm this room post. Please try again.'));
+        window.alert(t('Could not reconfirm this listing. Please try again.'));
       }
     } else if (postAction === 'delete-evidence') {
-      if (!window.confirm(t('Delete your evidence document? This room post will become private and needs new evidence before it can be public again.'))) return;
+      if (!window.confirm(t('Delete your evidence document? This listing will become private and needs new evidence before it can be public again.'))) return;
       postControl.disabled = true;
       try {
         const {deleteRoomPostEvidence} = await import('./community-data.js');
@@ -2794,8 +2794,8 @@ content.addEventListener('click', async event => {
     } else if (postAction === 'close-room' || postAction === 'reopen-room') {
       const closing = postAction === 'close-room';
       if (!window.confirm(t(closing
-        ? 'Close this room post? It will disappear from the list and search.'
-        : 'Reopen this room post? It will appear in the list again.'))) return;
+        ? 'Close this listing? It will disappear from the list and search.'
+        : 'Reopen this listing? It will appear in the list again.'))) return;
       postControl.disabled = true;
       try {
         const {setRoomPostClosed} = await import('./community-data.js');

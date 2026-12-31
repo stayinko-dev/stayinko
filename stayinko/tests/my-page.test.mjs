@@ -19,13 +19,13 @@ test('My page groups room and community posts with review badges', async () => {
   assert.equal(app.includes('data-account-deletion'), true);
 });
 
-test('owned room posts can be closed and reopened from My', async () => {
+test('owned listings can be closed and reopened from My', async () => {
   const app = await read('dist/app.js');
   const data = await read('dist/community-data.js');
   assert.match(app, /data-post-action="\$\{post\.post_details\.status==='taken' \? 'reopen-room' : 'close-room'\}"/);
   assert.match(app, /setRoomPostClosed\(id,closing\)/);
   assert.match(data, /export async function setRoomPostClosed\(id, closed\)/);
-  // Only the author can change the status, and only for room posts.
+  // Only the author can change the status, and only for listings.
   assert.match(data, /\.eq\('author_id',remote\.user\.id\)/);
   assert.match(data, /post\?\.post_details\?\.kind !== 'room'/);
   assert.match(data, /status:closed \? 'taken' : 'available'/);
@@ -46,8 +46,8 @@ test('My page shows reviews about me from the trust summary', async () => {
 test('new My page strings have Korean translations', async () => {
   const language = await read('dist/language.js');
   for (const english of [
-    'My room posts', 'My community posts', 'Reviews about me',
-    'Close post', 'Reopen post', 'View help post',
+    'My listings', 'My community posts', 'Reviews about me',
+    'Close post', 'Reopen post', 'View help request',
   ]) {
     assert.equal(language.includes(`"${english}":`), true, english);
   }

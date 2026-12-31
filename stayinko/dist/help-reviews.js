@@ -120,8 +120,8 @@ export async function mountHelpReviews(container) {
     });
     if (error) {
       status.textContent = error.code === 'PT422' ? t(error.message) : error.code === '23505'
-        ? t('You already reviewed this help post.')
-        : t('Could not submit your review. Reply on the help post first, then try again.');
+        ? t('You already reviewed this help request.')
+        : t('Could not submit your review. Reply on the help request first, then try again.');
       submit.disabled = false;
       return;
     }
@@ -219,7 +219,7 @@ export async function mountMyReviews(container) {
     const heading = document.createElement('strong');
     heading.textContent = t('No reviews yet.');
     const guide = document.createElement('p');
-    guide.textContent = t('Help a newcomer, then ask them to leave a review after you talk on a help post.');
+    guide.textContent = t('Help a newcomer, then ask them to leave a review after you talk on a help request.');
     const actions = document.createElement('div');
     actions.className = 'empty-actions';
     const offer = document.createElement('a');
@@ -252,7 +252,7 @@ export async function mountMyReviews(container) {
     const link = document.createElement('a');
     link.className = 'quiet-link';
     link.href = '/community/?post='+encodeURIComponent(review.post_id);
-    link.textContent = t('View help post');
+    link.textContent = t('View help request');
     item.append(meta,link);
     list.append(item);
   }

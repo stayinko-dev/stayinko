@@ -18,7 +18,7 @@ test('room reconfirmation state and button show for the author', async () => {
 
 test('reconfirmation alerts are wired into notifications', async () => {
   const alerts = await read('dist/member-alerts.js');
-  assert.match(alerts, /room_reconfirmation:'Room post reconfirmation needed'/);
+  assert.match(alerts, /room_reconfirmation:'Listing reconfirmation needed'/);
   assert.match(alerts, /refresh_my_room_reconfirmation_alerts/);
 });
 
@@ -27,7 +27,7 @@ test('new reconfirmation strings have Korean translations', async () => {
   for (const english of [
     'Still available — reconfirm', 'Room confirmed until',
     'Confirm this room is still available at the same price and move-in date?',
-    'Could not reconfirm this room post. Please try again.',
+    'Could not reconfirm this listing. Please try again.',
   ]) {
     assert.equal(language.includes(`"${english}":`), true, english);
   }

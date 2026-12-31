@@ -149,7 +149,7 @@ export async function mountListingMessages(container, params) {
       if (error) throw error;
       await loadPermissions();
     } catch {
-      permissionNotice.textContent = t('Could not update the block. Try again.');
+      permissionNotice.textContent = t('Couldn’t update block settings. Try again.');
     } finally {
       changingBlock = false;
       block.disabled = false;

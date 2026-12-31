@@ -127,7 +127,7 @@ export async function mountRoomPostReview(container,client,status) {
         note.focus();
         return;
       }
-      if (!window.confirm(t('Reject this room post and send the note to the author?'))) return;
+      if (!window.confirm(t('Reject this listing and send the note to the author?'))) return;
       await decide(false,message);
     });
     actions.append(documentButton,approve);

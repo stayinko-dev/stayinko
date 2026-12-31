@@ -49,3 +49,18 @@ test('polysemous terms follow context, not literal translation', () => {
   assert.doesNotMatch(phrase('Settlement help', 'ja'), /定住/);
   assert.doesNotMatch(phrase('Deposit', 'ja'), /敷金/);
 });
+
+test('no duplicate keys and tone is consistent', async () => {
+  const source = await read('dist/language.js');
+  for (const [start,end] of [['const korean = {','const japanese'],['const japanese = {','const chinese'],['const chinese = {','const dictionaries']]) {
+    const keys = dictionaryKeys(source, start, end);
+    assert.equal(new Set(keys).size, keys.length);
+  }
+  assert.doesNotMatch(source, /あなた/);
+  assert.doesNotMatch(source, /您/);
+  assert.equal(phrase('Help','ja'), 'サポート'); // tab name kept
+  assert.equal(phrase('Airport pickup help','ja'), '空港送迎');
+  assert.equal(phrase('Help categories','zh'), '服务类别');
+  assert.notEqual(phrase('List a room','ko'), 'List a room');
+  assert.notEqual(phrase('Admin access required.','ja'), 'Admin access required.');
+});
