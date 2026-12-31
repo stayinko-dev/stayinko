@@ -27,14 +27,11 @@ test('share metadata points at the live github.io site, not old domains', async 
   }
 });
 
-test('OG cover image is a local 1200x630 SVG with the three pillars', async () => {
+test('OG cover image is a local 1200x630 SVG with the stayinko logo', async () => {
   const svg = await read('dist/assets/og-cover.svg');
   assert.match(svg, /width="1200" height="630"/);
   assert.match(svg, /StayInKo/);
-  assert.match(svg, /Evidence-checked rooms/);
-  assert.match(svg, /Local help &amp; reviews/);
-  assert.match(svg, /Community &amp; friends/);
-  assert.match(svg, /#f97316/);
+  assert.match(svg, /data:image\/webp;base64,/);
 });
 
 test('excluded scope stays out of search results', async () => {
