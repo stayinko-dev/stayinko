@@ -7,7 +7,7 @@ const htmlFiles=[];
 const walk=dir=>{for(const e of readdirSync(dir,{withFileTypes:true})){const p=new URL(e.name+(e.isDirectory()?'/':''),dir);if(e.isDirectory())walk(p);else if(e.name.endsWith('.html'))htmlFiles.push(p);}};
 walk(dist);
 
-test('header has only logo, bell and hamburger; menu holds account and language',()=>{
+test('top header has logo, bell, login, signup and hamburger; menu holds login/logout and language',()=>{
   let checked=0;
   for(const file of htmlFiles){
     if(file.pathname.includes('/operator/')) continue;
@@ -18,7 +18,9 @@ test('header has only logo, bell and hamburger; menu holds account and language'
     assert.equal((actions.match(/header-icon/g)||[]).length,2,file.pathname);
     assert.ok(actions.includes('popovertarget="notifications-panel"'));
     assert.ok(actions.includes('popovertarget="header-account-panel"'));
-    assert.ok(!actions.includes('Search')&&!actions.includes('Messages')&&!actions.includes('home-auth-link'));
+    assert.ok(!actions.includes('Search')&&!actions.includes('Messages'));
+    assert.ok(actions.includes('data-header-auth')&&actions.includes('header-login')&&actions.includes('header-signup'));
+    assert.ok(actions.indexOf('notifications-panel')<actions.indexOf('data-header-auth')&&actions.indexOf('data-header-auth')<actions.indexOf('header-account-panel'));
     assert.ok(html.includes('data-header-guest')&&html.includes('>Log in</a>')&&html.includes('>Sign up</a>'));
     assert.ok(html.includes('data-header-user')&&html.includes('>My info</a>')&&html.includes('>Settings</a>')&&html.includes('data-header-logout'));
     assert.ok(html.includes('data-my-language'));
@@ -26,6 +28,8 @@ test('header has only logo, bell and hamburger; menu holds account and language'
   assert.ok(checked>=19);
   const app=readFileSync(new URL('app.js',dist),'utf8');
   assert.ok(app.includes('guest.hidden = signedIn'));
+  assert.ok(app.includes('topAuth.hidden = signedIn'));
+  assert.ok(!app.includes('bar.append(actions)'));
   assert.ok(app.includes('client.auth.signOut()'));
   assert.ok(!app.includes('showInHeader:true'));
   const css=readFileSync(new URL('style.css',dist),'utf8');

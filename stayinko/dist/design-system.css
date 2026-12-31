@@ -986,3 +986,29 @@ body.sk-redesign main#content{padding-bottom:calc(96px + env(safe-area-inset-bot
 .operator-login-logo{width:220px;height:64px;margin-inline:auto;color:transparent!important;font-size:0!important;background:url("assets/stayinko-logo.svg?v=30") center/contain no-repeat}
 @media(max-width:759px){.header-logo{width:132px!important;height:40px!important}}
 @media(min-width:760px){.header-logo{width:164px!important;height:48px!important}}
+
+/* v31 — top header: logo, notifications, Log in / Sign up, hamburger.
+   Hamburger holds login/logout + language. Bottom bar is tabs only. */
+header.site-header .top,header .top{justify-content:flex-start!important;gap:8px}
+header .header-actions{margin-left:auto!important;display:flex;align-items:center;gap:6px;flex:none}
+.header-auth{display:flex;align-items:center;gap:6px}
+.header-auth[hidden]{display:none!important}
+.header-login,.header-signup{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
+.header-login{color:var(--sk-ink,#1e1b18);background:#fff;border:1px solid var(--sk-line,#e7dfd3)}
+.header-login:hover{background:var(--sk-surface-soft,#f4efe6)}
+.header-signup{color:#fff;background:var(--sk-accent,#c2410c);border:1px solid var(--sk-accent,#c2410c)}
+.header-signup:hover{filter:brightness(.94)}
+.bottom-header-bar .header-actions{display:none!important}
+/* Popovers drop from the top header again. */
+.header-panel{inset:72px max(16px,env(safe-area-inset-right)) auto auto!important}
+@media(max-width:759px){
+  .header-logo{width:104px!important;height:36px!important}
+  header .header-icon{width:40px!important;height:40px!important;flex:none}
+  .header-login,.header-signup{min-height:38px;padding:0 10px;font-size:13px}
+  header .header-actions{gap:4px}
+  .header-auth{gap:4px}
+}
+@media(min-width:760px){
+  .header-panel{inset:80px max(24px,calc(50% - 560px)) auto auto!important}
+  .bottom-header-bar{width:min(560px,calc(100% - 32px))}
+}
