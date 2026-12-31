@@ -63,11 +63,11 @@ test('korean strings, shell alignment, FAB safe-area, cache bump', () => {
     'Too many questions. Please wait a minute and try again.','Source posts'])
     assert.notEqual(phrase(key,'ko'), key, key);
   const shell = read('dist/community/index.html');
-  assert.match(shell, /app\.js\?v=70/);
+  assert.match(shell, /app\.js\?v=71/);
   assert.match(shell, /design-system\.css\?v=20/);
   assert.ok(!shell.includes('chatgpt.site'));
   assert.match(read('dist/design-system.css'), /renewal-fab\{bottom:calc\(5\.5rem \+ env\(safe-area-inset-bottom\)\)\}/);
-  assert.match(read('dist/service-worker.js'), /stayinko-v82/);
+  assert.match(read('dist/service-worker.js'), /stayinko-v83/);
   assert.ok(lang.includes('아직 정보 글이 없어요.'));
 });
 

@@ -1,6 +1,7 @@
 import {createDataClient} from './auth.js';
 import {interfaceLanguage, phrase} from './language.js';
 import {helpQuote, trackEvent} from './settlement.js';
+import {refreshUnreadBadges} from './unread-badges.js';
 
 const t = english => phrase(english, interfaceLanguage());
 const esc = value => String(value ?? '').replace(/[&<>"]/g,
@@ -32,7 +33,55 @@ export function bookingActions(booking, userId) {
   return [];
 }
 
-const statusLabels = {requested:'Requested',matched:'Matched',accepted:'Accepted',
+// Mirrors guard_help_status in the DB: helper accepts/completes,
+// either side can cancel early, requester cannot complete.
+export function helpActions(row, userId) {
+  if (!row || !userId) return [];
+  if (row.helper_id === userId && row.helper_id !== row.requester_id) {
+    if (row.status === 'requested') return ['matched','cancelled'];
+    if (row.status === 'matched') return ['completed','cancelled'];
+    if (row.status === 'in_progress') return ['completed'];
+    return [];
+  }
+  if (row.requester_id === userId && ['requested','matched'].includes(row.status))
+    return ['cancelled'];
+  return [];
+}
+
+export function bookingNextStep(booking, userId) {
+  if (!booking || !userId) return '';
+  const host = booking.host_id === userId;
+  if (booking.status === 'requested') return host
+    ? 'Next: approve or decline this request, or message the guest first.'
+    : 'Next: the host reviews your request. Message the host here — no payment is taken yet.';
+  if (booking.status === 'accepted') return host
+    ? 'Next: message the guest to arrange move-in, then mark it completed.'
+    : 'Next: message the host to arrange move-in. You can leave a review now.';
+  if (booking.status === 'declined') return host
+    ? 'You declined this request. No further action is needed.'
+    : 'The host declined this request. Browse other verified stays.';
+  if (booking.status === 'cancelled') return 'This booking was cancelled. No further action is needed.';
+  if (booking.status === 'completed') return host
+    ? 'This stay is completed. Reviews from the guest appear on your listing.'
+    : 'This stay is completed. Thanks for staying with StayInKo.';
+  return '';
+}
+
+export function helpNextStep(row, userId) {
+  if (!row || !userId) return '';
+  const helper = row.helper_id === userId && row.helper_id !== row.requester_id;
+  if (row.status === 'requested') return helper
+    ? 'Next: accept this request if you can help, or cancel it so they can ask someone else.'
+    : 'Next: a verified helper reviews your request. No payment is taken yet.';
+  if (row.status === 'matched' || row.status === 'in_progress') return helper
+    ? 'Next: help as agreed, then mark it completed.'
+    : 'Next: your helper accepted. Agree the details and payment before you meet — never pay in advance.';
+  if (row.status === 'completed') return 'This help request is completed.';
+  if (row.status === 'cancelled') return 'This help request was cancelled.';
+  return '';
+}
+
+const statusLabels = {requested:'Requested',matched:'Matched',in_progress:'In progress',accepted:'Accepted',
   declined:'Declined',completed:'Completed',cancelled:'Cancelled'};
 export const statusLabel = status => statusLabels[status] || status;
 
@@ -89,8 +138,16 @@ function bookingCard(booking, userId, {review = null, bundled = []} = {}) {
     <p>${esc(booking.listings?.city || '')} · ${t('Status')}: ${esc(t(statusLabel(booking.status)))}`
     + `${booking.move_in ? ` · ${t('Move-in date')}: ${esc(booking.move_in)}` : ''}`
     + `${booking.months ? ` · ${esc(booking.months)} ${t('month(s)')}` : ''}</p>
+    ${booking.listings?.monthly_rent ? `<p>${t('Monthly rent')} ₩${Number(booking.listings.monthly_rent).toLocaleString()}`
+      + `${booking.months ? ` × ${esc(booking.months)} ${t('month(s)')} = ₩${(Number(booking.listings.monthly_rent) * Number(booking.months)).toLocaleString()}` : ''}`
+      + `${booking.listings.deposit ? ` · ${t('Deposit')} ₩${Number(booking.listings.deposit).toLocaleString()}` : ` · ${t('No deposit')}`}</p>
+      <p class="post-meta">${t('Estimate only. StayInKo does not take payment — agree payment and cancellation terms in messages before you pay anything.')}</p>` : ''}
+    <p class="booking-next-step">${esc(t(bookingNextStep(booking,userId)))}</p>
+    ${booking.guest_id === userId && ['declined','cancelled'].includes(booking.status)
+      ? `<p><a class="button outline" href="/">${t('Browse stays')}</a></p>` : ''}
     ${bundled.length ? `<p>${t('Settlement help')}: ${bundled.map(h =>
-      `${esc(t(categoryLabels[h.category] || h.category))} (${esc(t(statusLabel(h.status)))})`).join(', ')}</p>` : ''}
+      `${esc(t(categoryLabels[h.category] || h.category))} (${esc(t(statusLabel(h.status)))})`).join(', ')}`
+      + ` — ${t('manage it under My help requests below.')}</p>` : ''}
     ${actions.length ? `<div class="buttons">${actions.map(status =>
       `<button class="button${status === 'accepted' ? '' : ' outline'}" type="button"
         data-booking-status="${status}" data-booking="${esc(booking.id)}">${t(actionLabels[status])}</button>`).join('')}
@@ -120,20 +177,29 @@ async function loadThreads(box, client, userId) {
     thread.innerHTML = data?.length
       ? data.map(m => `<p><strong>${m.sender_id === userId ? t('You') : t('Other party')}</strong>: ${esc(m.body)}</p>`).join('')
       : `<p>${t('No messages yet. Start the conversation here.')}</p>`;
+    // Opening the thread reads it: clear the badge count for these
+    // booking messages, otherwise the My badge never goes down.
+    if (data?.some(m => m.sender_id !== userId)) {
+      await client.from('messages').update({read_at:new Date().toISOString()})
+        .eq('booking_id', thread.dataset.bookingThread)
+        .eq('recipient_id', userId).is('read_at',null)
+        .then(() => refreshUnreadBadges(client), () => {});
+    }
   }
 }
 
 function bindBookingControls(box, client, user, rerender) {
   box.querySelectorAll('[data-booking-status]').forEach(button => {
     button.addEventListener('click', async () => {
-      button.disabled = true;
+      const card = button.closest('.booking-card');
+      card?.querySelectorAll('[data-booking-status]').forEach(b => { b.disabled = true; });
       const {error} = await client.from('bookings')
         .update({status:button.dataset.bookingStatus})
         .eq('id',button.dataset.booking).select('id,status').single();
       if (error) {
         const output = button.closest('.booking-card')?.querySelector('[data-booking-output]');
         if (output) output.textContent = t('Could not update the booking. Please try again.');
-        button.disabled = false;
+        card?.querySelectorAll('[data-booking-status]').forEach(b => { b.disabled = false; });
         return;
       }
       await rerender();
@@ -144,10 +210,14 @@ function bindBookingControls(box, client, user, rerender) {
       event.preventDefault();
       const output = form.querySelector('output');
       const body = form.elements.body.value.trim();
-      if (!body) return;
+      if (!body) { output.textContent = t('Write a message first.'); return; }
+      const sendButton = form.querySelector('button');
+      if (sendButton?.disabled) return;
+      if (sendButton) sendButton.disabled = true;
       const {error} = await client.from('messages').insert({
         recipient_id:form.dataset.recipient, booking_id:form.dataset.booking, body,
       });
+      if (sendButton) sendButton.disabled = false;
       if (error) { output.textContent = t('Could not send the message. Please try again.'); return; }
       form.reset();
       output.textContent = t('Message sent.');
@@ -158,13 +228,17 @@ function bindBookingControls(box, client, user, rerender) {
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const output = form.querySelector('output');
+      const reviewButton = form.querySelector('button');
+      if (reviewButton?.disabled) return;
+      if (reviewButton) reviewButton.disabled = true;
       await client.from('users').upsert({id:user.id},{onConflict:'id',ignoreDuplicates:true});
       const {error} = await client.from('reviews').insert({
         listing_id:form.dataset.listing, booking_id:form.dataset.booking,
         rating:Number(form.elements.rating.value),
         body:form.elements.body.value.trim(),
       });
-      if (error) { output.textContent = t('Could not save your review. Please try again.'); return; }
+      if (error) { if (reviewButton) reviewButton.disabled = false;
+        output.textContent = t('Could not save your review. Please try again.'); return; }
       output.textContent = t('Review saved.');
       await rerender();
     });
@@ -172,15 +246,20 @@ function bindBookingControls(box, client, user, rerender) {
 }
 
 // My: guest bookings + host bookings + help requests (both sides).
-export async function mountTradeCenter(box) {
+export async function mountTradeCenter(box, {sections = ['guest','host','help']} = {}) {
   const {client,user} = await clientAndUser();
   if (!client) { box.innerHTML = `<p>${t('Booking requests are temporarily unavailable.')}</p>`; return; }
-  if (!user) { box.innerHTML = `<p>${t('Log in to see your booking requests.')}</p>`; return; }
-  const rerender = () => mountTradeCenter(box);
+  if (!user) {
+    box.innerHTML = `<h2>${t('Booking requests')}</h2><p>${t('Log in to see your booking requests.')}</p>`
+      + `<p><a class="button" href="/login/">${t('Log in')}</a> `
+      + `<a class="button outline" href="/signup/">${t('Create account')}</a></p>`;
+    return;
+  }
+  const rerender = () => mountTradeCenter(box,{sections});
   const [guestRes,hostRes,helpRes,reviewRes] = await Promise.all([
-    client.from('bookings').select('id,listing_id,guest_id,host_id,move_in,months,status,created_at,listings(title,city)')
+    client.from('bookings').select('id,listing_id,guest_id,host_id,move_in,months,status,created_at,listings(title,city,monthly_rent,deposit)')
       .eq('guest_id',user.id).order('created_at',{ascending:false}).limit(50),
-    client.from('bookings').select('id,listing_id,guest_id,host_id,move_in,months,status,created_at,listings(title,city)')
+    client.from('bookings').select('id,listing_id,guest_id,host_id,move_in,months,status,created_at,listings(title,city,monthly_rent,deposit)')
       .eq('host_id',user.id).order('created_at',{ascending:false}).limit(50),
     client.from('help_requests').select('id,requester_id,helper_id,booking_id,category,region,preferred_at,hours,details,status,created_at')
       .or(`requester_id.eq.${user.id},helper_id.eq.${user.id}`)
@@ -200,46 +279,64 @@ export async function mountTradeCenter(box) {
     if (!helpByBooking.has(row.booking_id)) helpByBooking.set(row.booking_id,[]);
     helpByBooking.get(row.booking_id).push(row);
   }
-  const standaloneHelp = help.filter(row => !row.booking_id);
+  // Bundled settlement help is managed here too: excluding booking-linked
+  // rows left helpers with no way to accept them.
+  const standaloneHelp = help;
   const helpCard = row => {
-    const mine = row.requester_id === user.id;
-    const actions = !mine && row.status === 'requested' ? ['matched','cancelled']
-      : mine && ['requested','matched'].includes(row.status) ? ['cancelled'] : [];
-    const labels = {matched:'Accept help request',cancelled:'Cancel help request'};
+    const actions = helpActions(row, user.id);
+    const labels = {matched:'Accept help request',completed:'Mark completed',
+      cancelled: row.helper_id === user.id && row.status === 'requested'
+        ? 'Decline help request' : 'Cancel help request'};
     return `<article class="card">
       <h3>${esc(t(categoryLabels[row.category] || row.category))}</h3>
       <p>${t('Status')}: ${esc(t(statusLabel(row.status)))}`
       + `${row.region ? ` · ${esc(row.region)}` : ''}`
       + `${row.preferred_at ? ` · ${esc(new Date(row.preferred_at).toLocaleString())}` : ''}`
       + `${row.hours ? ` · ${esc(row.hours)} ${t('hour(s)')}` : ''}</p>
+      ${row.booking_id ? `<p class="post-meta">${t('Linked to a booking request.')}</p>` : ''}
       ${row.details ? `<p>${esc(row.details)}</p>` : ''}
+      <p class="booking-next-step">${esc(t(helpNextStep(row,user.id)))}</p>
       ${actions.length ? `<div class="buttons">${actions.map(status =>
-        `<button class="button${status === 'matched' ? '' : ' outline'}" type="button"
+        `<button class="button${status === 'matched' || status === 'completed' ? '' : ' outline'}" type="button"
           data-help-status="${status}" data-help="${esc(row.id)}">${t(labels[status])}</button>`).join('')}
-        </div><output aria-live="polite"></output>` : ''}
+        </div><output aria-live="polite" data-help-output></output>` : ''}
     </article>`;
   };
   box.innerHTML =
-    `<h2>${t('My booking requests')}</h2>`
-    + (guestBookings.length
-      ? guestBookings.map(b => bookingCard(b,user.id,
-          {review:reviewByBooking.get(b.id),bundled:helpByBooking.get(b.id) || []})).join('')
-      : `<p>${t('No booking requests yet.')}</p>`)
-    + `<h2>${t('Booking requests for my stays')}</h2>`
-    + (hostBookings.length
-      ? hostBookings.map(b => bookingCard(b,user.id,{bundled:helpByBooking.get(b.id) || []})).join('')
-      : `<p>${t('No booking requests for your stays yet.')}</p>`)
-    + `<h2>${t('My help requests')}</h2>`
-    + (standaloneHelp.length ? standaloneHelp.map(helpCard).join('')
-      : `<p>${t('No help requests yet.')}</p>`);
+    (sections.includes('guest')
+      ? `<h2>${t('My booking requests')}</h2>`
+        + (guestBookings.length
+          ? guestBookings.map(b => bookingCard(b,user.id,
+              {review:reviewByBooking.get(b.id),bundled:helpByBooking.get(b.id) || []})).join('')
+          : `<p>${t('No booking requests yet.')}</p>`
+            + `<p><a class="button outline" href="/">${t('Browse stays')}</a></p>`)
+      : '')
+    + (sections.includes('host')
+      ? `<h2>${t('Booking requests for my stays')}</h2>`
+        + (hostBookings.length
+          ? hostBookings.map(b => bookingCard(b,user.id,{bundled:helpByBooking.get(b.id) || []})).join('')
+          : `<p>${t('No booking requests for your stays yet.')}</p>`)
+      : '')
+    + (sections.includes('help')
+      ? `<h2>${t('My help requests')}</h2>`
+        + (standaloneHelp.length ? standaloneHelp.map(helpCard).join('')
+          : `<p>${t('No help requests yet.')}</p>`
+            + `<p><a class="button outline" href="/help/">${t('Request help')}</a></p>`)
+      : '');
   bindBookingControls(box, client, user, rerender);
   box.querySelectorAll('[data-help-status]').forEach(button => {
     button.addEventListener('click', async () => {
-      button.disabled = true;
+      const card = button.closest('article');
+      card?.querySelectorAll('[data-help-status]').forEach(b => { b.disabled = true; });
       const {error} = await client.from('help_requests')
         .update({status:button.dataset.helpStatus})
         .eq('id',button.dataset.help).select('id,status').single();
-      if (error) { button.disabled = false; return; }
+      if (error) {
+        card?.querySelectorAll('[data-help-status]').forEach(b => { b.disabled = false; });
+        const output = card?.querySelector('[data-help-output]');
+        if (output) output.textContent = t('Could not update the help request. Please try again.');
+        return;
+      }
       await rerender();
     });
   });

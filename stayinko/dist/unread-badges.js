@@ -91,7 +91,8 @@ export async function refreshUnreadBadges(client) {
         messages:(data[0].messages || 0) + (bookingUnread || 0),
       });
     }
-    return renderUnreadCounts({alerts:await fallbackAlertCount(dataClient)});
+    return renderUnreadCounts({alerts:await fallbackAlertCount(dataClient),
+        messages:bookingUnread || 0});
   } catch {
     return {...lastCounts};
   }

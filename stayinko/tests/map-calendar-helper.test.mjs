@@ -33,6 +33,6 @@ test('migration additive + korean + cache bump', () => {
   assert.match(sql, /add column if not exists latitude/);
   for (const k of ['지도 보기','입주 달력','퇴실일','가능한 요일','월요일'])
     assert.ok(lang.includes(k), k);
-  assert.match(read('dist/index.html'), /app\.js\?v=60/);
+  assert.match(read('dist/index.html'), /app\.js\?v=71/);
   assert.match(read('dist/service-worker.js'), /stayinko-v72/);
 });

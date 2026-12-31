@@ -160,6 +160,7 @@ export async function requestBooking(listing, {moveIn = null, months = null, bun
   const {client,user} = await getConnection();
   if (!user) throw new Error('Log in to request a booking.');
   if (!listing?.renewal || !listing.host_id) throw new Error('Booking requests are available on verified stays.');
+  if (listing.host_id === user.id) throw new Error('You cannot book your own stay.');
   await client.from('users').upsert({id:user.id}, {onConflict:'id', ignoreDuplicates:true});
   const {data,error} = await client.from('bookings').insert({
     listing_id:listing.id, host_id:listing.host_id,
@@ -185,4 +186,12 @@ export async function setFavorite(listingId, saved) {
     : client.from('favorites').delete().eq('listing_id',listingId);
   const {error} = await query;
   return !error;
+}
+
+export async function loadFavoriteIds() {
+  const {client,user} = await getConnection();
+  if (!user) return null;
+  const {data,error} = await client.from('favorites').select('listing_id').limit(200);
+  if (error) return null;
+  return (data || []).map(row => row.listing_id).filter(Boolean);
 }

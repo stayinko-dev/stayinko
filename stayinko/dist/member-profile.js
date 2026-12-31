@@ -455,20 +455,35 @@ export async function mountProfileCompleteness(container, cityForm) {
       event.preventDefault();
       const city = cityForm.elements.city.value.trim().slice(0,60);
       const note = cityForm.querySelector('output');
+      if (!city) { note.textContent = t('Enter a city first.'); cityForm.elements.city.focus(); return; }
       try { localStorage.setItem('stayinko-my-city', city); } catch {}
       try {
         const {data:{session}} = client ? await client.auth.getSession() : {data:{session:null}};
-        if (client && session) {
-          const {error} = await client.from('member_profiles').update({city}).eq('member_id',session.user.id);
-          if (error) throw error;
+        if (!client || !session) {
+          note.textContent = t('Saved on this device. Log in to sync your city.');
+          return;
         }
-        note.textContent = t('City saved.');
+        const {data:updated,error} = await client.from('member_profiles')
+          .update({city}).eq('member_id',session.user.id).select('member_id');
+        if (error) throw error;
+        // No profile row yet: the update touched nothing, so do not claim
+        // it synced. Completing the profile creates the row.
+        note.textContent = updated?.length
+          ? t('City saved.')
+          : t('Saved on this device. Complete your profile to sync your city.');
         void mountProfileCompleteness(container, null);
       } catch { note.textContent = t('Saved on this device. Log in to sync your city.'); }
     });
-    if (!client) { output.textContent = t('Log in to complete your profile.'); return; }
+    const showLogin = () => {
+      output.textContent = t('Log in to complete your profile.');
+      const link = document.createElement('a');
+      link.href = '/login/'; link.className = 'button outline';
+      link.textContent = t('Log in');
+      container.append(link);
+    };
+    if (!client) { showLogin(); return; }
     const {data:{session}} = await client.auth.getSession();
-    if (!session) { output.textContent = t('Log in to complete your profile.'); return; }
+    if (!session) { showLogin(); return; }
     const {data:profile} = await client.from('member_profiles')
       .select('nickname,bio,country,city,language,interests,photo_path')
       .eq('member_id',session.user.id).maybeSingle();

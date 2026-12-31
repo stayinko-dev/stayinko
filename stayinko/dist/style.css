@@ -922,13 +922,13 @@ a.operator-stat:hover,a.operator-stat:focus-visible{border-color:var(--primary)}
 .my-profile-text{flex:1;min-width:0}
 .my-profile-text h1{font-size:1.5rem;margin:0;letter-spacing:-.02em}
 .my-profile-text p{margin:.2rem 0 0;color:var(--text-muted);font-size:.9375rem}
-.my-edit-profile{flex:none;border:1px solid var(--border);border-radius:999px;padding:.45rem .9rem;font-weight:600;font-size:.875rem;color:var(--text)}
+.my-edit-profile{flex:none;display:inline-flex;align-items:center;min-height:2.75rem;border:1px solid var(--border);border-radius:999px;padding:.45rem .9rem;font-weight:600;font-size:.875rem;color:var(--text)}
 .my-stats{display:flex;margin-top:.4rem;border-bottom:1px solid var(--border)}
 .my-stat{flex:1;padding:.8rem 0;text-align:center}
 .my-stat b{display:block;font-size:1.0625rem;font-variant-numeric:tabular-nums}
 .my-stat span{font-size:.75rem;color:var(--text-muted)}
 .my-menu{display:grid}
-.my-row{display:flex;align-items:center;gap:.9rem;width:100%;padding:.95rem .1rem;border:0;border-bottom:1px solid var(--border);background:none;font:inherit;font-weight:600;color:var(--text);text-align:left;cursor:pointer;text-decoration:none}
+.my-row{display:flex;align-items:center;min-height:3.25rem;gap:.9rem;width:100%;padding:.95rem .1rem;border:0;border-bottom:1px solid var(--border);background:none;font:inherit;font-weight:600;color:var(--text);text-align:left;cursor:pointer;text-decoration:none}
 .my-row:hover{background:rgba(0,0,0,.03)}
 .my-row-icon{display:grid;place-items:center;flex:none;color:var(--text)}
 .my-row-label{flex:1}
@@ -1480,7 +1480,7 @@ dialog.post-editor::backdrop{transition:opacity .2s ease}
 .settings-toggle{display:flex;align-items:center;gap:.7rem;padding:.8rem .1rem;border-bottom:1px solid var(--border);font-weight:600;cursor:pointer}
 .settings-toggle input{width:1.15rem;height:1.15rem;accent-color:var(--brand,#f97316)}
 .settings-faq{border-bottom:1px solid var(--border);padding:.4rem .1rem}
-.settings-faq summary{padding:.55rem 0;font-weight:600;cursor:pointer}
+.settings-faq summary{padding:.55rem 0;min-height:2.75rem;display:flex;align-items:center;font-weight:600;cursor:pointer}
 .settings-faq .form{margin:.4rem 0 .8rem}
 
 /* Renewal 2026-12-29: home / help / community / my */
@@ -1543,3 +1543,7 @@ dialog.post-editor::backdrop{transition:opacity .2s ease}
   .renewal-filters label:first-child{grid-column:span 2}
   .home-hero{padding:2.2rem 2rem 1.6rem}
 }
+
+.booking-next-step{font-weight:600}
+.my-auth-buttons{margin:0 0 1rem}
+.saved-sort select{min-height:2.75rem}
