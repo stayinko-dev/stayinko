@@ -38,7 +38,7 @@ test('booking date validation: past, fractional/over-long months, minimum stay',
     'Move-in date cannot be in the past.');
   assert.equal(helpers.bookingDateError('2026-12-31', 3, 3, today), '');
   assert.equal(helpers.bookingDateError('2027-01-10', 2, 3, today),
-    'This stay needs a longer minimum stay.');
+    'Your stay is shorter than this place's minimum stay.');
   assert.match(helpers.bookingDateError('2027-01-10', 1.5, 1, today), /whole number/);
   assert.match(helpers.bookingDateError('2027-01-10', 37, 1, today), /whole number/);
 });
@@ -65,7 +65,7 @@ test('submit writes status to its own output, guards double submit, links to my 
   assert.ok(app.includes('data-booking-output aria-live="polite"'));
   assert.ok(app.includes('submitButton.disabled = true'));
   assert.ok(app.includes("href=\"/my/#my-bookings\""));
-  assert.ok(app.includes('Choose hours per help between 0.5 and 40.'));
+  assert.ok(app.includes('Choose between 0.5 and 40 hours of help.'));
   assert.ok(app.includes("t('Log in to request a booking.')"));
 });
 

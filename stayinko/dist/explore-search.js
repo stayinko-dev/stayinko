@@ -8,7 +8,7 @@ export async function mountExploreSearch(container,language) {
   const housing = [...container.querySelector('[data-search-housing]').children];
   const client = await createDataClient();
   if (!client) {
-    status.textContent = t('Connect a local database to search community posts and members.');
+    status.textContent = t('Search is unavailable right now. Please try again later.');
     return;
   }
   const params = new URLSearchParams(location.search);
