@@ -54,7 +54,7 @@ const sectionByPath = {
   '/': 'home', '/discover': 'home', '/property': 'home', '/housing': 'home', '/room': 'home',
   '/help': 'help', '/arrival-guide': 'help', '/help/status': 'help',
   '/community': 'community', '/search': 'home', '/write': 'community',
-  '/my': 'my', '/profile': 'my', '/messages': 'my', '/direct-messages': 'my',
+  '/my': 'my', '/delete-account': 'my', '/profile': 'my', '/messages': 'my', '/direct-messages': 'my',
   '/alerts': 'my', '/login': 'my', '/signup': 'my', '/invite': 'my',
   '/install': 'my', '/host': 'my', '/host/properties/new': 'my',
 };
@@ -1716,13 +1716,9 @@ function myPage() {
     + myRow('/profile/',icons.profile,'Edit profile')
     + myRow('/login/?reset=1',icons.lock,'Change password')
     + myRow('#my-bookings',icons.reviews,'Write a review')
-    + myRow('#my-delete-account',icons.lock,'Delete account')
+    + myRow('/delete-account/',icons.lock,'Delete account')
     + `</nav>`
-    + `<form class="my-logout" data-auth="logout" method="post" hidden><fieldset disabled><p>${t('Signed in as')} <strong data-session-email></strong></p><button class="my-row my-logout-row" type="submit"><span class="my-row-label">${t('Log out')}</span><span class="my-chevron" aria-hidden="true">›</span></button></fieldset><output aria-live="polite"></output></form><section id="my-delete-account" data-account-deletion>
-      <h3>${t('Delete account')}</h3>
-      <button type="button" class="button outline">${t('Request account deletion')}</button>
-      <output aria-live="polite"></output>
-    </section>`
+    + `<form class="my-logout" data-auth="logout" method="post" hidden><fieldset disabled><p>${t('Signed in as')} <strong data-session-email></strong></p><button class="my-row my-logout-row" type="submit"><span class="my-row-label">${t('Log out')}</span><span class="my-chevron" aria-hidden="true">›</span></button></fieldset><output aria-live="polite"></output></form>`
     + `<h2 class="my-section-title">${t('Notifications')}</h2><div data-settings-notifications><output aria-live="polite">${t('Loading…')}</output></div>`
     + `<h2 class="my-section-title">${t('Language')}</h2><nav class="my-menu" aria-label="${t('Language')}">`
     + `<form class="my-city-setting" data-my-city-setting><label>${t('My city')}<input name="city" maxlength="60" placeholder="${t('e.g. Seoul')}"></label><button class="button outline" type="submit">${t('Save city')}</button><output aria-live="polite"></output></form>`
@@ -1753,6 +1749,30 @@ function myPage() {
     + `<div class="my-row"><span class="my-row-icon">${myIcon(icons.info)}</span><span class="my-row-label">${t('App version')}</span><span class="my-row-value">v83</span></div>`
     + `</nav>`);
 }
+function deleteAccountPage() {
+  const reasons = [
+    'I no longer need StayInKo',
+    'I found a stay or help elsewhere',
+    'The service was hard to use',
+    'I have privacy concerns',
+    'Other',
+  ];
+  return section(`<div class="narrow" data-account-deletion>
+    ${title(t('Delete account'),t('Tell us why you are leaving. An operator will process your request.'))}
+    <form class="form card" data-delete-account-form>
+      <fieldset>
+        <legend>${t('Why are you deleting your account?')}</legend>
+        ${reasons.map((reason,index)=>`<label><span><input type="radio" name="reason" value="${reason}"${index===0?' required':''}> ${t(reason)}</span></label>`).join('')}
+      </fieldset>
+      <label>${t('Anything else you want to tell us? (optional)')}<textarea name="detail" maxlength="500"></textarea></label>
+      <p>${t('When your account is deleted, your listing evidence documents are deleted too.')}</p>
+      <p>${t('You can cancel this request until an operator processes it. After deletion, you cannot log in with this account again.')}</p>
+      <div class="buttons"><button class="button" type="submit">${t('Delete my account')}</button>${link('/my/',t('Cancel'),'outline')}</div>
+      <output aria-live="polite"></output>
+    </form>
+  </div>`);
+}
+
 function comingSoon() {
   return section(title(t('Coming soon'),t('This feature is not available yet. Browse rooms and community posts instead.'))
     + '<div class="buttons">' + link('/community/?cat=all',t('All')) + link('/',t('Home'),'outline') + '</div>');
@@ -1798,7 +1818,7 @@ const routes = {
   </div>`),
   '/': homePage, '/arrival-guide':arrivalGuide, '/alerts':()=>section(`<div class="narrow" data-member-alerts>${title(t('Notifications'),t('Messages and community activity.'))}<output aria-live="polite">${t('Loading…')}</output></div>`), '/my':myPage, '/discover': discover, '/messages': () => section(`<div class="narrow" data-listing-messages>${title(t('Messages'),t('Private conversations about housing listings.'))}<p><a href="/direct-messages/">${t('Member messages')}</a></p><p class="safety-notice">${t('Keep contact in in-app messages. Never send a deposit or advance payment before seeing the room and signing a contract.')}</p><output aria-live="polite">${t('Loading…')}</output></div>`), '/community': communityPage, '/room': communityPage, '/help': helpPage,
   '/host': host, '/host/properties/new': newProperty, '/property': property,
-  '/login': () => account(false), '/signup': () => account(true),
+  '/delete-account': deleteAccountPage, '/login': () => account(false), '/signup': () => account(true),
 
   '/operator/login':operatorLoginPage,
   '/operator': () => section(`<div class="operator-shell" lang="ko" data-help-operator>${title('운영 대시보드', 'StayInKo 운영 업무를 확인하고 처리합니다.')}<output aria-live="polite">연결 확인 중…</output></div>`),
@@ -1826,7 +1846,7 @@ function updateShareMeta() {
 }
 
 const routeTitles = {
-  '/community':'Community', '/room':'Home', '/my':'My', '/help':'Help',
+  '/community':'Community', '/room':'Home', '/my':'My', '/delete-account':'Delete account', '/help':'Help',
   '/alerts':'Notifications', '/messages':'Messages',
   '/direct-messages':'Member messages', '/login':'Log in',
   '/signup':'Sign up', '/privacy':'Privacy Policy',
