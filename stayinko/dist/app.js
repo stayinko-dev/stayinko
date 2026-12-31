@@ -1731,7 +1731,7 @@ function myPage() {
       <button type="button" class="button outline" disabled>${t('Download my data')}</button>
       <output aria-live="polite"></output>
     </section>`
-    + `<h2 class="my-section-title">${t('Support')}</h2>
+    + `<h2 class="my-section-title">${t('Support')}</h2><div class="my-support-grid">
       <details class="settings-faq"><summary>${t('Frequently asked questions')}</summary>
         <p><strong>${t('How do I post a room?')}</strong><br>${t('Tap + and choose List a room. Attach evidence such as a lease or business registration; an operator checks it before the post becomes public.')}</p>
         <p><strong>${t('Should I pay before seeing a room?')}</strong><br>${t('No. Never send a deposit or advance payment before seeing the room and signing a contract.')}</p>
@@ -1742,7 +1742,7 @@ function myPage() {
       </details>
       <details class="settings-faq"><summary>${t('Report an error')}</summary>
         <form class="form" data-support-form="error"><label>${t('What went wrong?')}<textarea name="message" minlength="10" maxlength="2000" required></textarea></label><button class="button">${t('Send')}</button><output aria-live="polite"></output></form>
-      </details>`
+      </details></div>`
     + `<h2 class="my-section-title">${t('App info')}</h2><nav class="my-menu" aria-label="${t('App info')}">`
     + myRow('/terms/',icons.info,'Terms of Service')
     + myRow('/privacy/',icons.info,'Privacy Policy')

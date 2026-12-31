@@ -55,7 +55,7 @@ test('every shell carries the same redesign shell and asset versions (v35)', () 
     const html = read('../dist/' + shell);
     assert.match(html, /<body[^>]*class="[^"]*main-layout[^"]*sk-redesign/, shell);
     assert.match(html, /<header class="site-header">/, shell);
-    assert.match(html, /style\.css\?v=64/, shell);
+    assert.match(html, /style\.css\?v=65/, shell);
     assert.match(html, /design-system\.css\?v=35/, shell);
     assert.match(html, /app\.js\?v=82/, shell);
     assert.doesNotMatch(html, /data-nav="(memory|room|settings)"/, shell);

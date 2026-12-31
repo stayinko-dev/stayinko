@@ -1547,3 +1547,10 @@ dialog.post-editor::backdrop{transition:opacity .2s ease}
 .booking-next-step{font-weight:600}
 .my-auth-buttons{margin:0 0 1rem}
 .saved-sort select{min-height:2.75rem}
+
+/* Auth buttons centered; My support 3x1 grid */
+.auth-card .account-form fieldset > .button,.auth-card .guest-browse,.auth-card .social-sign-in .button{justify-content:center;text-align:center}
+.auth-card .account-form fieldset > .button{gap:.45rem}
+.my-support-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;align-items:start}
+.my-support-grid .settings-faq{min-width:0;border:1px solid var(--border);border-radius:.8rem;padding:.35rem .7rem;background:var(--surface)}
+.my-support-grid .settings-faq summary{justify-content:center;text-align:center;overflow-wrap:anywhere}
