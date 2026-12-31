@@ -169,6 +169,7 @@ input,select,textarea{border-radius:var(--radius);min-height:var(--tap);
   border-radius:var(--radius);padding:var(--grid);margin:var(--space-1) 0;background:#fff}
 .bundle-help label{display:flex;gap:var(--space-1);align-items:center;min-height:var(--tap);cursor:pointer}
 .bundle-help input{width:24px;height:24px;accent-color:var(--ws-accent)}
+.bundle-help input[name="bundleHelpHours"]{width:auto;flex:1;min-width:0;height:auto}
 .booking-card{margin-bottom:var(--space-2)}
 @media(prefers-reduced-motion:reduce){
   .home-hero-img{animation:none}
@@ -291,13 +292,14 @@ body{font-family:Pretendard,-apple-system,"Segoe UI",sans-serif}
 .property-detail .listing-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;
   border-radius:var(--radius);display:block}
 @media(min-width:760px){.property-detail .listing-gallery{grid-template-columns:2fr 1fr}
-  .property-detail .listing-gallery img:first-child{grid-row:span 2;aspect-ratio:auto;height:100%}}
+  .property-detail .listing-gallery .gallery-photo:first-child{grid-row:span 2}
+  .property-detail .listing-gallery .gallery-photo:first-child img{aspect-ratio:auto;height:100%}}
 .property-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-2);
   margin:var(--space-2) 0}
 .property-price strong{font-size:var(--text-5);font-weight:900;letter-spacing:-.025em}
 .property-price span{color:var(--ws-muted);font-size:var(--text-2);font-weight:600}
 .property-price .is-free{color:var(--ws-accent-dark);font-weight:800}
-.property-cta{position:sticky;bottom:calc(var(--space-2) + env(safe-area-inset-bottom));
+.property-cta{position:sticky;z-index:7;bottom:calc(82px + env(safe-area-inset-bottom));
   display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-3);
   padding:var(--space-2);border:1px solid var(--ws-line);border-radius:var(--radius);
   background:rgb(255 255 255/.96)}
@@ -431,7 +433,7 @@ dialog.lightbox .chip{position:absolute;top:var(--space-1);right:var(--space-1);
     top:calc(var(--header-height,56px) + var(--space-2));
     border:1px solid var(--ws-line);border-radius:var(--radius);
     background:#fff;padding:var(--grid)}
-  .property-booking .property-cta{position:static}
+  .property-detail .property-cta{display:none}
 }
 /* Helper skeleton + micro-interactions */
 .helper-skeleton .skeleton-card{aspect-ratio:4/3}
@@ -475,8 +477,9 @@ dialog.lightbox .chip{position:absolute;top:var(--space-1);right:var(--space-1);
 .map-card{margin-top:var(--space-2)}
 .booking-calendar{margin:var(--space-1) 0}
 .cal-head{margin:8px 0}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cal-day{min-height:var(--tap);border:1px solid var(--ws-line,#e5ded4);
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-weekday{text-align:center;font-size:var(--text-1);font-weight:700;color:var(--ws-muted);padding:2px 0}
+.cal-day{min-height:var(--tap);padding:0;border:1px solid var(--ws-line,#e5ded4);
   border-radius:var(--radius);background:#fff;cursor:pointer}
 .cal-day.is-selected{background:var(--accent,#c75b39);color:#fff;border-color:transparent}
 .cal-day:disabled{opacity:.35;cursor:not-allowed}
@@ -505,6 +508,7 @@ dialog.lightbox .chip{position:absolute;top:var(--space-1);right:var(--space-1);
 .booking-steps{display:flex;gap:8px;list-style:none;padding:0;margin:12px 0;flex-wrap:wrap}
 .booking-steps li{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--ws-border,#ddd);border-radius:999px;font-size:13px;color:var(--ws-muted,#666)}
 .booking-steps li.is-current{border-color:var(--ws-accent);color:var(--ws-accent);font-weight:700}
+.booking-steps li.is-done{border-color:var(--ws-accent);background:var(--ws-accent);color:#fff;font-weight:700}
 .button:disabled,.chip:disabled,button:disabled{opacity:.5;cursor:not-allowed}
 input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:#b42318;outline:2px solid rgb(180 35 24/.25)}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ws-accent);outline-offset:1px}

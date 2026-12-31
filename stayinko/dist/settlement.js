@@ -126,7 +126,7 @@ export async function mountSettlementChecklist(box) {
 export const BUNDLE_HELP_RATES = {airport:25000, paperwork:25000, hospital:30000, translation:20000};
 
 export function bookingQuote({rent = 0, deposit = 0, months = 1, bundleCategories = [], bundleHours = 2} = {}) {
-  const safeMonths = Math.min(36, Math.max(1, Number(months) || 1));
+  const safeMonths = Math.min(36, Math.max(1, Math.round(Number(months) || 1)));
   const safeHours = Math.min(40, Math.max(0, Number(bundleHours) || 0));
   const rentTotal = (Number(rent) || 0) * safeMonths;
   const depositTotal = Number(deposit) || 0;

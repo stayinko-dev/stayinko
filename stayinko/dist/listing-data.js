@@ -178,7 +178,7 @@ export async function requestBooking(listing, {moveIn = null, months = null, bun
 
 export async function setFavorite(listingId, saved) {
   const {client,user} = await getConnection();
-  if (!user) return false;
+  if (!user) return null; // guest: device-only favorite, not a sync failure
   await client.from('users').upsert({id:user.id}, {onConflict:'id', ignoreDuplicates:true});
   const query = saved
     ? client.from('favorites').upsert({listing_id:listingId}, {onConflict:'user_id,listing_id', ignoreDuplicates:true})

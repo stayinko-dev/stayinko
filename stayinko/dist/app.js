@@ -590,34 +590,54 @@ function mapSection(items) {
     ${pins}</div><div data-map-cards>${cards}</div>`;
 }
 // Booking calendar helpers: move-in + months -> checkout, minimum stay.
+// Dates are handled as local calendar dates (yyyy-mm-dd strings), never via
+// toISOString(): in Korea (UTC+9) that shifted checkout/today back a day.
+export function localIso(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+}
 export function checkoutDate(moveIn, months) {
-  const start = new Date(moveIn + 'T00:00:00');
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(moveIn || '');
   const count = Number(months);
-  if (!moveIn || Number.isNaN(start.getTime()) || !Number.isFinite(count) || count < 1) return '';
-  const end = new Date(start); end.setMonth(end.getMonth() + Math.round(count));
-  return end.toISOString().slice(0, 10);
+  if (!match || !Number.isInteger(count) || count < 1) return '';
+  const [year, month, day] = match.slice(1).map(Number);
+  const start = new Date(year, month - 1, day);
+  if (start.getFullYear() !== year || start.getMonth() !== month - 1 || start.getDate() !== day) return '';
+  // Clamp to the target month's last day (Jan 31 + 1 month -> Feb 28, not Mar 3).
+  const target = new Date(year, month - 1 + count, 1);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  return localIso(new Date(target.getFullYear(), target.getMonth(), Math.min(day, lastDay)));
 }
 export function bookingDateError(moveIn, months, minMonths, today = new Date()) {
   if (!moveIn) return 'Choose a move-in date.';
-  const start = new Date(moveIn + 'T00:00:00');
-  const floor = new Date(today); floor.setHours(0,0,0,0);
-  if (Number.isNaN(start.getTime()) || start < floor) return 'Move-in date cannot be in the past.';
-  if (Number(months) < Math.max(1, Number(minMonths) || 1))
+  if (!checkoutDate(moveIn, 1) || moveIn < localIso(today))
+    return 'Move-in date cannot be in the past.';
+  const count = Number(months);
+  if (!Number.isInteger(count) || count > 36)
+    return 'Months must be a whole number up to 36.';
+  if (count < Math.max(1, Number(minMonths) || 1))
     return 'This stay needs a longer minimum stay.';
   return '';
 }
 function calendarMonth(year, month, selected, todayIso) {
   const first = new Date(year, month, 1);
+  // Normalize December + 1 -> January of the next year before building ISO dates.
+  year = first.getFullYear(); month = first.getMonth();
   const days = new Date(year, month + 1, 0).getDate();
   const blanks = first.getDay();
-  const label = first.toLocaleDateString(language === 'ko' ? 'ko-KR' : 'en-US',
-    {year:'numeric', month:'long'});
-  const cells = Array.from({length:blanks}, () => '<span></span>').join('')
+  const locale = language === 'ko' ? 'ko-KR' : 'en-US';
+  const label = first.toLocaleDateString(locale, {year:'numeric', month:'long'});
+  const weekdays = Array.from({length:7}, (_,i) =>
+    `<span class="cal-weekday" aria-hidden="true">${escape(new Date(2023, 0, 1 + i)
+      .toLocaleDateString(locale, {weekday:'narrow'}))}</span>`).join('');
+  const cells = weekdays
+    + Array.from({length:blanks}, () => '<span></span>').join('')
     + Array.from({length:days}, (_,i) => {
       const iso = `${year}-${String(month + 1).padStart(2,'0')}-${String(i + 1).padStart(2,'0')}`;
+      const dayLabel = new Date(year, month, i + 1)
+        .toLocaleDateString(locale, {year:'numeric', month:'long', day:'numeric', weekday:'long'});
       return `<button type="button" class="cal-day${iso === selected ? ' is-selected' : ''}"
         data-cal-date="${iso}" ${iso < todayIso ? 'disabled' : ''}
-        aria-pressed="${iso === selected}">${i + 1}</button>`;
+        aria-label="${escape(dayLabel)}" aria-pressed="${iso === selected}">${i + 1}</button>`;
     }).join('');
   return `<div class="booking-calendar" data-cal-month="${year}-${month}">
     <p class="cal-head"><strong>${escape(label)}</strong></p>
@@ -625,7 +645,7 @@ function calendarMonth(year, month, selected, todayIso) {
 }
 function bookingCalendar(selected = '') {
   const now = new Date();
-  const todayIso = now.toISOString().slice(0, 10);
+  const todayIso = localIso(now);
   return calendarMonth(now.getFullYear(), now.getMonth(), selected, todayIso)
     + calendarMonth(now.getFullYear(), now.getMonth() + 1, selected, todayIso);
 }
@@ -1391,29 +1411,29 @@ function property() {
   const item = listings().find(listing => listing.id === params.get('id'));
   if (!item) return missing();
   recordRecentStay(item.id);
-  return section(`${title(item.name, item.city)}<div class="card listing property-detail"><div class="property-split"><div class="property-main">
+  return section(`${title(item.name, t(item.city || ''))}<div class="card listing property-detail"><div class="property-split"><div class="property-main">
     ${item.photos?.length ? `<div class="listing-gallery">${item.photos.map((src,index)=>`<button type="button" class="gallery-photo" data-lightbox="${escape(src)}" aria-label="${t('View photo larger')}"><img src="${escape(src)}" alt="${escape(item.name)} ${t('Photo')} ${index+1}" loading="${index ? 'lazy' : 'eager'}"${index ? '' : ' fetchpriority="high"'} decoding="async"></button>`).join('')}</div>` :
       item.photo_paths?.length ? `<p><a href="/login/">${t('Log in')}</a>${t(' to view listing photos.')}</p>` : ''}
-    <p class="property-price"><strong>₩${Number(item.price).toLocaleString()}${language === 'ko' ? '/월' : '/month'}</strong>${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t('Minimum stay')} ${Number(item.min_months) || ''}${language === 'ko' ? '개월' : ' month(s)'}</span></p>
-    ${item.station ? `<p>${t('Nearest station')}: ${escape(item.station)}</p>` : ''}
+    <p class="property-price"><strong>₩${(Number(item.price) || 0).toLocaleString()}${language === 'ko' ? '/월' : '/month'}</strong>${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${(Number(item.deposit) || 0).toLocaleString()}</span>`}<span>${t('Minimum stay')} ${Math.max(1, Number(item.min_months) || 1)}${language === 'ko' ? '개월' : ' month(s)'}</span></p>
+    ${item.station ? `<p>${t(item.renewal ? 'Neighborhood' : 'Nearest station')}: ${escape(item.station)}</p>` : ''}${item.university ? `<p>${t('Nearby university')}: ${escape(item.university)}</p>` : ''}
     <p>${escape(item.description)}</p><div class="buttons">
     <button class="button outline" type="button" data-report-kind="listing" data-report-id="${escape(item.id)}">${t('Report listing')}</button>
-    <button class="button" data-favorite="${escape(item.id)}" title="${t('Save this stay')}">${read('stayinko-favorites').includes(item.id) ? t('Remove saved stay') : t('Save this stay')}</button>
+    <button class="button" type="button" data-favorite="${escape(item.id)}" aria-pressed="${read('stayinko-favorites').includes(item.id)}" title="${t(read('stayinko-favorites').includes(item.id) ? 'Remove saved stay' : 'Save this stay')}">${read('stayinko-favorites').includes(item.id) ? t('Remove saved stay') : t('Save this stay')}</button>
     ${link('/messages/?listing='+encodeURIComponent(item.id),t('Message host'),'outline')}
     </div></div>
     ${item.renewal ? `<aside class="property-booking"><form class="form" id="booking-request" data-booking-request data-id="${escape(item.id)}" data-rent="${Number(item.price) || 0}" data-deposit="${Number(item.deposit) || 0}" data-min-months="${Math.max(1, Number(item.min_months) || 1)}">
-      <h3>${t('Request booking')}</h3><ol class="booking-steps" aria-label="${t('Booking steps')}"><li class="is-current">${lucide('calendar',16)}<span>1. ${t('Dates')}</span></li><li>${lucide('heart',16)}<span>2. ${t('Help')}</span></li><li>${lucide('bookmark',16)}<span>3. ${t('Confirm')}</span></li></ol>
+      <h3>${t('Request booking')}</h3>${signedIn === false ? `<p class="post-meta">${t('Log in to request a booking.')} <a href="/login/">${t('Log in')}</a></p>` : ''}<ol class="booking-steps" aria-label="${t('Booking steps')}"><li class="is-current">${lucide('calendar',16)}<span>1. ${t('Dates')}</span></li><li>${lucide('heart',16)}<span>2. ${t('Help')}</span></li><li>${lucide('bookmark',16)}<span>3. ${t('Confirm')}</span></li></ol>
       <p class="post-meta">${t('Minimum stay')}: ${Math.max(1, Number(item.min_months) || 1)} ${t('month(s)')}</p>
       <div data-booking-calendar>${bookingCalendar()}</div>
-      <label>${t('Move-in date')}<input name="moveIn" type="date" min="${new Date().toISOString().slice(0,10)}" required></label>
-      <label>${t('Months')}<input name="months" type="number" min="${Math.max(1, Number(item.min_months) || 1)}" max="36" value="${Math.max(1, Number(item.min_months) || 1)}" inputmode="numeric" required></label>
+      <label>${t('Move-in date')}<input name="moveIn" type="date" min="${localIso()}" required></label>
+      <label>${t('Months')}<input name="months" type="number" min="${Math.max(1, Number(item.min_months) || 1)}" max="36" step="1" value="${Math.max(1, Number(item.min_months) || 1)}" inputmode="numeric" required></label>
       <p class="booking-checkout" data-booking-checkout aria-live="polite"></p>
       ${bundleHelpFields()}
       <output class="booking-quote" data-booking-quote aria-live="polite"></output>
       <button class="button">${t('Request booking')}</button>
-      <output aria-live="polite"></output>
-    </form>` : ''}
-    ${item.renewal ? `<div class="property-cta"><strong>₩${Number(item.price).toLocaleString()}${language === 'ko' ? '/월' : '/month'}</strong><a class="button" href="#booking-request">${t('Request booking')}</a></div></aside>` : ''}
+      <output data-booking-output aria-live="polite"></output>
+    </form></aside>` : `<aside class="property-booking"><p class="post-meta">${t('Booking requests are available on verified stays.')}</p></aside>`}
+    ${item.renewal ? `<div class="property-cta"><strong>₩${(Number(item.price) || 0).toLocaleString()}${language === 'ko' ? '/월' : '/month'}</strong><a class="button" href="#booking-request">${t('Request booking')}</a></div>` : ''}
     </div></div>`);
 }
 
@@ -2687,14 +2707,29 @@ content.addEventListener('click', async event => {
     return;
   }
   if (event.target.closest('[data-compare-clear]')) { save('stayinko-compare', []); try { sessionStorage.setItem('stayinko-toast', t('Comparison cleared.')); } catch {} location.reload(); return; }
-  const id = event.target.closest('[data-favorite]')?.dataset.favorite;
+  const favoriteButton = event.target.closest('[data-favorite]');
+  const id = favoriteButton?.dataset.favorite;
   if (!id) return;
   const favorites = read('stayinko-favorites');
   const saved = !favorites.includes(id);
-  save('stayinko-favorites', saved ? [...favorites, id] : favorites.filter(item => item !== id));
-  event.target.textContent = saved ? t('Remove saved stay') : t('Save this stay');
+  const applyFavorite = value => {
+    save('stayinko-favorites', value ? [...new Set([...read('stayinko-favorites'), id])]
+      : read('stayinko-favorites').filter(item => item !== id));
+    favoriteButton.textContent = value ? t('Remove saved stay') : t('Save this stay');
+    favoriteButton.setAttribute('aria-pressed', String(value));
+    favoriteButton.title = value ? t('Remove saved stay') : t('Save this stay');
+  };
+  applyFavorite(saved);
   window.stayinkoToast?.(t(saved ? 'Saved to favorites.' : 'Removed from favorites.'));
-  import('./listing-data.js').then(({setFavorite}) => setFavorite(id, saved)).catch(() => {});
+  // Guests keep favorites on this device; a signed-in sync failure reverts
+  // the toggle instead of silently diverging from the server.
+  import('./listing-data.js').then(({setFavorite}) => setFavorite(id, saved))
+    .then(synced => {
+      if (synced === false) {
+        applyFavorite(!saved);
+        window.stayinkoToast?.(t('Could not sync your saved stay. Please try again.'));
+      }
+    }).catch(() => {});
 });
 
 function sharedReplyEntry(row,postId,nested) {
@@ -2897,6 +2932,20 @@ function updateBookingCheckout(form) {
   if (!out) return;
   const end = checkoutDate(form.elements.moveIn.value, form.elements.months.value);
   out.textContent = end ? `${t('Check-out')}: ${end}` : '';
+  // Keep the calendar highlight in sync when the date is typed/picked in the
+  // date input instead of tapped on the calendar.
+  const calendar = form.querySelector('[data-booking-calendar]');
+  const selected = calendar?.querySelector('.cal-day.is-selected')?.dataset.calDate || '';
+  if (calendar && selected !== form.elements.moveIn.value)
+    calendar.innerHTML = bookingCalendar(form.elements.moveIn.value);
+  const helpPicked = form.querySelector('input[name="bundleHelp"]:checked');
+  const current = !form.elements.moveIn.value ? 1 : helpPicked ? 3 : 2;
+  form.querySelectorAll('.booking-steps li').forEach((step, index) => {
+    step.classList.toggle('is-current', index === current - 1);
+    step.classList.toggle('is-done', index < current - 1);
+    if (index === current - 1) step.setAttribute('aria-current', 'step');
+    else step.removeAttribute('aria-current');
+  });
 }
 document.addEventListener('input', event => {
   const form = event.target.closest?.('[data-booking-request]');
@@ -2906,11 +2955,24 @@ document.addEventListener('submit', async event => {
   const bookingForm = event.target.closest('[data-booking-request]');
   if (bookingForm) {
     event.preventDefault();
-    const output = bookingForm.querySelector('output');
+    // The quote is also an <output>; write status to its own output so the
+    // estimated total is not overwritten by Sending…/success/error text.
+    const output = bookingForm.querySelector('[data-booking-output]');
+    const submitButton = bookingForm.querySelector('button.button');
     const item = listings().find(listing => listing.id === bookingForm.dataset.id);
     const dateError = bookingDateError(bookingForm.elements.moveIn.value,
       bookingForm.elements.months.value, bookingForm.dataset.minMonths);
     if (dateError) { output.textContent = t(dateError); return; }
+    const pickedHelp = [...bookingForm.querySelectorAll('input[name="bundleHelp"]:checked')]
+      .map(input => input.value);
+    const bundleHours = Number(bookingForm.elements.bundleHelpHours?.value);
+    if (pickedHelp.length && !(bundleHours >= 0.5 && bundleHours <= 40)) {
+      output.textContent = t('Choose hours per help between 0.5 and 40.');
+      bookingForm.elements.bundleHelpHours?.focus();
+      return;
+    }
+    if (submitButton?.disabled) return;
+    if (submitButton) submitButton.disabled = true;
     output.textContent = t('Sending…');
     try {
       const {requestBooking} = await import('./listing-data.js');
@@ -2918,10 +2980,14 @@ document.addEventListener('submit', async event => {
         bundleHelp: [...bookingForm.querySelectorAll('input[name="bundleHelp"]:checked')].map(input => input.value),
         bundleHelpHours: bookingForm.elements.bundleHelpHours?.value});
       import('./settlement.js').then(module => module.trackEvent('booking_submit')).catch(() => {});
-      output.textContent = t('Booking request sent. The host will reply in messages.');
       bookingForm.reset();
+      updateBookingCheckout(bookingForm);
+      bookingForm.dispatchEvent(new Event('input', {bubbles:true}));
+      output.innerHTML = `${escape(t('Booking request sent. The host will reply in messages.'))} <a href="/my/#my-bookings">${escape(t('View booking requests'))}</a>`;
     } catch (error) {
       output.textContent = t(error.message || 'Could not send the booking request. Please try again.');
+    } finally {
+      if (submitButton) submitButton.disabled = false;
     }
     return;
   }
@@ -3033,9 +3099,10 @@ if (['/alerts','/messages','/direct-messages','/my','/profile'].includes(path)) 
       let box = document.querySelector('dialog.lightbox');
       if (!box) {
         box = document.createElement('dialog'); box.className = 'lightbox';
-        box.innerHTML = '<img alt=""><button type="button" class="chip" data-close-dialog>×</button>';
+        box.innerHTML = `<img alt=""><button type="button" class="chip" data-close-dialog aria-label="${t('Close')}">×</button>`;
         document.body.append(box);
       }
+      box.setAttribute('aria-label', t('View photo larger'));
       const img = box.querySelector('img');
       img.src = photo.dataset.lightbox; img.alt = photo.querySelector('img')?.alt || '';
       box.showModal();
