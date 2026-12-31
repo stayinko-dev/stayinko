@@ -1201,21 +1201,12 @@ function homePage() {
       <p class="home-hero-eyebrow">✦ ${t('For international students & long-term residents')}</p>
       <h1 class="board-home-title">${t('Find a stay. Get settled in Korea.')}</h1>
       <p class="board-tagline">${t('Verified stays and local help for international students and long-term residents.')}</p>
-      <nav class="home-quick-chips" aria-label="${t('Quick filters')}">
-        <a class="chip${chipAttrs(noDeposit)}" href="${escape(chipQuery('noDeposit','1'))}">${t('No deposit')}</a>
-        <a class="chip${chipAttrs(city === 'Seoul')}" href="${escape(chipQuery('city','Seoul'))}">${t('Seoul')}</a>
-        <a class="chip${chipAttrs(stayType === 'long')}" href="${escape(chipQuery('stayType','long'))}">${t('Long stay')}</a>
-        <a class="chip${chipAttrs(stayType === 'short')}" href="${escape(chipQuery('stayType','short'))}">${t('Short stay')}</a>
-        <a class="chip" href="/help/">${t('Settlement help')}</a>
-      </nav>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#recommended-stays">${t('Browse stays')}</a>
+        <a class="btn btn-ghost-light" href="/help/">${t('Settlement help')}</a>
+      </div>
     </div>
-    <div class="fx-bento layout-span-left">
-      <a class="fx-tile fx-reveal" href="${escape(chipQuery('city','Seoul'))}"><img src="/assets/city-seoul.jpg" alt="${t('Seoul')}" loading="lazy" decoding="async"><div><strong>${t('Seoul')}</strong><span>${t('Stays near universities')}</span></div></a>
-      <a class="fx-tile fx-reveal" href="/help/"><img src="/assets/redesign-help-street.svg" alt="${t('A sunny neighborhood street in Korea')}" loading="lazy" decoding="async"><div><strong>${t('Settlement help')}</strong><span>${t('Airport · hospital · paperwork')}</span></div></a>
-      <a class="fx-tile fx-reveal" href="/community/?cat=question"><img src="/assets/community-life-explore.webp" alt="${t('Community life in Korea')}" loading="lazy" decoding="async"><div><strong>${t('Community')}</strong><span>${t('Ask people who arrived first')}</span></div></a>
-      <a class="fx-tile fx-reveal" href="${escape(chipQuery('city','Busan'))}"><img src="/assets/city-busan.jpg" alt="${t('Busan')}" loading="lazy" decoding="async"><div><strong>${t('Busan')}</strong><span>${t('Coastal stays')}</span></div></a>
-    </div>
-    <form class="renewal-filters" method="get" action="./">
+    <form class="renewal-filters search-card" method="get" action="./">
       <label>${t('Keyword')}<input name="keyword" type="search" maxlength="100" value="${escape(params.get('keyword'))}" placeholder="${t('Try Seoul or Hanyang University')}"></label>
       <label>${t('City')}<select name="city"><option value="">${t('All cities')}</option>${cityOptions(city)}</select></label>
       <label>${t('Max monthly rent (KRW)')}<input name="maxPrice" type="number" min="0" step="10000" inputmode="numeric" value="${escape(params.get('maxPrice'))}"></label>
@@ -1223,23 +1214,25 @@ function homePage() {
       <label>${t('University')}<input name="university" maxlength="80" value="${escape(params.get('university'))}"></label>
       <label class="room-filter-check"><span><input type="checkbox" name="noDeposit" value="1"${noDeposit ? ' checked' : ''}> ${t('No deposit')}</span></label>
       <label>${t('Sort stays')}<select name="sort">${options([['newest',t('Newest first')],['priceAsc',t('Lowest rent first')],['priceDesc',t('Highest rent first')]],sort)}</select></label>
+      <nav class="chip-row search-chips" aria-label="${t('Quick filters')}">
+        <a class="chip${chipAttrs(noDeposit)}" href="${escape(chipQuery('noDeposit','1'))}">${t('No deposit')}</a>
+        <a class="chip${chipAttrs(city === 'Seoul')}" href="${escape(chipQuery('city','Seoul'))}">${t('Seoul')}</a>
+        <a class="chip${chipAttrs(stayType === 'long')}" href="${escape(chipQuery('stayType','long'))}">${t('Long stay')}</a>
+        <a class="chip${chipAttrs(stayType === 'short')}" href="${escape(chipQuery('stayType','short'))}">${t('Short stay')}</a>
+      </nav>
       <button class="button">${t('Search stays')}</button>
     </form>
-    <a class="help-banner" href="/help/"><span class="help-banner-icon" aria-hidden="true">✦</span><span class="help-banner-text"><strong><mark class="fx-highlight">${t('New in Korea?')}</mark></strong>
-      <span>${t('Airport, hospital, paperwork and translation help, plus an arrival settlement package.')}</span></span>
-      <span class="help-banner-arrow" aria-hidden="true">›</span></a>
-    <nav class="home-filter-bar" aria-label="${t('Quick filters')}">
+    <div class="home-filter-bar section-toolbar">
       <button type="button" class="chip" data-open-dialog="filter-dialog">${t('Filters')}</button>
-      <a class="chip${chipAttrs(view === 'list')}" href="${escape(viewQuery('list'))}">${t('List view')}</a>
-      <a class="chip${chipAttrs(view === 'map')}" href="${escape(viewQuery('map'))}">${t('Map view')}</a>
-      <a class="chip${chipAttrs(noDeposit)}" href="${escape(chipQuery('noDeposit','1'))}">${t('No deposit')}</a>
-      <a class="chip${chipAttrs(city === 'Seoul')}" href="${escape(chipQuery('city','Seoul'))}">${t('Seoul')}</a>
-      <a class="chip${chipAttrs(stayType === 'long')}" href="${escape(chipQuery('stayType','long'))}">${t('Long stay')}</a>
+      <nav class="seg-toggle" aria-label="${t('List view')} / ${t('Map view')}">
+        <a class="${view === 'list' ? 'is-active' : ''}" ${view === 'list' ? 'aria-current="true"' : ''} href="${escape(viewQuery('list'))}">${t('List view')}</a>
+        <a class="${view === 'map' ? 'is-active' : ''}" ${view === 'map' ? 'aria-current="true"' : ''} href="${escape(viewQuery('map'))}">${t('Map view')}</a>
+      </nav>
       <form class="sort-dropdown" method="get" action="./">
         ${['keyword','city','maxPrice','stayType','university','noDeposit','view'].map(name => params.get(name) ? `<input type="hidden" name="${name}" value="${escape(params.get(name))}">` : '').join('')}
         <label><span class="visually-hidden">${t('Sort stays')}</span><select name="sort" data-sort-dropdown aria-label="${t('Sort stays')}">${options([['newest',t('Newest first')],['priceAsc',t('Lowest rent first')],['priceDesc',t('Highest rent first')]],sort)}</select></label>
       </form>
-    </nav>
+    </div>
     <dialog class="ui-drawer" id="filter-dialog" aria-label="${t('Filters')}">
       <div class="ui-drawer-head"><h2>${t('Filters')}</h2><button type="button" class="chip" data-close-dialog>${t('Close')}</button></div>
       <form class="renewal-filters drawer-filters" method="get" action="./">
@@ -1253,12 +1246,15 @@ function homePage() {
         <button class="button">${t('Search stays')}</button>
       </form>
     </dialog>
-    <section class="home-block recommended-block"><div class="home-section-head"><h2>${t('Recommended stays')}</h2>${found.length ? `<span class="home-section-count" data-count="${found.length}">0</span>` : ''}</div>
+    <section class="home-block recommended-block" id="recommended-stays"><div class="home-section-head"><h2>${t('Recommended stays')}</h2>${found.length ? `<span class="home-section-count" data-count="${found.length}">0</span>` : ''}</div>
     ${communityLoading && !listingsLoaded
       ? `<div class="page-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div>`
       : found.length ? (view === 'map' ? mapSection(found) : listingCards(found.slice(0, 12), true))
       : `<div class="empty"><strong>${t('No properties found')}</strong><p>${t('Try adjusting your filters or choosing another city.')}</p>${hasFilters ? `<div class="empty-actions"><a class="button outline" href="./">${t('Clear filters')}</a></div>` : ''}</div>`}
     </section>
+    <a class="help-banner" href="/help/"><span class="help-banner-icon" aria-hidden="true">✦</span><span class="help-banner-text"><strong>${t('New in Korea?')}</strong>
+      <span>${t('Airport, hospital, paperwork and translation help, plus an arrival settlement package.')}</span></span>
+      <span class="help-banner-arrow" aria-hidden="true">›</span></a>
     ${savedSearchSection()}
     ${compareSection()}
     ${recentSection()}
