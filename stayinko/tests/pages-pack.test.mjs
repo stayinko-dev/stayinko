@@ -88,4 +88,12 @@ test('every shell carries the same redesign shell and asset versions (v34)', () 
   assert.match(app, /settlement-banner-photo/);
   assert.match(app, /Explore arrival package/);
   assert.match(app, /\/help\/#settlement-package/);
+  // Language picker: English default, ja/zh/ko selectable, English fallback
+  const lang = read('../dist/language.js');
+  assert.match(lang, /supportedLanguages = \['en','ja','zh','ko'\]/);
+  assert.match(lang, /new Option\('日本語','ja'\)/);
+  assert.match(lang, /new Option\('中文','zh'\)/);
+  assert.match(lang, /const japanese =/);
+  assert.match(lang, /const chinese =/);
+  assert.match(app, /languageNames/);
 });

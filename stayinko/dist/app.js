@@ -36,6 +36,8 @@ const boardCategory = () => normalizeCommunityCategory(params.get('cat')) || 'fo
 const language = path.startsWith('/operator') ? 'ko' : interfaceLanguage();
 if (path.startsWith('/operator')) document.body.classList.add('operator-page');
 const t = text => phrase(text,language);
+const languageNames = {en:'English',ja:'日本語',zh:'中文',ko:'한국어'};
+const perMonth = {en:'/mo',ko:'/월',ja:'/月',zh:'/月'}[language] || '/mo';
 mountPostTranslation(content,language,t);
 mountConnectionBanner({t,onReconnect:()=>{
   // 실패 안내가 떠 있는 화면은 다시 불러온다. 작성 중인 글은 건드리지 않는다.
@@ -43,7 +45,7 @@ mountConnectionBanner({t,onReconnect:()=>{
 }});
 if (!path.startsWith('/operator')) mountLanguageMenu(language);
 // 상단 헤더는 로고·알림·로그인·회원가입·삼지창. 로그인/로그아웃과 언어 전환은 삼지창 안에도 있다.
-for (const btn of document.querySelectorAll('[data-my-language]:not(.my-row)')) { btn.textContent = language==='ko' ? 'English' : '한국어'; btn.lang = language==='ko' ? 'en' : 'ko'; }
+for (const btn of document.querySelectorAll('[data-my-language]:not(.my-row)')) { btn.textContent = languageNames[language] || 'English'; btn.lang = language; }
 
 // 하단 메뉴: 메모리·룸·+(글쓰기)·커뮤니티·설정.
 const sectionByPath = {
@@ -701,7 +703,7 @@ function listingCards(items, carousel = false, variant = '') {
         ${region ? `<span class="listing-region">${escape(region)}</span>` : ''}
         <h3><a class="listing-title-link" href="/property?id=${encodeURIComponent(item.id)}">${escape(item.name)}</a></h3>
         <span class="listing-meta">${walk ? `<span class="listing-walk">${escape(t(walk))}</span>` : ''}${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}</span>
-        <span class="listing-price-row"><strong>₩${Number(item.price).toLocaleString()}</strong><span>${language==='ko' ? '/월' : '/mo'}</span></span>
+        <span class="listing-price-row"><strong>₩${Number(item.price).toLocaleString()}</strong><span>${perMonth}</span></span>
       </span>
       <button type="button" class="chip compare-toggle" data-compare="${escape(item.id)}" aria-pressed="${compared.includes(item.id)}" title="${t('Compare up to 3 stays')}">${lucide('scale',16)}${compared.includes(item.id) ? t('In comparison') : t('Compare')}</button>
     </article>`;
@@ -1317,7 +1319,7 @@ function helpPage() {
     <p class="board-tagline">${t('Helpers are listed only after verification. Hourly prices are shown before you request, and contact stays in the app.')}</p></div>
     <div class="grid">${services.map(([name,description,id,price]) => `<article class="card">
       <span class="guide-icon">${guideIcon(id)}</span><h2>${t(name)}</h2><p>${t(description)}</p>
-      <p class="post-meta">₩${price.toLocaleString()}${language === 'ko' ? '/시간부터' : '/hour from'}</p>
+      <p class="post-meta">₩${price.toLocaleString()}${{en:'/hour from',ko:'/시간부터',ja:'/時間〜',zh:'/小时起'}[language] || '/hour from'}</p>
       ${link('/help/#verified-helpers',t('Request help'),'outline')}
     </article>`).join('')}</div>
     <article class="card settlement-package" id="settlement-package">
@@ -1670,7 +1672,7 @@ function myPage() {
     + `<h2 class="my-section-title">${t('Notifications')}</h2><div data-settings-notifications><output aria-live="polite">${t('Loading…')}</output></div>`
     + `<h2 class="my-section-title">${t('Language')}</h2><nav class="my-menu" aria-label="${t('Language')}">`
     + `<form class="my-city-setting" data-my-city-setting><label>${t('My city')}<input name="city" maxlength="60" placeholder="${t('e.g. Seoul')}"></label><button class="button outline" type="submit">${t('Save city')}</button><output aria-live="polite"></output></form>`
-    + `<button class="my-row" type="button" data-my-language><span class="my-row-icon">${myIcon(icons.language)}</span><span class="my-row-label">${t('Language')}</span><span class="my-row-value">${language === 'ko' ? '한국어' : 'English'}</span><span class="my-chevron" aria-hidden="true">›</span></button>`
+    + `<button class="my-row" type="button" data-my-language><span class="my-row-icon">${myIcon(icons.language)}</span><span class="my-row-label">${t('Language')}</span><span class="my-row-value">${languageNames[language] || 'English'}</span><span class="my-chevron" aria-hidden="true">›</span></button>`
     + `</nav><h2 class="my-section-title">${t('Privacy')}</h2><nav class="my-menu" aria-label="${t('Privacy')}">`
     + myRow('/profile/#blocked-members',icons.block,'Blocked members')
     + `</nav><section class="data-export" data-data-export hidden>
@@ -1757,7 +1759,7 @@ const routes = {
       <label>${t('About you')}<textarea name="bio" maxlength="300"></textarea></label>
       <label>${t('Country')}<input name="country" maxlength="60"></label>
       <label>${t('City')}<input name="city" maxlength="60"></label>
-      <label>${t('Preferred language')}<select name="language"><option value="en">English</option><option value="ko">한국어</option></select></label>
+      <label>${t('Preferred language')}<select name="language"><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option><option value="ko">한국어</option></select></label>
       <fieldset data-profile-interests><legend>${t('Interests')}</legend></fieldset>
       <label>${t('Profile visibility')}<select name="visibility"><option value="private">${t('Only me')}</option><option value="members">${t('Signed-in members')}</option><option value="public">${t('Everyone')}</option></select></label>
       <button class="button" type="submit">${t('Save profile')}</button>
@@ -2433,7 +2435,7 @@ async function requireCommunityAccount() {
 
 document.addEventListener('click',event=>{
   if (!event.target.closest('[data-my-language]')) return;
-  try { localStorage.setItem('stayinko-interface-language-v2', language === 'ko' ? 'en' : 'ko'); location.reload(); } catch {}
+  try { const order=['en','ja','zh','ko']; localStorage.setItem('stayinko-interface-language-v2', order[(order.indexOf(language)+1)%order.length]); location.reload(); } catch {}
 });
 document.addEventListener('click',event=>{
   if (path !== '/' || content.contains(event.target)) return;
