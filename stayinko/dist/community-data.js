@@ -360,7 +360,7 @@ export async function writeSharedPost(remote, fields, files, existing, replaceAt
     const result = await request.select('id').maybeSingle();
     if (result.error?.code==='PT403') throw new Error('Verify your email before offering help.');
     if (result.error?.code==='PT422') throw new Error([
-      'Room posts accept JPG, PNG, or WebP photos and MP4, WebM, or MOV short videos.',
+      'Listings accept JPG, PNG, or WebP photos and MP4, WebM, or MOV short videos.',
       'Remove contact details and use in-app messages.',
       'Advance payment requests are not allowed. Keep payment until you see the room and sign a contract.',
     ].includes(result.error.message) ? result.error.message
@@ -377,7 +377,7 @@ export async function writeSharedPost(remote, fields, files, existing, replaceAt
       const {error:uploadError} = await documents.upload(evidencePath,evidence.file,
         {contentType:evidence.file.type});
       if (uploadError) {
-        throw new Error('Your room post is saved privately, but the evidence upload failed. Edit the post to attach it again.');
+        throw new Error('Your listing is saved privately, but the evidence upload failed. Edit the post to attach it again.');
       }
       const {error:reviewError} = await remote.client.rpc('submit_room_post_review',{
         p_post:result.data.id,p_path:evidencePath,
@@ -385,7 +385,7 @@ export async function writeSharedPost(remote, fields, files, existing, replaceAt
       });
       if (reviewError) {
         await documents.remove([evidencePath]).catch(()=>{});
-        throw new Error('Your room post is saved privately, but the evidence could not be submitted. Edit the post to attach it again.');
+        throw new Error('Your listing is saved privately, but the evidence could not be submitted. Edit the post to attach it again.');
       }
     }
   } catch (error) {
@@ -401,7 +401,7 @@ export async function writeSharedPost(remote, fields, files, existing, replaceAt
 
 export async function setRoomPostClosed(id, closed) {
   const remote = await communityConnection();
-  if (!remote?.user) throw new Error('Log in to manage your room post.');
+  if (!remote?.user) throw new Error('Log in to manage your listing.');
   const {data:post,error:readError} = await remote.client.from('community_posts')
     .select('post_details').eq('id',id).eq('author_id',remote.user.id).single();
   if (readError || post?.post_details?.kind !== 'room') throw new Error('Permission denied');
@@ -414,15 +414,15 @@ export async function setRoomPostClosed(id, closed) {
 
 export async function reconfirmRoomPost(id) {
   const remote = await communityConnection();
-  if (!remote?.user) throw new Error('Log in to manage your room post.');
+  if (!remote?.user) throw new Error('Log in to manage your listing.');
   const {data,error} = await remote.client.rpc('reconfirm_room_post',{p_post:id});
-  if (error) throw new Error('Could not reconfirm this room post. Please try again.');
+  if (error) throw new Error('Could not reconfirm this listing. Please try again.');
   return data;
 }
 
 export async function deleteRoomPostEvidence(id) {
   const remote = await communityConnection();
-  if (!remote?.user) throw new Error('Log in to manage your room post.');
+  if (!remote?.user) throw new Error('Log in to manage your listing.');
   const {data:path,error} = await remote.client.rpc(
     'request_my_room_post_evidence_deletion',{p_post:id});
   if (error || !path) throw new Error('Could not delete the evidence document. Please try again.');

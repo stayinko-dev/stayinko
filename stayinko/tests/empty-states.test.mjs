@@ -16,7 +16,7 @@ test('home, boards and My empty states guide to a next action', async () => {
     'Ask a question', 'Share info', 'Write a review', 'Ask for help', 'Clear search',
   ]) assert.ok(app.includes(text), text);
   // 방 글 빈 상태에는 증빙 확인 안내가 한 줄 들어간다.
-  assert.match(app, /evidenceNote = 'Room posts are checked against private evidence/);
+  assert.match(app, /evidenceNote = 'Listings are checked against private evidence/);
   assert.ok((app.match(/evidenceNote/g) || []).length >= 3);
   // 불러오기 실패는 빈 상태와 구분해 다시 시도를 보여준다.
   assert.match(app, /communityLoadFailure[\s\S]*?data-retry-load/);
@@ -47,7 +47,7 @@ test('new empty-state strings have Korean pairs and mobile-safe styles', async (
   for (const phrase of [
     'No rooms here yet.', 'Post a room', 'Browse rooms', 'Clear search',
     'No conversations yet.', 'No notifications yet.', 'No members found.',
-    'Room posts are checked against private evidence documents before they go public.',
+    'Listings are checked against private evidence documents before they go public.',
     'Log in to see your messages.', 'Log in to see your notifications.',
   ]) assert.ok(language.includes(`"${phrase}":`), phrase);
   assert.match(css, /\.empty-state\{[^}]*background:var\(--surface\)/);

@@ -16,7 +16,7 @@ const titles = {
   post_reply:'New community reply',
   member_follow:'New follower',
   help_review:'New help review',
-  room_reconfirmation:'Room post reconfirmation needed',
+  room_reconfirmation:'Listing reconfirmation needed',
   report_result:'Your report was reviewed',
   content_auto_hidden:'Your content is temporarily hidden',
   booking_requested:'New booking request',

@@ -21,7 +21,7 @@ test('retention notice, author deletion, and account deletion wiring are in the 
   for (const english of [
     'Delete evidence document',
     'Cancel account deletion request',
-    'When your account is deleted, your room post evidence documents are deleted too.',
+    'When your account is deleted, your listing evidence documents are deleted too.',
   ]) {
     assert.equal(language.includes(`"${english}":`), true, english);
   }

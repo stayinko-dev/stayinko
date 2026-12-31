@@ -23,7 +23,7 @@ test('room and listing reviews lock the card while deciding and can retry loadin
   }
   const room = await read('dist/room-post-review.js');
   // 방 글 반려는 작성자에게 사유가 가므로 확인 단계를 거치고 제출일을 보여준다.
-  assert.match(room, /Reject this room post and send the note to the author\?/);
+  assert.match(room, /Reject this listing and send the note to the author\?/);
   assert.match(room, /row\.submitted_at/);
 });
 
@@ -73,7 +73,7 @@ test('new operator phrases have Korean pairs and a 375px guard', async () => {
   const language = await read('dist/language.js');
   for (const phrase of ['Submitted','Opening evidence document…',
     'Evidence document link is ready. It expires in 1 minute.',
-    'Reject this room post and send the note to the author?',
+    'Reject this listing and send the note to the author?',
     'Dismiss this report? This cannot be undone here.','Report dismissed.',
     'Content hidden from public view.','Content restored to public view.',
     'No more items to show.','Reject this attachment? It will stay hidden.',

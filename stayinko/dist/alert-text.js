@@ -34,7 +34,7 @@ const reportFallback = 'We finished reviewing your report.';
 // 서버 트리거·RPC가 제목 없을 때 넣는 고정 문구(마이그레이션 042000·029000·030000).
 const serverTitles = new Set([
   'Community post',
-  'Room post',
+  'Listing',
   'Reported content',
   'Someone followed your profile',
   'Help review',

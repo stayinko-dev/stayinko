@@ -13,7 +13,7 @@ export async function mountAccountDeletion(section) {
   const button = section.querySelector('button');
   const output = section.querySelector('output');
   const note = document.createElement('p');
-  note.textContent = t('When your account is deleted, your room post evidence documents are deleted too.');
+  note.textContent = t('When your account is deleted, your listing evidence documents are deleted too.');
   const accessNote = document.createElement('p');
   accessNote.textContent = t('You can cancel this request until an operator processes it. After deletion, you cannot log in with this account again.');
   section.insertBefore(note,button);
@@ -32,7 +32,7 @@ export async function mountAccountDeletion(section) {
   }
   button.addEventListener('click',async () => {
     if (!requestedAt && !window.confirm(
-      t('Delete your account? An operator will delete your account and your room post evidence documents.'))) return;
+      t('Delete your account? An operator will delete your account and your listing evidence documents.'))) return;
     button.disabled = true;
     try {
       const {error} = await client.rpc('set_account_deletion_request',

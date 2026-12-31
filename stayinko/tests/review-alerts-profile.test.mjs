@@ -59,7 +59,7 @@ test('my page shows reconfirmation banner and profile share copy', async () => {
 test('new strings have Korean translations', async () => {
   const language = await read('dist/language.js');
   for (const english of ['New help review','Room reconfirmation due soon',
-    'Check my room posts','Copy profile link','Profile link copied.']) {
+    'Manage my listings','Copy profile link','Profile link copied.']) {
     assert.equal(language.includes(`"${english}"`), true, english);
   }
 });

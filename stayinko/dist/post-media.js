@@ -8,10 +8,10 @@ export const SHORT_VIDEO_MAX_SECONDS = 60;
 export const SHORT_VIDEO_MAX_BYTES = 25;
 
 export function validateMedia(files, existing = 0, {maxFiles=5,photosOnly=false,maxPhotoBytes=8} = {}) {
-  if (existing + files.length > maxFiles) throw new Error(maxFiles > 5 ? 'Add up to 10 photos or short videos per room post.' : 'Add up to five attachments per post.');
+  if (existing + files.length > maxFiles) throw new Error(maxFiles > 5 ? 'Add up to 10 photos or short videos per listing.' : 'Add up to five attachments per post.');
   for (const file of files) {
     if (photosOnly && !['image/jpeg','image/png','image/webp'].includes(file.type)) {
-      throw new Error('Room posts accept JPG, PNG, or WebP photos and MP4, WebM, or MOV short videos.');
+      throw new Error('Listings accept JPG, PNG, or WebP photos and MP4, WebM, or MOV short videos.');
     }
     if (!supportedTypes.has(file.type)) throw new Error('Choose JPG, PNG, WebP, GIF, MP4, WebM, or MOV.');
     const limit = file.type.startsWith('image/') ? maxPhotoBytes : SHORT_VIDEO_MAX_BYTES;

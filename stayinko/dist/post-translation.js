@@ -206,7 +206,7 @@ const SAMPLE_TRANSLATIONS = {
   "ja": "[サンプル] 延南ワンルーム\nサンプル投稿です。実際の物件ではありません。延南洞の明るいワンルームで、すぐ入居できます。保証金500万ウォン、家賃月55万ウォンです。",
   "zh": "[示例] 延南一居室\n这是示例帖，不是真实房源。延南洞明亮的一居室，可立即入住，押金500万韩元，月租55万韩元。"
  },
- "[Sample] Yeonnam one-room — sample listing\nThis is a sample post, not a real listing. Example of how a room post with photos and a short video looks.": {
+ "[Sample] Yeonnam one-room — sample listing\nThis is a sample post, not a real listing. Example of how a listing with photos and a short video looks.": {
   "ko": "[샘플] 연남 원룸 — 샘플 매물\n샘플 글입니다. 실제 매물이 아니에요. 사진과 짧은 영상이 있는 방 글이 어떻게 보이는지 보여주는 예시예요.",
   "ja": "[サンプル] 延南ワンルーム — サンプル物件\nサンプル投稿です。実際の物件ではありません。写真と短い動画のある部屋の投稿がどう見えるかの例です。",
   "zh": "[示例] 延南一居室 — 示例房源\n这是示例帖，不是真实房源。这是带照片和短视频的房源帖示例。"

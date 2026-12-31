@@ -50,7 +50,7 @@ test('old alerts without activity_key still render with a fallback body', () => 
 test('server fallback titles translate but user titles stay as written', () => {
   assert.equal(alertContext(alert('post_like','Community post'),'ko'),'커뮤니티 글');
   assert.equal(alertContext(alert('post_reply','Community post'),'en'),'Community post');
-  assert.equal(alertContext(alert('room_reconfirmation','Room post'),'ko'),'방 글');
+  assert.equal(alertContext(alert('room_reconfirmation','Listing'),'ko'),'방 글');
   assert.equal(alertContext(alert('report_result','Reported content'),'ko'),'신고한 콘텐츠');
   // 사용자 콘텐츠 제목은 언어와 무관하게 원문 그대로다.
   assert.equal(alertContext(alert('message','Sunny room near Hongik'),'ko'),'Sunny room near Hongik');

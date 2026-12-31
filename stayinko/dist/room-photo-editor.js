@@ -65,7 +65,7 @@ export function mountRoomPhotoEditor(form, existing, translate) {
     const files = [...picker.files];
     picker.value = '';
     if (plan.length+files.length>10) {
-      notice.textContent = translate('Add up to 10 photos or short videos per room post.');
+      notice.textContent = translate('Add up to 10 photos or short videos per listing.');
       return;
     }
     if (files.some(file=>!['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime'].includes(file.type)

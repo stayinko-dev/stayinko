@@ -7,8 +7,8 @@ const queues = [
   {
     key:'room_reviews',
     label:'Room evidence reviews',
-    empty:'No room posts are waiting for evidence review.',
-    waiting:'Room posts waiting for evidence review',
+    empty:'No listings are waiting for evidence review.',
+    waiting:'Listings waiting for evidence review',
     href:'/operator/?queue=room-reviews',
     symbol:'▣',
   },
@@ -61,8 +61,8 @@ export async function mountOperatorDashboard(container,client,status) {
     const stats = Array.isArray(data) ? data[0] : data;
     const rows = [
       ['New members','signups_7d','signups_30d'],
-      ['Room posts','room_posts_7d','room_posts_30d'],
-      ['Help posts','help_posts_7d','help_posts_30d'],
+      ['Listings','room_posts_7d','room_posts_30d'],
+      ['Help requests','help_posts_7d','help_posts_30d'],
       ['Community posts','community_posts_7d','community_posts_30d'],
       ['Reports received','reports_7d','reports_30d'],
     ];
@@ -100,7 +100,7 @@ export async function mountOperatorDashboard(container,client,status) {
     const {data,error} = await client.rpc('operator_queue_summary');
     if (error) {
       status.textContent = error.code === '42501'
-        ? t('Operator access is required.')
+        ? t('Admin access required.')
         : t('Could not load work queues. Please try again.');
       const retry = document.createElement('button');
       retry.className = 'button outline';

@@ -44,7 +44,7 @@ export const memoryTags = [
 
 export const postTypes = {
   memory: {label:'Share a memory', badge:'Memory', group:'memory', category:'General', topic:MEMORY_TOPIC},
-  room: {label:'Offering a room', badge:'Offering a room', group:'room', category:'Places to stay', topic:'Offering a room'},
+  room: {label:'List a room', badge:'List a room', group:'room', category:'Places to stay', topic:'Offering a room'},
   looking: {label:'Looking for a room', badge:'Looking for a room', group:'looking', category:'Places to stay', topic:'Looking for a room'},
   request: {label:'Need help', badge:'Need help', group:'needhelp', category:'Questions & help', topic:'Daily life'},
   question: {label:'Need help', badge:'Need help', group:'needhelp', category:'Questions & help', topic:'Other'},
@@ -115,10 +115,10 @@ export const roomTabs = [
 ];
 
 export const communityCategories = {
-  all:'All',memory:'Memory',room:'Offering a room',looking:'Looking for a room',
+  all:'All',memory:'Memory',room:'List a room',looking:'Looking for a room',
   needhelp:'Need help',offer:'Help offered',language:'Language exchange',
   food:'Food',sharing:'Sharing',free:'Free talk',
-  housing:'Offering a room','help-wanted':'Need help','help-offered':'Help offered',
+  housing:'List a room','help-wanted':'Need help','help-offered':'Help offered',
   travel:'Places',places:'Places',beauty:'Beauty',qa:'Free talk',
   question:'Questions',info:'Life tips',tips:'Life tips',review:'Stay reviews',sharing:'Share & swap',help_request:'Help request',help_offer:'Help offer',life:'Life tips',
 };
