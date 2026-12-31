@@ -484,7 +484,9 @@ dialog.lightbox .chip{position:absolute;top:var(--space-1);right:var(--space-1);
 .cal-day.is-selected{background:var(--accent,#c75b39);color:#fff;border-color:transparent}
 .cal-day:disabled{opacity:.35;cursor:not-allowed}
 .booking-checkout{font-weight:700}
-.weekday-chip{margin:2px 2px 2px 0}
+/* Weekday chips are labels, not buttons: no 44px tap height or pointer. */
+.weekday-chip{margin:2px 2px 2px 0;min-height:0;padding:4px var(--space-1);cursor:default}
+.helper-card-open .chip{cursor:pointer}
 
 /* Admin workbench (Ant Design/Sesama table pattern, vanilla) */
 .admin-stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:16px 0}

@@ -44,6 +44,21 @@ function saveLocalChecklist(state) {
   try { localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(state)); } catch {}
 }
 
+// Account rows win over this device (an uncheck on another device must not
+// resurrect here); keys with no account row keep the device value and are
+// uploaded, so progress checked while logged out reaches the account.
+export function mergeChecklistProgress(local = {}, rows = []) {
+  const state = {...local};
+  const known = new Set();
+  for (const row of rows || []) {
+    if (!CHECKLIST_KEYS.includes(row.item_key)) continue;
+    known.add(row.item_key);
+    state[row.item_key] = Boolean(row.done);
+  }
+  const upload = CHECKLIST_KEYS.filter(key => state[key] && !known.has(key));
+  return {state, upload};
+}
+
 export function checklistProgress(state = {}) {
   const done = CHECKLIST_KEYS.filter(key => state[key]).length;
   return {done, total: CHECKLIST_KEYS.length,
@@ -111,13 +126,18 @@ export async function mountSettlementChecklist(box) {
     const {data:{session}} = await client.auth.getSession();
     user = session?.user || null;
     if (!user) return;
-    const {data} = await client.from('settlement_checklist_progress')
+    const {data,error} = await client.from('settlement_checklist_progress')
       .select('item_key,done').eq('user_id', user.id);
-    if (data?.length) {
-      // Union of device and account progress; nothing checked is lost.
-      for (const row of data) if (row.done) state[row.item_key] = true;
-      saveLocalChecklist(state);
-      render();
+    if (error) return;
+    const merged = mergeChecklistProgress(state, data || []);
+    state = merged.state;
+    saveLocalChecklist(state);
+    render();
+    if (merged.upload.length) {
+      await client.from('users').upsert({id:user.id},{onConflict:'id',ignoreDuplicates:true});
+      await client.from('settlement_checklist_progress').upsert(
+        merged.upload.map(key => ({user_id:user.id, item_key:key, done:true})),
+        {onConflict:'user_id,item_key'});
     }
   } catch {}
 }
