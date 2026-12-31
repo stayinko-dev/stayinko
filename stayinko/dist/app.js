@@ -193,7 +193,9 @@ function srcsetAttrs(src, sizes = CARD_SIZES) {
   const name = clean.split('/').pop();
   const variants = responsiveVariants[name];
   if (!variants || !clean.includes('/assets/')) return '';
-  const dir = clean.slice(0, clean.length - name.length);
+  // src는 base-path가 /stayinko/를 붙여주지만 srcset은 브라우저가 먼저 골라
+  // 그대로 요청하므로, 여기서 배포 기준 경로를 붙여야 사진이 404로 사라지지 않는다.
+  const dir = withBase(clean.slice(0, clean.length - name.length));
   return ` srcset="${variants.map(([w,file]) => `${dir}${file} ${w}w`).join(', ')}" sizes="${sizes}"`;
 }
 const escape = (value = '') => String(value ?? '').replace(/[&<>"']/g, c => ({

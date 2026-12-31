@@ -33,14 +33,35 @@ export function stripBase(pathname, base = BASE_PATH) {
   return pathname || '/';
 }
 
-const REWRITE_SELECTOR = 'a[href],link[href],img[src],source[src],video[src],video[poster],form[action]';
+const REWRITE_SELECTOR = 'a[href],link[href],img[src],img[srcset],source[src],source[srcset],link[imagesrcset],video[src],video[poster],form[action]';
 const REWRITE_ATTRS = ['href', 'src', 'poster', 'action'];
+const REWRITE_SRCSET_ATTRS = ['srcset', 'imagesrcset'];
+
+// srcset 후보("/assets/a-480.svg 480w, ...")마다 기준 경로를 붙인다.
+// 브라우저는 src보다 srcset을 우선하므로 이걸 빼면 하위 경로 배포에서
+// 사진만 404가 된다. data: 등 절대 경로가 아닌 후보는 그대로 둔다.
+export function withBaseSrcset(value, base = BASE_PATH) {
+  if (!base || typeof value !== 'string') return value;
+  return value.split(',').map(candidate => {
+    const parts = candidate.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return candidate;
+    parts[0] = withBase(parts[0], base);
+    return parts.join(' ');
+  }).join(', ');
+}
 
 function rewriteElement(element) {
   for (const attr of REWRITE_ATTRS) {
     const value = element.getAttribute?.(attr);
     if (value) {
       const next = withBase(value);
+      if (next !== value) element.setAttribute(attr, next);
+    }
+  }
+  for (const attr of REWRITE_SRCSET_ATTRS) {
+    const value = element.getAttribute?.(attr);
+    if (value) {
+      const next = withBaseSrcset(value);
       if (next !== value) element.setAttribute(attr, next);
     }
   }
@@ -70,7 +91,7 @@ export function installBasePath() {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: REWRITE_ATTRS,
+    attributeFilter: [...REWRITE_ATTRS, ...REWRITE_SRCSET_ATTRS],
   });
   for (const method of ['pushState', 'replaceState']) {
     const original = history[method].bind(history);
