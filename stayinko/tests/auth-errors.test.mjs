@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {hasAuthCallbackError,sendAuthRequest,startSocialSignIn} from '../dist/auth.js';
 
 const fields = new URLSearchParams({
-  email:'member@example.test', password:'test-only-password', name:'Test member', consent:'yes',
+  email:'member@example.test', password:'test-only-password', 'password-confirm':'test-only-password', name:'Test member', consent:'yes',
 });
 const origin = 'https://example.test';
 

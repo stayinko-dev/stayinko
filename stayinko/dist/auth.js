@@ -227,6 +227,7 @@ export async function sendAuthRequest(auth, mode, values, origin, operator = fal
     case 'signup':
       if (values.get('consent') !== 'yes') return 'Please accept the terms and privacy policy.';
       if (!password || password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return 'Use at least 8 characters with both letters and numbers.';
+      if (values.get('password-confirm') !== password) return 'The two passwords do not match.';
       result = await auth.signUp({
         email, password, options:{
           emailRedirectTo:authRedirectUrl(origin,confirmationPath,base),

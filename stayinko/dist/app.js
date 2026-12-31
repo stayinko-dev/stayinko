@@ -1,6 +1,6 @@
 import {blockedContentMessage,blockedPublicContent,boardGuides,boardTabs,cityFromNeighborhood,communityCategories,communityPostKind,communityPostUrl,isMemoryPost,isSharingPost,matchesBoard,memoryStats,memoryTags,normalizeCommunityCategory,oldRoomPost,postTypes,roomReconfirmation,roomTabs} from './community-layout.js';
 import {curatedTranslation,hasCuratedTranslation,mountPostTranslation} from './post-translation.js';
-import {interfaceLanguage,mountLanguageMenu,phrase} from './language.js?v=100';
+import {interfaceLanguage,mountLanguageMenu,phrase} from './language.js?v=101';
 import {friendlyError,guardSubmit,mountConnectionBanner,releaseSubmit} from './connection-status.js';
 import {applyRoomFiltersToParams,hasRoomFilters,matchesListingRoomFilters,matchesRoomFilters,parseRoomFilters,roomFilterCount,roomFilterKey,roomRentValue,sortRoomCards} from './room-filters.js';
 import {installBasePath,stripBase,withBase} from './base-path.js';
@@ -1619,6 +1619,7 @@ function account(signUp) {
     ${signUp ? `<label>${t('Display name')}<input name="name" autocomplete="nickname" maxlength="60" required></label>` : ''}
     ${mode !== 'recovery' ? `<label>${t('Email')}<input name="email" type="email" autocomplete="username" required></label>` : ''}
     ${['signup','login','recovery'].includes(mode) ? password : ''}
+    ${mode === 'signup' ? `<label>${t('Confirm password')}<input name="password-confirm" type="password" autocomplete="new-password" minlength="8" required></label>` : ''}
     ${mode === 'recovery' ? `<label>${t('Confirm new password')}<input name="password-confirm" type="password" autocomplete="new-password" minlength="8" required></label>` : ''}
     ${signUp ? `<div class="account-consent"><input id="consent" type="checkbox" name="consent" value="yes" required><span><label for="consent">${t('I agree to the')}</label> <a href="/terms" target="_blank" rel="noopener">${t('Terms of Service')}</a> ${t('and')} <a href="/privacy" target="_blank" rel="noopener">${t('Privacy Policy')}</a>.</span></div>` : ''}
   `;
