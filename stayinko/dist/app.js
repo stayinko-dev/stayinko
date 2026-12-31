@@ -1195,7 +1195,6 @@ function homePage() {
       : String(b.created_at || '').localeCompare(String(a.created_at || '')));
   return section(`<div class="renewal-home" lang="${language}">
     <div data-site-notice></div>
-    <div data-onboarding></div>
     <div class="home-hero">
       <img class="home-hero-img" src="/assets/redesign-hero-seoul.svg" alt="${t('Seoul cityscape at golden hour')}" loading="eager" decoding="async">
       <p class="home-hero-eyebrow">✦ ${t('For international students & long-term residents')}</p>
@@ -1273,6 +1272,7 @@ function homePage() {
       </div>
       <a class="qr-guide-qr" href="https://stayinko-dev.github.io/stayinko/" aria-label="StayInKo"><svg viewBox="0 0 33 33" role="img" aria-label="QR code to StayInKo" xmlns="http://www.w3.org/2000/svg"><rect width="33" height="33" fill="#fff"/><path d="M2 2h7v1h-7zM11 2h1v1h-1zM15 2h1v1h-1zM18 2h5v1h-5zM24 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM12 3h7v1h-7zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM17 4h1v1h-1zM21 4h2v1h-2zM24 4h1v1h-1zM26 4h3v1h-3zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h2v1h-2zM14 5h3v1h-3zM19 5h1v1h-1zM24 5h1v1h-1zM26 5h3v1h-3zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM21 6h2v1h-2zM24 6h1v1h-1zM26 6h3v1h-3zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h3v1h-3zM15 7h1v1h-1zM17 7h2v1h-2zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h7v1h-7zM10 9h1v1h-1zM12 9h3v1h-3zM16 9h2v1h-2zM20 9h3v1h-3zM2 10h1v1h-1zM4 10h5v1h-5zM12 10h1v1h-1zM14 10h3v1h-3zM18 10h2v1h-2zM21 10h1v1h-1zM24 10h5v1h-5zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h2v1h-2zM12 11h2v1h-2zM15 11h1v1h-1zM18 11h4v1h-4zM23 11h4v1h-4zM30 11h1v1h-1zM2 12h2v1h-2zM6 12h1v1h-1zM8 12h2v1h-2zM11 12h1v1h-1zM14 12h5v1h-5zM20 12h1v1h-1zM23 12h4v1h-4zM2 13h1v1h-1zM4 13h2v1h-2zM9 13h2v1h-2zM16 13h2v1h-2zM20 13h3v1h-3zM27 13h1v1h-1zM29 13h1v1h-1zM2 14h1v1h-1zM8 14h2v1h-2zM12 14h1v1h-1zM15 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM25 14h1v1h-1zM27 14h2v1h-2zM2 15h1v1h-1zM10 15h3v1h-3zM14 15h2v1h-2zM18 15h1v1h-1zM21 15h6v1h-6zM30 15h1v1h-1zM3 16h2v1h-2zM7 16h5v1h-5zM13 16h1v1h-1zM15 16h3v1h-3zM22 16h1v1h-1zM24 16h5v1h-5zM2 17h1v1h-1zM5 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM16 17h3v1h-3zM22 17h3v1h-3zM26 17h1v1h-1zM29 17h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h3v1h-3zM11 18h1v1h-1zM17 18h3v1h-3zM27 18h2v1h-2zM2 19h5v1h-5zM10 19h2v1h-2zM13 19h2v1h-2zM18 19h1v1h-1zM20 19h7v1h-7zM28 19h1v1h-1zM30 19h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM7 20h2v1h-2zM10 20h1v1h-1zM13 20h2v1h-2zM17 20h4v1h-4zM23 20h2v1h-2zM26 20h1v1h-1zM28 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM9 21h4v1h-4zM14 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM24 21h3v1h-3zM29 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h5v1h-5zM17 22h4v1h-4zM22 22h5v1h-5zM28 22h3v1h-3zM10 23h1v1h-1zM13 23h3v1h-3zM18 23h3v1h-3zM22 23h1v1h-1zM26 23h5v1h-5zM2 24h7v1h-7zM12 24h2v1h-2zM15 24h5v1h-5zM21 24h2v1h-2zM24 24h1v1h-1zM26 24h3v1h-3zM2 25h1v1h-1zM8 25h1v1h-1zM10 25h3v1h-3zM15 25h1v1h-1zM18 25h1v1h-1zM20 25h3v1h-3zM26 25h1v1h-1zM29 25h1v1h-1zM2 26h1v1h-1zM4 26h3v1h-3zM8 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM16 26h1v1h-1zM19 26h1v1h-1zM22 26h5v1h-5zM28 26h3v1h-3zM2 27h1v1h-1zM4 27h3v1h-3zM8 27h1v1h-1zM10 27h3v1h-3zM15 27h1v1h-1zM19 27h3v1h-3zM25 27h1v1h-1zM27 27h4v1h-4zM2 28h1v1h-1zM4 28h3v1h-3zM8 28h1v1h-1zM10 28h1v1h-1zM14 28h2v1h-2zM17 28h2v1h-2zM20 28h10v1h-10zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM22 29h1v1h-1zM24 29h2v1h-2zM27 29h1v1h-1zM29 29h1v1h-1zM2 30h7v1h-7zM10 30h4v1h-4zM15 30h2v1h-2zM19 30h1v1h-1zM24 30h1v1h-1zM26 30h3v1h-3z" fill="#211d19"/></svg><span>stayinko-dev.github.io/stayinko</span></a>
     </section>
+    <div data-onboarding></div>
   </div>`);
 }
 
@@ -1284,7 +1284,6 @@ function helpPage() {
     <div class="fx-page-hero"><img src="/assets/redesign-help-street.svg" alt="${t('A sunny neighborhood street in Korea')}" loading="eager" decoding="async">
     <h1 class="board-home-title">${t('Local help for settling in')}</h1>
     <p class="board-tagline">${t('Helpers are listed only after verification. Hourly prices are shown before you request, and contact stays in the app.')}</p></div>
-    <div data-settlement-checklist><output aria-live="polite">${t('Loading…')}</output></div>
     <div class="grid">${services.map(([name,description,id,price]) => `<article class="card">
       <span class="guide-icon">${guideIcon(id)}</span><h2>${t(name)}</h2><p>${t(description)}</p>
       <p class="post-meta">₩${price.toLocaleString()}${language === 'ko' ? '/시간부터' : '/hour from'}</p>
@@ -1315,6 +1314,7 @@ function helpPage() {
       : `<div class="empty"><strong>${t('No helpers listed in this region yet.')}</strong>
          <p>${t('Post a help request and helpers near you can respond.')}</p>
          ${link('/community/?cat=help_request&compose=request',t('Help request'))}</div>`}
+    <div data-settlement-checklist><output aria-live="polite">${t('Loading…')}</output></div>
   </div>`);
 }
 

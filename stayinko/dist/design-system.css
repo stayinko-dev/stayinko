@@ -928,3 +928,21 @@ mark{background:transparent;color:inherit;padding:0}
   .home-hero{min-height:410px!important;padding:28px 22px!important}
   body.sk-redesign main#content{padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
 }
+
+/* v27 — onboarding ("New here? Start in three steps") moved to the
+   bottom of home, below the QR guide, so the hero comes first.
+   Compact on mobile so it does not fill the screen; empty slot
+   (dismissed) leaves no gap. */
+.renewal-home>[data-onboarding]:empty{display:none}
+.renewal-home .onboarding{margin:0}
+@media(max-width:759px){
+  .renewal-home .onboarding{padding:20px}
+  .renewal-home .onboarding h2{margin:0 0 12px}
+  .renewal-home .onboarding-steps{gap:16px;margin:0 0 12px}
+  .renewal-home .onboarding-steps h3{margin:0 0 4px}
+  .renewal-home .onboarding-steps p{margin:0 0 8px}
+}
+
+/* v27 — settlement checklist moved to the bottom of Help, below
+   services/package/helpers, so help offers come first. */
+.renewal-help>[data-settlement-checklist]{margin-top:var(--sk-s4,32px)}
