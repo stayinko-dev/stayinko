@@ -824,7 +824,7 @@ const korean = {
   'Translate English to Korean':'영어 글 한국어로 번역','Translate Korean to English':'한국어 글 영어로 번역',
   'Show translation':'번역 보기','Hide translation':'번역 숨기기','Preparing translation…':'번역 준비 중…',
   'Downloading translation model…':'번역 모델 다운로드 중…',
-  'English–Korean translation is unavailable in this browser.':'이 브라우저에서 영어·한국어 번역을 이용할 수 없습니다.',
+  'Translation is unavailable in this browser.':'이 브라우저에서는 번역을 이용할 수 없습니다.',
   'Translation could not finish. Try again.':'번역을 완료하지 못했습니다. 다시 시도해 주세요.',
   'No translated text was returned for this post.':'이 글의 번역 결과를 받지 못했습니다.',
   'Home':'홈','Help':'도움','Rooms':'방','Questions':'질문','Living info':'생활정보','Memories':'메모리','Memory':'메모리','Room':'방','Move-in':'입주일','Monthly rent':'월세','Evidence-checked rooms and room requests.':'증빙 확인된 방과 방 구하기 글입니다.','Community':'커뮤니티','Settings':'설정','Language exchange':'언어교환','Need help':'니드헬프','Help offered':'헬프','Restaurants':'맛집','Sharing':'나눔','No help offered yet.':'아직 헬프 글이 없습니다.','Share what you can help with: language, paperwork, or everyday life.':'언어, 서류, 일상생활처럼 도울 수 있는 것을 나눠 주세요.','No language exchange yet.':'아직 언어교환 글이 없습니다.','Find a partner to practice Korean or your language together.':'한국어 또는 내 언어를 함께 연습할 상대를 찾아보세요.','No food posts yet.':'아직 맛집 글이 없습니다.','Share restaurants and food you loved in Korea.':'한국에서 좋았던 맛집과 음식을 나눠 주세요.','Nothing shared yet.':'아직 나눔 글이 없습니다.','Give away or share things you no longer need.':'더 이상 필요 없는 물건을 나눠 주세요.','Free talk':'자유','Housing':'숙소','This feature is not available yet. Browse rooms and community posts instead.':'아직 사용할 수 없는 기능입니다. 방과 커뮤니티 글을 둘러보세요.','Write a post':'글쓰기','Share':'공유','Boards':'게시판','Room boards':'방 게시판','Community boards':'커뮤니티 게시판','Comments':'댓글','BOARDS':'게시판','Live in Korea. Share your memories.':'한국에서 살아요. 추억을 나눠요.','Your Life, Your Memories in Korea':'한국에서의 삶, 한국에서의 추억','No questions yet.':'아직 질문이 없습니다.','No living info yet.':'아직 생활정보가 없습니다.','Share what helped you settle in: transport, phones, banking, hospitals.':'교통, 휴대폰, 은행, 병원처럼 정착에 도움이 된 정보를 나눠 주세요.','StayInKo is just getting started. Post a room or ask a question.':'StayInKo는 이제 막 시작했습니다. 방을 올리거나 질문해 보세요.','Messages':'메시지','My Profile':'내 프로필',
@@ -1577,6 +1577,7 @@ const korean = {
 // Japanese / Chinese: major-screen phrases. Anything missing falls
 // back to English (see phrase()).
 const japanese = {
+  'Show translation':'翻訳を見る','Hide translation':'翻訳を閉じる','Preparing translation…':'翻訳を準備しています…','Downloading translation model…':'翻訳モデルをダウンロードしています…','Translation is unavailable in this browser.':'このブラウザでは翻訳を利用できません。','No translated text was returned for this post.':'この投稿の翻訳が返ってきませんでした。','Translation could not finish. Try again.':'翻訳が完了しませんでした。もう一度お試しください。',
   "All help categories":"サポート一覧",
   "Recommended for long-term residents and anyone who values convenience":"おすすめ：長期滞在者、利便性を重視する方",
   "Select a city":"都市を選択","Incheon":"仁川","Daejeon":"大田","Gwangju":"光州",
@@ -2139,6 +2140,7 @@ const japanese = {
   "{count} room post(s) need reconfirmation within 3 days. Reconfirm to keep them visible in the list and search.":"{count}件の部屋の投稿は3日以内に再確認が必要です。一覧と検索に表示され続けるよう再確認してください。",
 };
 const chinese = {
+  'Show translation':'查看翻译','Hide translation':'收起翻译','Preparing translation…':'正在准备翻译…','Downloading translation model…':'正在下载翻译模型…','Translation is unavailable in this browser.':'此浏览器无法使用翻译。','No translated text was returned for this post.':'这篇帖子没有返回译文。','Translation could not finish. Try again.':'翻译未能完成，请重试。',
   "All help categories":"全部帮助",
   "Recommended for long-term residents and anyone who values convenience":"推荐人群：长期居住者、重视便利的人士",
   "Select a city":"选择城市","Incheon":"仁川","Daejeon":"大田","Gwangju":"光州",

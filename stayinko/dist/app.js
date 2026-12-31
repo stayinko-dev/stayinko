@@ -1,6 +1,6 @@
 import {blockedContentMessage,blockedPublicContent,boardGuides,boardTabs,cityFromNeighborhood,communityCategories,communityPostKind,communityPostUrl,isMemoryPost,isSharingPost,matchesBoard,memoryStats,memoryTags,normalizeCommunityCategory,oldRoomPost,postTypes,roomReconfirmation,roomTabs} from './community-layout.js';
-import {mountPostTranslation} from './post-translation.js';
-import {interfaceLanguage,mountLanguageMenu,phrase} from './language.js?v=93';
+import {hasCuratedTranslation,mountPostTranslation} from './post-translation.js';
+import {interfaceLanguage,mountLanguageMenu,phrase} from './language.js?v=94';
 import {friendlyError,guardSubmit,mountConnectionBanner,releaseSubmit} from './connection-status.js';
 import {applyRoomFiltersToParams,hasRoomFilters,matchesListingRoomFilters,matchesRoomFilters,parseRoomFilters,roomFilterCount,roomFilterKey,roomRentValue,sortRoomCards} from './room-filters.js';
 import {installBasePath,stripBase,withBase} from './base-path.js';
@@ -451,7 +451,7 @@ function postFeed(items, {manage = false, cards = false, badges = false, photoGr
       ${path === '/' ? postMedia(visibleMedia) : ''}
       ${post.subject && !photoCard ? `<h3>${escape(post.subject)}</h3>` : ''}
       <p class="post-body">${escape(post.body)}</p>
-      ${post.body?.trim() && globalThis.Translator ? `<div class="post-translation"><button type="button" class="quiet-link" data-translate-post aria-expanded="false">${t(language === 'ko' ? 'Translate English to Korean' : 'Translate Korean to English')}</button><output class="post-body" aria-live="polite" hidden></output></div>` : ''}
+      ${post.body?.trim() && (hasCuratedTranslation(post.body,language) || globalThis.Translator) ? `<div class="post-translation"><button type="button" class="quiet-link" data-translate-post aria-expanded="false">${t(language === 'ko' ? 'Translate English to Korean' : language === 'en' ? 'Translate Korean to English' : 'Show translation')}</button><output class="post-body" aria-live="polite" hidden></output></div>` : ''}
       ${path !== '/' && !photoCard ? postMedia(visibleMedia) : ''}
       ${post.owned && post.media.some(file=>file.reviewStatus === 'pending') ? `<p>${t('Photos and short videos awaiting review are visible only to you and moderators.')}</p>` : ''}
       ${post.owned && post.media.some(file=>file.reviewStatus === 'rejected') ? `<p>${t('Rejected photos and short videos remain private.')}</p>` : ''}
