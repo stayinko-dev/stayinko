@@ -103,6 +103,20 @@ if (!path.startsWith('/operator') && !['/login','/signup'].includes(path)) {
   }
 }
 
+// v28: logo stays at the top; nav (incl. Home) + header actions
+// (notifications, menu/language) move into one bottom-fixed bar.
+{
+  const nav = document.querySelector('header .primary-nav');
+  const actions = document.querySelector('header .header-actions');
+  if (nav && !document.querySelector('.bottom-header-bar')) {
+    const bar = document.createElement('div');
+    bar.className = 'bottom-header-bar';
+    bar.append(nav);
+    if (actions) bar.append(actions);
+    document.body.append(bar);
+  }
+}
+
 const cities = ['Seoul', 'Busan', 'Daejeon', 'Gwangju'];
 const categories = [
   ['Independent Space', 'propertyType=studio'], ['Coliving', 'propertyType=coliving'],

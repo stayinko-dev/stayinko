@@ -946,3 +946,33 @@ mark{background:transparent;color:inherit;padding:0}
 /* v27 — settlement checklist moved to the bottom of Help, below
    services/package/helpers, so help offers come first. */
 .renewal-help>[data-settlement-checklist]{margin-top:var(--sk-s4,32px)}
+
+/* v28 — bottom-fixed header (2026-12-31): logo stays at the top;
+   nav (incl. Home) + notifications/menu (language) move into one
+   bottom-fixed bar, merged with the tab bar so nothing stacks. */
+header.site-header .top,header .top{justify-content:flex-start!important}
+.bottom-header-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:4px;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:rgba(255,255,255,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--sk-line,#e7dfd3)}
+.bottom-header-bar .primary-nav{position:static!important;transform:none!important;flex:1;min-width:0;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.bottom-header-bar .primary-nav a{min-height:52px;height:auto;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px!important;border-radius:12px!important;color:var(--sk-muted,#665d53)!important;font-size:12px;font-weight:600;line-height:1.1;text-decoration:none;background:transparent!important}
+.bottom-header-bar .primary-nav a svg{display:block!important;width:22px;height:22px;flex:none}
+.bottom-header-bar .primary-nav a[aria-current="page"],.bottom-header-bar .primary-nav a.is-active{color:var(--sk-accent,#c2410c)!important;font-weight:800;background:var(--sk-accent-soft,#fff1eb)!important}
+.bottom-header-bar .header-actions{position:static!important;flex:none;display:flex;align-items:center;gap:4px;margin:0!important}
+.bottom-header-bar .header-icon{width:44px!important;height:44px;flex:none}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+body.sk-redesign main#content{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.renewal-fab{bottom:calc(88px + env(safe-area-inset-bottom))!important}
+.property-cta{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+.toast{bottom:calc(88px + env(safe-area-inset-bottom))!important}
+/* Popovers open above the bottom bar instead of under the top header. */
+.header-panel{inset:auto max(16px,env(safe-area-inset-right)) calc(76px + env(safe-area-inset-bottom)) auto!important;z-index:70}
+@media(min-width:760px){
+  .bottom-header-bar{left:50%;right:auto;bottom:16px;transform:translateX(-50%);width:min(760px,calc(100% - 32px));padding:8px;border:1px solid var(--sk-line,#e7dfd3);border-radius:999px;box-shadow:0 12px 32px rgba(30,27,24,.14)}
+  .bottom-header-bar .primary-nav a{flex-direction:row;gap:8px;min-height:48px;padding:0 14px!important;border-radius:999px!important;font-size:14px}
+  .bottom-header-bar .primary-nav a[aria-current="page"],.bottom-header-bar .primary-nav a.is-active{background:var(--sk-ink,#1e1b18)!important;color:#fff!important}
+  body{padding-bottom:112px!important}
+  body.sk-redesign main#content{padding-bottom:112px}
+  .renewal-fab{bottom:112px!important}
+  .property-cta{bottom:96px!important}
+  .toast{bottom:112px!important}
+  .header-panel{inset:auto max(24px,calc(50% - 380px)) 96px auto!important}
+}
