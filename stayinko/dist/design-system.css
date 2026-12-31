@@ -614,3 +614,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .empty-actions{margin-top:var(--space-2)}
 .saved-search .chip{flex:none}
 @media(max-width:639px){.saved-search{align-items:flex-start}}
+
+/* Community FAB clears the bottom tab bar incl. safe-area. */
+.renewal-fab{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
+@media (min-width:900px){.renewal-fab{bottom:2rem}}

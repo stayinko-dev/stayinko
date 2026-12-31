@@ -257,7 +257,10 @@ function addSamplePosts() {
 addSamplePosts();
 
 function quotedPost(post) {
-  if (!post) return `<blockquote class="quoted-post">${t("Original post unavailable.")}</blockquote>`;
+  if (!post || post.renewal_hidden || post.moderation_hidden
+      || ['room','looking'].includes(post.post_details?.kind)
+      || ['Looking for a room','Offering a room'].includes(post.topic))
+    return `<blockquote class="quoted-post">${t("Original post unavailable.")}</blockquote>`;
   return `<blockquote class="quoted-post">
     <span>${post.shared || post.id && /^[a-f0-9-]{36}$/i.test(post.id)
       ? `<a href="${escape(communityPostUrl(post))}">${t("Original post")}</a>` : t('Original post')}</span>
@@ -959,6 +962,7 @@ function communityBoardRow(post) {
       <a class="post-icon" href="${url}" aria-label="${t('Replies')}" title="${t('Replies')}">${postIcon('reply')}<span>${replyCount}</span></a>
       <button type="button" class="post-icon" data-post-action="share" data-id="${id}" aria-label="${t('Share post')}" title="${t('Share post')}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 15V3m-4 4 4-4 4 4M5 12v8h14v-8"/></svg><span>${t('Share')}</span></button>
     </div>
+    <p data-reaction-status role="status"></p>
     </div>
   </article>`;
 }
@@ -1043,6 +1047,10 @@ function renderCommunityFeed() {
     const details = post.post_details || {};
     if (post.sponsored || samplePosts.some(sample=>sample.id===post.id) && !linkedPost) continue;
     if (linkedListing || (linkedPost ? post.id !== linkedPost : !matchesBoard(post,category))) continue;
+    // 숨긴 방 글·운영 숨김 글은 직접 링크로도 남에게 보이지 않는다(본인 글은 제외).
+    if (linkedPost && !post.owned && (post.renewal_hidden || post.moderation_hidden
+        || ['room','looking'].includes(details.kind)
+        || ['Looking for a room','Offering a room'].includes(post.topic))) continue;
     const roomKind = details.kind || (post.topic==='Looking for a room' ? 'looking' : post.topic==='Offering a room' ? 'room' : '');
     if (!linkedPost && details.status==='taken') continue;
     if (!linkedPost && roomFilterActive && hasRoomFilters(roomFilters)
@@ -1080,8 +1088,18 @@ function renderCommunityFeed() {
         : communityEmptyState(category, term, roomFilterActive ? roomFilters : null))
     + (feedHasMore ? loadMoreButton('community') : '');
   const countBox = content.querySelector('[data-community-result-count]');
-  if (countBox) countBox.textContent = (term || category)
-    ? `${t('Search results')}: ${sorted.length}` : '';
+  if (countBox) countBox.textContent = !linkedPost && !linkedListing && !communityLoading
+    ? `${t('Search results')}: ${sorted.length}${feedHasMore ? '+' : ''}` : '';
+  // 검색으로 카테고리가 바뀌거나 뒤로 가면 탭·선택·글쓰기 라벨도 맞춘다.
+  for (const tab of content.querySelectorAll('.board-tab')) {
+    if (tab.getAttribute('href')?.includes('cat=' + category)) tab.setAttribute('aria-current','page');
+    else tab.removeAttribute('aria-current');
+  }
+  const catSelect = content.querySelector('[data-community-search] select[name="cat"]');
+  if (catSelect && catSelect.value !== category) catSelect.value = category;
+  const writeButton = content.querySelector('.board-write');
+  if (writeButton) writeButton.textContent = t({question:'Ask a question',info:'Share info',
+    review:'Write a review',help_request:'Help request',help_offer:'Help offer'}[category] || 'Write a post');
   const media = [...feed.querySelectorAll('[data-media-id]')];
   if (media.length) import('./post-media.js').then(module=>module.showMedia(media));
   const reviewBoxes = [...feed.querySelectorAll('[data-help-reviews]')];
@@ -2534,7 +2552,7 @@ content.addEventListener('click', async event => {
   if (postControl) {
     const {id, postAction} = postControl.dataset;
     if (postAction === 'share') {
-      const status = postControl.closest('.post-card').querySelector('[data-reaction-status]');
+      const status = postControl.closest('.post-card, .board-row').querySelector('[data-reaction-status]');
       const sharedPost = posts().find(post=>post.shared && post.id===id);
       const url = new URL(communityPostUrl(sharedPost || {id}),location.origin).href;
       try {
@@ -2558,7 +2576,7 @@ content.addEventListener('click', async event => {
       const shared = posts().find(post=>post.shared && post.id===id);
       if (shared) {
         postControl.disabled = true;
-        const status = postControl.closest('.post-card').querySelector('[data-reaction-status]');
+        const status = postControl.closest('.post-card, .board-row').querySelector('[data-reaction-status]');
         status.textContent = '';
         try {
           const {setSharedLike} = await import('./community-data.js');
@@ -2579,7 +2597,7 @@ content.addEventListener('click', async event => {
       if (!await requireCommunityAccount()) return;
       const shared = posts().find(post=>post.shared && post.id===id);
       if (shared) {
-        const status = postControl.closest('.post-card').querySelector('[data-reaction-status]');
+        const status = postControl.closest('.post-card, .board-row').querySelector('[data-reaction-status]');
         postControl.disabled = true;
         if (status) status.textContent = '';
         try {
@@ -3000,7 +3018,9 @@ document.addEventListener('submit', async event => {
   event.preventDefault();
   const output = form.querySelector('[data-ai-answer]');
   const question = form.elements.question.value.trim();
-  if (!question) return;
+  const askButton = form.querySelector('button');
+  if (!question || askButton?.disabled) return;
+  if (askButton) askButton.disabled = true;
   output.textContent = t('Asking…');
   try {
     const {askAi} = await import('./ai-ask.js');
@@ -3009,15 +3029,27 @@ document.addEventListener('submit', async event => {
         hourly_rate_krw:post.post_details?.hourly_price || null}));
     import('./settlement.js').then(module => module.trackEvent('ai_ask_submit')).catch(() => {});
     const result = await askAi(question,{posts:posts(),listings:listings(),helpers});
+    const sourceLinks = (result.source_post_ids || []).slice(0,5).map(id => {
+      const source = posts().find(post => post.id === id);
+      const href = source ? communityPostUrl(source) : '/community/?cat=question&post=' + encodeURIComponent(id);
+      return `<a class="chip" href="${escape(href)}">${escape(source?.subject || t('Source post'))}</a>`;
+    });
     const links = [
+      ...sourceLinks,
       ...(result.recommended_listings || []).map(item =>
         `<a class="chip" href="/property?id=${encodeURIComponent(item.id)}">${escape(item.name || item.title || t('Recommended stays'))}</a>`),
-      ...(result.recommended_helpers || []).length
-        ? [`<a class="chip" href="/help/">${t('See helpers')}</a>`] : [],
+      ...(result.recommended_helpers || []).slice(0,3).map(helper =>
+        `<a class="chip" href="/help/">${escape(helper.display_name || helper.name || t('See helpers'))}${helper.regions?.length || helper.region ? ' · ' + escape([].concat(helper.regions || helper.region).join(', ')) : ''}</a>`),
     ].join(' ');
-    output.innerHTML = escape(result.answer).replace(/\n/g,'<br>') + (links ? '<br>' + links : '');
-  } catch {
-    output.textContent = t('Could not get an answer. Post your question in the community instead.');
+    output.innerHTML = escape(t(result.answer)).replace(/\n/g,'<br>')
+      + (sourceLinks.length ? '<br>' + escape(t('Source posts')) + ': ' : '')
+      + (links ? (sourceLinks.length ? '' : '<br>') + links : '');
+  } catch (error) {
+    output.textContent = error?.message === 'Too many questions. Please wait a minute and try again.'
+      ? t(error.message)
+      : t('Could not get an answer. Post your question in the community instead.');
+  } finally {
+    if (askButton) askButton.disabled = false;
   }
 });
 

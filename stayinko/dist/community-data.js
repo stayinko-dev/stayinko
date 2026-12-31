@@ -159,7 +159,7 @@ export async function enrichSharedPosts(remote,rows,view,board = false) {
       ? remote.client.from('saved_community_posts').select('post_id').in('post_id',postIds).abortSignal(AbortSignal.timeout(3000))
       : null,
     originalIds.length
-      ? remote.client.from('community_posts').select('id,subject,body').in('id',originalIds).abortSignal(AbortSignal.timeout(4000))
+      ? remote.client.from('community_posts').select('id,subject,body,topic,post_details,renewal_hidden,moderation_hidden').in('id',originalIds).abortSignal(AbortSignal.timeout(4000))
       : null,
     remote.user && paths.length ? signedMediaUrls(remote.bucket,paths) : null,
     rows.some(row=>row.owned && row.media.length)
