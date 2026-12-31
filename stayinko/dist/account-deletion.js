@@ -1,63 +1,62 @@
 import {createDataClient} from './auth.js';
+import {withBase} from './base-path.js';
 import {interfaceLanguage,phrase} from './language.js';
 
 const language = interfaceLanguage();
 const t = english => phrase(english,language);
 
-// 계정 삭제 요청·취소. 계정이 삭제되면 방 글 증빙 문서도 함께 삭제된다.
+// 회원 탈퇴 페이지: 이유를 받아 탈퇴 요청을 접수한다. 운영자가 처리한다.
 export async function mountAccountDeletion(section) {
+  const form = section.querySelector('[data-delete-account-form]');
+  const output = section.querySelector('output');
+  const submit = form.querySelector('button[type="submit"]');
   const client = await createDataClient();
-  if (!client) return;
+  if (!client) { output.textContent = t('Account settings could not load.'); return; }
   const {data} = await client.auth.getSession();
   if (!data?.session?.user) {
-    const button = section.querySelector('button');
-    button.disabled = false;
-    button.addEventListener('click', () => { location.href = '/login/?next=/my/'; });
+    location.assign(withBase('/login/?next=/delete-account/'));
     return;
   }
-  const button = section.querySelector('button');
-  const output = section.querySelector('output');
-  const note = document.createElement('p');
-  note.textContent = t('When your account is deleted, your listing evidence documents are deleted too.');
-  const accessNote = document.createElement('p');
-  accessNote.textContent = t('You can cancel this request until an operator processes it. After deletion, you cannot log in with this account again.');
-  section.insertBefore(note,button);
-  section.insertBefore(accessNote,button);
-  section.hidden = false;
-
   let requestedAt = null;
   async function refresh() {
     const {data:current,error} = await client.rpc('account_deletion_request');
     if (error) throw error;
     requestedAt = current;
-    button.disabled = false;
-    button.textContent = t(requestedAt
-      ? 'Cancel account deletion request' : 'Request account deletion');
-    if (requestedAt) output.textContent = t('Account deletion requested. An operator will process it.');
+    if (requestedAt) {
+      output.textContent = t('Account deletion requested. An operator will process it.');
+      submit.textContent = t('Cancel account deletion request');
+    }
   }
-  button.addEventListener('click',async () => {
-    if (!requestedAt && !window.confirm(
-      t('Delete your account? An operator will delete your account and your listing evidence documents.'))) return;
-    button.disabled = true;
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (requestedAt) {
+      submit.disabled = true;
+      try {
+        const {error} = await client.rpc('set_account_deletion_request',{p_requested:false});
+        if (error) throw error;
+        requestedAt = null;
+        submit.textContent = t('Delete my account');
+        output.textContent = t('Account deletion request cancelled.');
+      } catch {
+        output.textContent = t('Could not update your account deletion request. Please try again.');
+      } finally { submit.disabled = false; }
+      return;
+    }
+    const reason = form.elements.reason.value;
+    const detail = form.elements.detail.value.trim();
+    if (!reason) { output.textContent = t('Please choose a reason.'); return; }
+    if (!window.confirm(t('Delete your account? An operator will delete your account and your listing evidence documents.'))) return;
+    submit.disabled = true;
     try {
-      const {error} = await client.rpc('set_account_deletion_request',
-        {p_requested:!requestedAt});
+      const {error} = await client.rpc('request_account_deletion_with_reason',
+        {p_reason: detail ? `${reason} — ${detail}` : reason});
       if (error) throw error;
-      output.textContent = t(requestedAt
-        ? 'Account deletion request cancelled.'
-        : 'Account deletion requested. An operator will process it.');
       await refresh();
     } catch {
       output.textContent = t('Could not update your account deletion request. Please try again.');
-      button.disabled = false;
-    }
+    } finally { submit.disabled = false; }
   });
-  try {
-    await refresh();
-  } catch {
+  try { await refresh(); } catch {
     output.textContent = t('Could not update your account deletion request. Please try again.');
-    // 상태 조회가 한 번 실패해도 버튼을 눌러 다시 시도할 수 있게 연다.
-    button.disabled = false;
-    button.onclick = () => location.reload();
   }
 }
