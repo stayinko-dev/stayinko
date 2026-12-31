@@ -1,5 +1,5 @@
 import {createDataClient} from './auth.js';
-import {interfaceLanguage, phrase} from './language.js?v=99';
+import {interfaceLanguage, phrase} from './language.js?v=100';
 import {helpQuote, trackEvent} from './settlement.js';
 import {refreshUnreadBadges} from './unread-badges.js';
 
@@ -377,7 +377,7 @@ export async function mountTradeCenter(box, {sections = ['guest','host','help']}
             + `${row.hours ? ` · ${esc(row.hours)} ${t('hour(s)')}` : ''}</p>
             ${row.details ? `<p>${esc(row.details)}</p>` : ''}
             <div class="buttons"><button class="button" type="button"
-              data-claim-bundle="${esc(row.id)}">${t('Take this help request')}</button></div>
+              data-claim-bundle="${esc(row.id)}">${t('Accept this request')}</button></div>
             <output aria-live="polite" data-claim-output></output>
           </article>`).join('')
       : '')
