@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <script>/* GitHub Pages 하위 경로(/stayinko/)와 루트 배포를 모두 지원한다. 규칙은 base-path.js detectBasePath와 같다. */(function(){var p=location.pathname,b='';if(/(^|\.)github\.io$/i.test(location.hostname)){var f=p.split('/').filter(Boolean)[0];if(f)b='/'+f;}else if(p==='/stayinko'||p.indexOf('/stayinko/')===0)b='/stayinko';window.__STAYINKO_BASE__=b;document.write('<base href="'+b+'/">');})();</script>
+  <script>/* GitHub Pages 하위 경로(/stayinko/)와 루트 배포 지원 */(function(){var p=location.pathname,b='';if(/(^|\.)github\.io$/i.test(location.hostname)){var f=p.split('/').filter(Boolean)[0];if(f)b='/'+f;}else if(p==='/stayinko'||p.indexOf('/stayinko/')===0)b='/stayinko';window.__STAYINKO_BASE__=b;document.write('<base href="'+b+'/">');})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Live in Korea. Share your memories. Find evidence-checked rooms, get help from people who arrived before you, and keep your Korea memories in one place.">
   <title>StayInKo — Live in Korea. Share your memories.</title>
-  <meta name="theme-color" content="#fffaf3">
+  <meta name="theme-color" content="#fbf8f3">
   <meta name="robots" content="index,follow">
   <link rel="manifest" href="manifest.webmanifest">
-  <script>/* 설치 프롬프트가 manifest를 읽기 전에 언어를 맞춘다. 규칙은 language.js resolveLanguage와 같다. 메타 태그는 영어 기본을 유지한다. */try{var l=localStorage.getItem('stayinko-interface-language-v2');if(l!=='en'&&l!=='ko')l='en';if(l==='ko')document.querySelector('link[rel="manifest"]').href='manifest.ko.webmanifest';}catch(e){}</script>
+  <script>try{var l=localStorage.getItem('stayinko-interface-language-v2');if(l!=='en'&&l!=='ko')l='en';if(l==='ko')document.querySelector('link[rel="manifest"]').href='manifest.ko.webmanifest';}catch(e){}</script>
   <link rel="apple-touch-icon" href="assets/app-icon.svg">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,9 +19,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="style.css?v=62">
-  <link rel="stylesheet" href="design-system.css?v=23">
-  <script type="module" src="app.js?v=72"></script>
+  <link rel="stylesheet" href="style.css?v=63">
+  <link rel="stylesheet" href="design-system.css?v=24">
+  <script type="module" src="app.js?v=73"></script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="StayInKo">
   <meta property="og:title" content="StayInKo — Live in Korea. Share your memories.">
@@ -39,32 +39,58 @@
   <meta name="twitter:description" content="Live in Korea. Share your memories. Find evidence-checked rooms, get help from people who arrived before you, and keep your Korea memories in one place.">
   <meta name="twitter:image" content="https://stayinko-dev.github.io/stayinko/assets/og-cover.svg">
 </head>
-<body class="home-page main-layout">
+<body class="home-page main-layout sk-redesign">
   <a class="skip-link" href="#content">Skip to main content</a>
-  <header>
+  <header class="site-header">
     <div class="wrap top">
-      <a class="header-logo" href="./"><img class="header-wordmark" src="assets/stayinko-wordmark.jpg" alt="StayInKo home" width="1280" height="714" decoding="async"></a>
-      <div class="header-actions"><button class="header-icon" type="button" popovertarget="notifications-panel" aria-haspopup="true" aria-label="Notifications"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"></path></svg></button><button class="header-icon" type="button" popovertarget="header-account-panel" aria-haspopup="true" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button></div>
+      <a class="header-logo" href="./">
+        <span class="brand-dot" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+        </span>
+        <span class="brand-wordmark">StayIn<b>Ko</b></span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a data-nav="home" href="./"><span>Home</span></a>
+        <a data-nav="help" href="help/"><span>Help</span></a>
+        <a data-nav="community" href="community/?cat=question"><span>Community</span></a>
+        <a data-nav="my" href="my/"><span>My</span></a>
+      </nav>
+      <div class="header-actions">
+        <button class="header-icon" type="button" popovertarget="notifications-panel" aria-haspopup="true" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"></path></svg>
+        </button>
+        <button class="header-icon" type="button" popovertarget="header-account-panel" aria-haspopup="true" aria-label="Menu">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        </button>
+      </div>
       <section id="notifications-panel" class="header-panel" popover aria-labelledby="notifications-heading">
         <h2 id="notifications-heading">Notifications</h2>
-        <p>View messages and community updates.</p><a class="quiet-link" href="alerts/">View alerts</a> <a class="quiet-link" href="messages/">Messages</a>
+        <p>View messages and community updates.</p>
+        <a class="quiet-link" href="alerts/">View alerts</a>
+        <a class="quiet-link" href="messages/">Messages</a>
       </section>
       <section id="header-account-panel" class="header-panel header-account-panel" popover aria-label="Menu">
-        <nav class="menu-links" data-header-guest aria-label="Account"><a class="header-account-primary" href="login/">Log in</a><a href="signup/">Sign up</a></nav>
-        <nav class="menu-links" data-header-user aria-label="Account" hidden><a href="profile/">My info</a><a href="my/">Settings</a><button type="button" data-header-logout>Log out</button></nav>
+        <nav class="menu-links" data-header-guest aria-label="Account">
+          <a class="header-account-primary" href="login/">Log in</a>
+          <a href="signup/">Sign up</a>
+        </nav>
+        <nav class="menu-links" data-header-user aria-label="Account" hidden>
+          <a href="profile/">My info</a>
+          <a href="my/">Settings</a>
+          <button type="button" data-header-logout>Log out</button>
+        </nav>
         <button class="header-account-language" type="button" data-my-language>한국어</button>
       </section>
-      <nav class="primary-nav" aria-label="Primary navigation">
-        <a data-nav="home" href="./"><span>Home</span></a><a data-nav="help" href="help/"><span>Help</span></a><a data-nav="community" href="community/?cat=question"><span>Community</span></a><a data-nav="my" href="my/"><span>My</span></a>
-      </nav>
     </div>
   </header>
-  <aside class="home-intro-panel" aria-labelledby="home-intro-title">
-    <h1 id="home-intro-title">StayInKo</h1>
-    <p data-home-intro>Live in Korea. Share your memories.</p>
-  </aside>
   <main id="content" tabindex="-1"></main>
   <script>if(['/','/community','/community/','/my','/my/'].includes(window.__STAYINKO_BASE__&&location.pathname.indexOf(window.__STAYINKO_BASE__)===0?location.pathname.slice(window.__STAYINKO_BASE__.length)||'/':location.pathname)){document.getElementById('content').innerHTML='<section class="section"><div class="wrap"><div class="page-skeleton" role="status" aria-label="Loading"><span class="skeleton-line skeleton-title"></span><span class="skeleton-line skeleton-chip-row"></span><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div></div></section>';}</script>
-  <footer><div class="wrap foot"><div><a class="brand" href="./">StayInKo</a><p>Live in Korea. Share your memories.</p></div><div><strong>COMPANY</strong><a href="privacy">Privacy Policy</a><a href="terms">Terms of Service</a><a class="footer-admin-login" href="operator/login">Admin login</a></div></div><div class="wrap copyright">© 2026 StayInKo. All rights reserved.</div></footer>
+  <footer>
+    <div class="wrap foot">
+      <div><a class="brand" href="./">StayInKo</a><p>Live in Korea. Share your memories.</p></div>
+      <div><strong>COMPANY</strong><a href="privacy">Privacy Policy</a><a href="terms">Terms of Service</a><a class="footer-admin-login" href="operator/login">Admin login</a></div>
+    </div>
+    <div class="wrap copyright">© 2026 StayInKo. All rights reserved.</div>
+  </footer>
 </body>
 </html>

@@ -667,7 +667,7 @@ function recentSection() {
 function listingCards(items, carousel = false, variant = '') {
   if (listingFailure) return `<div class="empty empty-state" role="status"><strong>${t('Could not load listings. Refresh to try again.')}</strong><div class="empty-actions"><button type="button" class="button outline" data-retry-load>${t('Try again')}</button></div></div>`;
   if (!items.length) return `<div class="empty"><strong>${t('No properties found')}</strong><p>${t('Try adjusting your filters or choosing another city.')}</p></div>`;
-  const fallbackPhotos = ['/assets/city-seoul.jpg','/assets/generated-neighborhood.webp','/assets/city-busan.jpg','/assets/home-korea-explore.webp','/assets/community-life-explore.webp'];
+  const fallbackPhotos = ['/assets/redesign-room-seoul.svg','/assets/city-seoul.jpg','/assets/generated-neighborhood.webp','/assets/city-busan.jpg','/assets/home-korea-explore.webp','/assets/community-life-explore.webp'];
   const compared = compareIds();
   return `<div class="grid${carousel ? ' listing-carousel' : ''}${variant ? ' listing-' + variant : ''}"${carousel ? ` tabindex="0" aria-label="${t('Recommended stays')}"` : ''}>${items.map((item,index) => `<article class="card listing fx-reveal"><a class="listing-link" href="/property?id=${encodeURIComponent(item.id)}"><span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">${item.deposit === 0 || item.noDeposit ? `<span class="listing-badge">${t('No deposit')}</span>` : ''}<span class="listing-price">₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</span></span><span class="listing-body"><h3>${escape(item.name)}</h3><p>${escape(t(item.city || ''))}${item.university ? ' · ' + escape(item.university) : ''}</p><span class="listing-meta">${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t(item.shortStay ? 'Short stay' : 'Long stay')}</span></span></span></a><button type="button" class="chip compare-toggle" data-compare="${escape(item.id)}" aria-pressed="${compared.includes(item.id)}" title="${t('Compare up to 3 stays')}">${lucide('scale',16)}${compared.includes(item.id) ? t('In comparison') : t('Compare')}</button></article>`).join('')}</div>`;
 }
@@ -1197,7 +1197,7 @@ function homePage() {
     <div data-site-notice></div>
     <div data-onboarding></div>
     <div class="home-hero">
-      <img class="home-hero-img" src="/assets/home-korea-explore.webp" alt="${t('Seoul cityscape at golden hour')}" loading="eager" decoding="async">
+      <img class="home-hero-img" src="/assets/redesign-hero-seoul.svg" alt="${t('Seoul cityscape at golden hour')}" loading="eager" decoding="async">
       <p class="home-hero-eyebrow">✦ ${t('For international students & long-term residents')}</p>
       <h1 class="board-home-title">${t('Find a stay. Get settled in Korea.')}</h1>
       <p class="board-tagline">${t('Verified stays and local help for international students and long-term residents.')}</p>
@@ -1211,7 +1211,7 @@ function homePage() {
     </div>
     <div class="fx-bento layout-span-left">
       <a class="fx-tile fx-reveal" href="${escape(chipQuery('city','Seoul'))}"><img src="/assets/city-seoul.jpg" alt="${t('Seoul')}" loading="lazy" decoding="async"><div><strong>${t('Seoul')}</strong><span>${t('Stays near universities')}</span></div></a>
-      <a class="fx-tile fx-reveal" href="/help/"><img src="/assets/generated-neighborhood.webp" alt="${t('A sunny neighborhood street in Korea')}" loading="lazy" decoding="async"><div><strong>${t('Settlement help')}</strong><span>${t('Airport · hospital · paperwork')}</span></div></a>
+      <a class="fx-tile fx-reveal" href="/help/"><img src="/assets/redesign-help-street.svg" alt="${t('A sunny neighborhood street in Korea')}" loading="lazy" decoding="async"><div><strong>${t('Settlement help')}</strong><span>${t('Airport · hospital · paperwork')}</span></div></a>
       <a class="fx-tile fx-reveal" href="/community/?cat=question"><img src="/assets/community-life-explore.webp" alt="${t('Community life in Korea')}" loading="lazy" decoding="async"><div><strong>${t('Community')}</strong><span>${t('Ask people who arrived first')}</span></div></a>
       <a class="fx-tile fx-reveal" href="${escape(chipQuery('city','Busan'))}"><img src="/assets/city-busan.jpg" alt="${t('Busan')}" loading="lazy" decoding="async"><div><strong>${t('Busan')}</strong><span>${t('Coastal stays')}</span></div></a>
     </div>
@@ -1285,7 +1285,7 @@ function helpPage() {
   const helpers = posts().filter(post => (post.post_details?.kind === 'offer' || post.renewal_category === 'help_offer') && !post.renewal_hidden
     && (!region || String(post.post_details?.region || post.region || '').toLowerCase().includes(region.toLowerCase())));
   return section(`<div class="renewal-help" lang="${language}">
-    <div class="fx-page-hero"><img src="/assets/generated-neighborhood.webp" alt="${t('A sunny neighborhood street in Korea')}" loading="eager" decoding="async">
+    <div class="fx-page-hero"><img src="/assets/redesign-help-street.svg" alt="${t('A sunny neighborhood street in Korea')}" loading="eager" decoding="async">
     <h1 class="board-home-title">${t('Local help for settling in')}</h1>
     <p class="board-tagline">${t('Helpers are listed only after verification. Hourly prices are shown before you request, and contact stays in the app.')}</p></div>
     <div data-settlement-checklist><output aria-live="polite">${t('Loading…')}</output></div>
