@@ -623,3 +623,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 /* Community FAB clears the bottom tab bar incl. safe-area. */
 .renewal-fab{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
 @media (min-width:900px){.renewal-fab{bottom:2rem}}
+
+/* Common detail pass: badge anchors to its own tab (My badge was
+   positioned against the whole fixed nav), header icons keep a
+   44px touch target on narrow phones. */
+.primary-nav a{position:relative}
+@media(max-width:640px){.header-icon{width:44px;height:44px}}

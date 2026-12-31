@@ -3,22 +3,22 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 
-test('pages.dev is canonical and CORS-allowed, old origins kept', () => {
+test('live github.io is canonical and CORS-allowed, old origins kept', () => {
   const index = read('../dist/index.html');
-  assert.ok(index.includes('rel="canonical" href="https://stayinko.pages.dev/"'));
-  assert.ok(index.includes('og:url" content="https://stayinko.pages.dev/"'));
-  assert.ok(!index.includes('stayinko.github.io'));
-  assert.ok(read('../dist/sitemap.xml').includes('https://stayinko.pages.dev/help/'));
-  assert.ok(read('../dist/robots.txt').includes('Sitemap: https://stayinko.pages.dev/sitemap.xml'));
+  assert.ok(index.includes('rel="canonical" href="https://stayinko-dev.github.io/stayinko/"'));
+  assert.ok(index.includes('og:url" content="https://stayinko-dev.github.io/stayinko/"'));
+  assert.ok(!index.includes('stayinko.pages.dev'));
+  assert.ok(read('../dist/sitemap.xml').includes('https://stayinko-dev.github.io/stayinko/help/'));
+  assert.ok(read('../dist/robots.txt').includes('Sitemap: https://stayinko-dev.github.io/stayinko/sitemap.xml'));
   for (const fn of ['ai-ask', 'mcp']) {
     const src = read(`../supabase/functions/${fn}/index.ts`);
-    assert.ok(src.includes('https://stayinko.pages.dev'), fn);
+    assert.ok(src.includes('https://stayinko-dev.github.io'), fn);
     assert.ok(src.includes('https://stayinko.github.io'), fn);
     assert.ok(src.includes('http://localhost:4173'), fn);
   }
   const app = read('../dist/app.js');
-  assert.ok(app.includes('href="https://stayinko.pages.dev/"'));
-  assert.ok(app.includes('<span>stayinko.pages.dev</span>'));
+  assert.ok(app.includes('href="https://stayinko-dev.github.io/stayinko/"'));
+  assert.ok(app.includes('<span>stayinko-dev.github.io/stayinko</span>'));
 });
 
 test('compare up to 3 stays with table, stored locally', () => {
@@ -44,7 +44,7 @@ test('recently viewed recorded on detail and shown on home', () => {
 test('korean translations and cache versions bumped', () => {
   const lang = read('../dist/language.js');
   for (const ko of ['비교 담기', '숙소 비교', '최근 본 숙소', '월세']) assert.ok(lang.includes(ko), ko);
-  assert.ok(read('../dist/index.html').includes('app.js?v=60'));
-  assert.ok(read('../dist/index.html').includes('design-system.css?v=11'));
-  assert.ok(read('../dist/service-worker.js').includes('stayinko-v72'));
+  assert.ok(read('../dist/index.html').includes('app.js?v=72'));
+  assert.ok(read('../dist/index.html').includes('design-system.css?v=22'));
+  assert.ok(read('../dist/service-worker.js').includes('stayinko-v85'));
 });

@@ -75,8 +75,11 @@ if (!path.startsWith('/operator') && !['/login','/signup'].includes(path)) {
       + `<a data-nav="help" href="help/">${navIcon('heart')}<span>${t('Help')}</span></a>`
       + `<a data-nav="community" href="community/?cat=question">${navIcon('message')}<span>${t('Community')}</span></a>`
       + `<a data-nav="my" href="my/">${navIcon('user')}<span>${t('My')}</span></a>`;
+    const tabPath = {home:'/',help:'/help',community:'/community',my:'/my'};
     for (const item of nav.querySelectorAll('[data-nav]')) {
-      if (item.dataset.nav === currentSection) item.setAttribute('aria-current','page');
+      if (item.dataset.nav === currentSection) {
+        item.setAttribute('aria-current', tabPath[item.dataset.nav] === path ? 'page' : 'location');
+      }
     }
     // 글쓰기 FAB는 커뮤니티 우하단에만 둔다 (communityPage).
     const sheet = document.createElement('dialog');
@@ -1272,7 +1275,7 @@ function homePage() {
           <a class="qr-guide-card" href="/help/"><span aria-hidden="true">✦</span><strong>${t('Contact us')}</strong><span class="qr-guide-arrow" aria-hidden="true">›</span></a>
         </div>
       </div>
-      <a class="qr-guide-qr" href="https://stayinko.pages.dev/" aria-label="StayInKo"><svg viewBox="0 0 33 33" role="img" aria-label="QR code to StayInKo" xmlns="http://www.w3.org/2000/svg"><rect width="33" height="33" fill="#fff"/><path d="M2 2h7v1h-7zM10 2h3v1h-3zM17 2h1v1h-1zM20 2h1v1h-1zM24 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h2v1h-2zM15 3h1v1h-1zM17 3h2v1h-2zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM11 4h7v1h-7zM21 4h2v1h-2zM24 4h1v1h-1zM26 4h3v1h-3zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM18 5h2v1h-2zM21 5h1v1h-1zM24 5h1v1h-1zM26 5h3v1h-3zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h3v1h-3zM15 6h2v1h-2zM18 6h1v1h-1zM21 6h2v1h-2zM24 6h1v1h-1zM26 6h3v1h-3zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h4v1h-4zM17 7h1v1h-1zM20 7h1v1h-1zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h7v1h-7zM15 9h3v1h-3zM20 9h1v1h-1zM22 9h1v1h-1zM3 10h7v1h-7zM13 10h1v1h-1zM15 10h1v1h-1zM17 10h2v1h-2zM20 10h1v1h-1zM25 10h2v1h-2zM30 10h1v1h-1zM2 11h3v1h-3zM6 11h2v1h-2zM9 11h1v1h-1zM11 11h3v1h-3zM15 11h2v1h-2zM18 11h4v1h-4zM23 11h2v1h-2zM26 11h1v1h-1zM30 11h1v1h-1zM4 12h1v1h-1zM7 12h2v1h-2zM10 12h1v1h-1zM13 12h1v1h-1zM16 12h1v1h-1zM20 12h1v1h-1zM23 12h3v1h-3zM2 13h2v1h-2zM7 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM13 13h2v1h-2zM21 13h4v1h-4zM26 13h2v1h-2zM29 13h1v1h-1zM2 14h1v1h-1zM5 14h1v1h-1zM7 14h2v1h-2zM10 14h1v1h-1zM12 14h1v1h-1zM17 14h3v1h-3zM22 14h2v1h-2zM25 14h1v1h-1zM28 14h3v1h-3zM2 15h2v1h-2zM5 15h1v1h-1zM11 15h1v1h-1zM14 15h3v1h-3zM18 15h7v1h-7zM26 15h2v1h-2zM30 15h1v1h-1zM2 16h1v1h-1zM6 16h1v1h-1zM8 16h2v1h-2zM11 16h4v1h-4zM19 16h1v1h-1zM22 16h1v1h-1zM24 16h2v1h-2zM2 17h6v1h-6zM11 17h3v1h-3zM15 17h1v1h-1zM17 17h1v1h-1zM19 17h3v1h-3zM23 17h2v1h-2zM26 17h2v1h-2zM29 17h2v1h-2zM2 18h4v1h-4zM8 18h3v1h-3zM12 18h4v1h-4zM18 18h1v1h-1zM22 18h1v1h-1zM25 18h1v1h-1zM27 18h2v1h-2zM30 18h1v1h-1zM2 19h3v1h-3zM7 19h1v1h-1zM10 19h1v1h-1zM13 19h2v1h-2zM16 19h2v1h-2zM19 19h8v1h-8zM29 19h2v1h-2zM2 20h1v1h-1zM5 20h4v1h-4zM10 20h2v1h-2zM15 20h1v1h-1zM17 20h2v1h-2zM20 20h1v1h-1zM22 20h1v1h-1zM24 20h4v1h-4zM2 21h1v1h-1zM17 21h1v1h-1zM22 21h1v1h-1zM24 21h4v1h-4zM30 21h1v1h-1zM2 22h1v1h-1zM4 22h5v1h-5zM10 22h1v1h-1zM12 22h1v1h-1zM15 22h3v1h-3zM19 22h1v1h-1zM22 22h5v1h-5zM28 22h3v1h-3zM10 23h2v1h-2zM15 23h2v1h-2zM18 23h1v1h-1zM20 23h3v1h-3zM26 23h2v1h-2zM29 23h2v1h-2zM2 24h7v1h-7zM10 24h2v1h-2zM13 24h1v1h-1zM17 24h2v1h-2zM20 24h3v1h-3zM24 24h1v1h-1zM26 24h1v1h-1zM29 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM10 25h5v1h-5zM21 25h2v1h-2zM26 25h2v1h-2zM30 25h1v1h-1zM2 26h1v1h-1zM4 26h3v1h-3zM8 26h1v1h-1zM10 26h4v1h-4zM15 26h2v1h-2zM20 26h1v1h-1zM22 26h7v1h-7zM30 26h1v1h-1zM2 27h1v1h-1zM4 27h3v1h-3zM8 27h1v1h-1zM10 27h1v1h-1zM14 27h6v1h-6zM21 27h3v1h-3zM25 27h1v1h-1zM27 27h1v1h-1zM2 28h1v1h-1zM4 28h3v1h-3zM8 28h1v1h-1zM10 28h2v1h-2zM13 28h1v1h-1zM16 28h1v1h-1zM19 28h1v1h-1zM21 28h9v1h-9zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h3v1h-3zM14 29h3v1h-3zM18 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM26 29h2v1h-2zM29 29h1v1h-1zM2 30h7v1h-7zM12 30h3v1h-3zM19 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM26 30h1v1h-1zM28 30h1v1h-1z" fill="#211d19"/></svg><span>stayinko.pages.dev</span></a>
+      <a class="qr-guide-qr" href="https://stayinko-dev.github.io/stayinko/" aria-label="StayInKo"><svg viewBox="0 0 33 33" role="img" aria-label="QR code to StayInKo" xmlns="http://www.w3.org/2000/svg"><rect width="33" height="33" fill="#fff"/><path d="M2 2h7v1h-7zM11 2h1v1h-1zM15 2h1v1h-1zM18 2h5v1h-5zM24 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM12 3h7v1h-7zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM17 4h1v1h-1zM21 4h2v1h-2zM24 4h1v1h-1zM26 4h3v1h-3zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h2v1h-2zM14 5h3v1h-3zM19 5h1v1h-1zM24 5h1v1h-1zM26 5h3v1h-3zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM21 6h2v1h-2zM24 6h1v1h-1zM26 6h3v1h-3zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h3v1h-3zM15 7h1v1h-1zM17 7h2v1h-2zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h7v1h-7zM10 9h1v1h-1zM12 9h3v1h-3zM16 9h2v1h-2zM20 9h3v1h-3zM2 10h1v1h-1zM4 10h5v1h-5zM12 10h1v1h-1zM14 10h3v1h-3zM18 10h2v1h-2zM21 10h1v1h-1zM24 10h5v1h-5zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h2v1h-2zM12 11h2v1h-2zM15 11h1v1h-1zM18 11h4v1h-4zM23 11h4v1h-4zM30 11h1v1h-1zM2 12h2v1h-2zM6 12h1v1h-1zM8 12h2v1h-2zM11 12h1v1h-1zM14 12h5v1h-5zM20 12h1v1h-1zM23 12h4v1h-4zM2 13h1v1h-1zM4 13h2v1h-2zM9 13h2v1h-2zM16 13h2v1h-2zM20 13h3v1h-3zM27 13h1v1h-1zM29 13h1v1h-1zM2 14h1v1h-1zM8 14h2v1h-2zM12 14h1v1h-1zM15 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM25 14h1v1h-1zM27 14h2v1h-2zM2 15h1v1h-1zM10 15h3v1h-3zM14 15h2v1h-2zM18 15h1v1h-1zM21 15h6v1h-6zM30 15h1v1h-1zM3 16h2v1h-2zM7 16h5v1h-5zM13 16h1v1h-1zM15 16h3v1h-3zM22 16h1v1h-1zM24 16h5v1h-5zM2 17h1v1h-1zM5 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM16 17h3v1h-3zM22 17h3v1h-3zM26 17h1v1h-1zM29 17h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h3v1h-3zM11 18h1v1h-1zM17 18h3v1h-3zM27 18h2v1h-2zM2 19h5v1h-5zM10 19h2v1h-2zM13 19h2v1h-2zM18 19h1v1h-1zM20 19h7v1h-7zM28 19h1v1h-1zM30 19h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM7 20h2v1h-2zM10 20h1v1h-1zM13 20h2v1h-2zM17 20h4v1h-4zM23 20h2v1h-2zM26 20h1v1h-1zM28 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM9 21h4v1h-4zM14 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM24 21h3v1h-3zM29 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h5v1h-5zM17 22h4v1h-4zM22 22h5v1h-5zM28 22h3v1h-3zM10 23h1v1h-1zM13 23h3v1h-3zM18 23h3v1h-3zM22 23h1v1h-1zM26 23h5v1h-5zM2 24h7v1h-7zM12 24h2v1h-2zM15 24h5v1h-5zM21 24h2v1h-2zM24 24h1v1h-1zM26 24h3v1h-3zM2 25h1v1h-1zM8 25h1v1h-1zM10 25h3v1h-3zM15 25h1v1h-1zM18 25h1v1h-1zM20 25h3v1h-3zM26 25h1v1h-1zM29 25h1v1h-1zM2 26h1v1h-1zM4 26h3v1h-3zM8 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM16 26h1v1h-1zM19 26h1v1h-1zM22 26h5v1h-5zM28 26h3v1h-3zM2 27h1v1h-1zM4 27h3v1h-3zM8 27h1v1h-1zM10 27h3v1h-3zM15 27h1v1h-1zM19 27h3v1h-3zM25 27h1v1h-1zM27 27h4v1h-4zM2 28h1v1h-1zM4 28h3v1h-3zM8 28h1v1h-1zM10 28h1v1h-1zM14 28h2v1h-2zM17 28h2v1h-2zM20 28h10v1h-10zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM22 29h1v1h-1zM24 29h2v1h-2zM27 29h1v1h-1zM29 29h1v1h-1zM2 30h7v1h-7zM10 30h4v1h-4zM15 30h2v1h-2zM19 30h1v1h-1zM24 30h1v1h-1zM26 30h3v1h-3z" fill="#211d19"/></svg><span>stayinko-dev.github.io/stayinko</span></a>
     </section>
   </div>`);
 }
@@ -1284,7 +1287,7 @@ function helpPage() {
   return section(`<div class="renewal-help" lang="${language}">
     <div class="fx-page-hero"><img src="/assets/generated-neighborhood.webp" alt="${t('A sunny neighborhood street in Korea')}" loading="eager" decoding="async">
     <h1 class="board-home-title">${t('Local help for settling in')}</h1>
-    <p class="board-tagline">${t('Verified helpers, clear hourly pricing, and a report to you after every visit. Safety first.')}</p></div>
+    <p class="board-tagline">${t('Helpers are listed only after verification. Hourly prices are shown before you request, and contact stays in the app.')}</p></div>
     <div data-settlement-checklist><output aria-live="polite">${t('Loading…')}</output></div>
     <div class="grid">${services.map(([name,description,id,price]) => `<article class="card">
       <span class="guide-icon">${guideIcon(id)}</span><h2>${t(name)}</h2><p>${t(description)}</p>
@@ -1300,8 +1303,8 @@ function helpPage() {
 
     <h2>${t('Questions, answered')}</h2>
     <div class="fx-accordion">
-      <details><summary>${t('How does pricing work?')}</summary><p>${t('Helpers charge by the hour, shown before you request. You only pay for the time you use.')}</p></details>
-      <details><summary>${t('Is it safe?')}</summary><p>${t('Helpers are verified, contact stays in the app, and you get a report after every visit.')}</p></details>
+      <details><summary>${t('How does pricing work?')}</summary><p>${t('Helpers charge by the hour, shown before you request. The total is an estimate — StayInKo does not take payment, so agree the amount and cancellation terms in messages before you pay.')}</p></details>
+      <details><summary>${t('Is it safe?')}</summary><p>${t('Helpers are listed only after verification and contact stays in the app. Never pay in advance — agree the details in messages first.')}</p></details>
       <details><summary>${t('Can I bundle help with a stay?')}</summary><p>${t('Yes — add airport, paperwork, hospital or translation help when you request a stay.')}</p></details>
     </div>
     <h2>${t('Verified helpers')}</h2><div data-helper-directory><div class="page-skeleton helper-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div></div>
@@ -2418,11 +2421,12 @@ function openDialog(dialog, opener) {
   if (!dialog || dialog.open) return;
   dialogOpeners.set(dialog, opener || document.activeElement);
   dialog.showModal();
-  const first = dialog.querySelector('input:not([type="hidden"]), select, textarea, button:not([data-close-composer])')
+  const first = (dialog.matches('.ui-drawer,.lightbox') && dialog.querySelector('[data-close-dialog]'))
+    || dialog.querySelector('input:not([type="hidden"]), select, textarea, button:not([data-close-composer])')
     || dialog.querySelector('button');
   first?.focus();
 }
-content.addEventListener('close', event => {
+document.addEventListener('close', event => {
   const dialog = event.target;
   if (!(dialog instanceof HTMLDialogElement)) return;
   const opener = dialogOpeners.get(dialog);
@@ -3179,7 +3183,12 @@ if (['/alerts','/messages','/direct-messages','/my','/profile'].includes(path)) 
     document.querySelectorAll('.post-more[open]').forEach(menu => { if (!menu.contains(event.target)) menu.removeAttribute('open'); });
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') document.querySelectorAll('.post-more[open]').forEach(menu => menu.removeAttribute('open'));
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('.post-more[open]').forEach(menu => {
+      const hadFocus = menu.contains(document.activeElement);
+      menu.removeAttribute('open');
+      if (hadFocus) menu.querySelector('summary')?.focus();
+    });
   });
   const tag = () => {
     tagTooltips();
@@ -3199,7 +3208,7 @@ if (['/alerts','/messages','/direct-messages','/my','/profile'].includes(path)) 
   // Drawer/modal dialogs + sort dropdown + photo lightbox.
   document.addEventListener('click', event => {
     const opener = event.target.closest('[data-open-dialog]');
-    if (opener) { document.getElementById(opener.dataset.openDialog)?.showModal(); return; }
+    if (opener) { openDialog(document.getElementById(opener.dataset.openDialog), opener); return; }
     if (event.target.closest('[data-close-dialog]')) { event.target.closest('dialog')?.close(); return; }
     if (event.target.matches?.('dialog.ui-drawer,dialog.lightbox')) { event.target.close(); return; }
     const photo = event.target.closest('[data-lightbox]');
@@ -3213,7 +3222,7 @@ if (['/alerts','/messages','/direct-messages','/my','/profile'].includes(path)) 
       box.setAttribute('aria-label', t('View photo larger'));
       const img = box.querySelector('img');
       img.src = photo.dataset.lightbox; img.alt = photo.querySelector('img')?.alt || '';
-      box.showModal();
+      openDialog(box, photo);
     }
   });
   document.addEventListener('change', event => {

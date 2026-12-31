@@ -7,6 +7,7 @@ import {createClient} from 'jsr:@supabase/supabase-js@2';
 // CORS: only the StayInKo site and local development may call from a browser.
 // MCP clients are not browsers and send no Origin, so they are unaffected.
 const ALLOWED_ORIGINS = new Set([
+  'https://stayinko-dev.github.io',
   'https://stayinko.github.io',
   'https://stayinko.pages.dev',
   'http://localhost:4173',

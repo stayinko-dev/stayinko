@@ -8,23 +8,22 @@ test('home share preview uses planning v2 copy and local OG image', async () => 
   const html = await read('dist/index.html');
   assert.match(html, /<html lang="en">/);
   assert.match(html, /name="viewport" content="width=device-width, initial-scale=1/);
-  assert.match(html, /<title>StayInKo — Rooms, help and community for new arrivals in Seoul<\/title>/);
+  assert.match(html, /<title>StayInKo — Live in Korea. Share your memories.<\/title>/);
   assert.match(html, /property="og:site_name" content="StayInKo"/);
-  assert.match(html, /property="og:image" content="assets\/og-cover\.svg"/);
+  assert.match(html, /property="og:image" content="https:\/\/stayinko-dev\.github\.io\/stayinko\/assets\/og-cover\.svg"/);
   assert.match(html, /property="og:image:width" content="1200"/);
   assert.match(html, /property="og:image:height" content="630"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
-  assert.match(html, /name="twitter:image" content="assets\/og-cover\.svg"/);
-  assert.match(html, /evidence-checked rooms in Seoul/);
+  assert.match(html, /name="twitter:image" content="https:\/\/stayinko-dev\.github\.io\/stayinko\/assets\/og-cover\.svg"/);
+  assert.match(html, /evidence-checked rooms, local help and community for new arrivals in Seoul/);
   // No guarantee wording in share copy.
   assert.doesNotMatch(html, /guaranteed|scam-free|verified rooms/i);
 });
 
-test('old ChatGPT Sites domain is not baked into share metadata', async () => {
+test('share metadata points at the live github.io site, not old domains', async () => {
   for (const path of ['dist/index.html', 'dist/robots.txt']) {
     const text = await read(path);
-    assert.doesNotMatch(text, /twinslug4|chatgpt\.site/, path);
-    assert.doesNotMatch(text, /rel="canonical"|property="og:url"/, path);
+    assert.doesNotMatch(text, /twinslug4|chatgpt\.site|stayinko\.pages\.dev/, path);
   }
 });
 
