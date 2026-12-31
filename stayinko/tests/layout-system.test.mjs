@@ -25,7 +25,7 @@ test('alignment tokens unify gaps, heights, media ratio', () => {
 });
 
 test('cache versions bumped', () => {
-  assert.ok(read('../dist/index.html').includes('app.js?v=65'));
-  assert.ok(read('../dist/index.html').includes('design-system.css?v=16'));
-  assert.ok(read('../dist/service-worker.js').includes('stayinko-v77'));
+  assert.ok(read('../dist/index.html').includes('app.js?v=66'));
+  assert.ok(read('../dist/index.html').includes('design-system.css?v=17'));
+  assert.ok(read('../dist/service-worker.js').includes('stayinko-v78'));
 });

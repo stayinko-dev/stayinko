@@ -340,7 +340,7 @@ body{font-family:Pretendard,-apple-system,"Segoe UI",sans-serif}
 .compare-table{border-collapse:collapse;width:100%;min-width:520px;font-size:var(--text-2)}
 .compare-table th,.compare-table td{padding:var(--space-1) var(--space-2);text-align:left;border-bottom:1px solid var(--ws-line);vertical-align:top}
 .compare-table thead th{font-size:var(--text-3)}
-.compare-remove{min-height:32px;padding:0 var(--space-1)}
+.compare-remove{min-height:var(--tap);min-width:var(--tap);padding:0 var(--space-1);justify-content:center}
 
 /* UI pattern selection pass: only gaps that fit this app.
    Adopted here: bottom-fixed filter toolbar, carousel + scroll snap,
@@ -604,3 +604,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 /* Saved/compare blocks share the same rhythm */
 .compare-stays,.saved-searches{margin:0}
 @media(prefers-reduced-motion:reduce){.fx-tile:hover img,.card.listing:hover .listing-media img{transform:none}}
+
+.empty-actions{margin-top:var(--space-2)}
+.saved-search .chip{flex:none}
+@media(max-width:639px){.saved-search{align-items:flex-start}}

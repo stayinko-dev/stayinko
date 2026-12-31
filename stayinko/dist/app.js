@@ -576,13 +576,13 @@ function mapSection(items) {
     const coords = listingCoords(item,index), pos = mapPinPosition(coords);
     const sample = String(item.name || '').includes('[Sample]');
     return `<button type="button" class="map-pin" data-map-pin="${escape(item.id)}"
-      style="left:${pos.x}%;top:${pos.y}%" aria-label="${escape(item.name)}">
+      style="left:${pos.x}%;top:${pos.y}%" aria-label="${escape(item.name)}" aria-pressed="false">
       ₩${Math.round(Number(item.price) / 10000)}${language==='ko' ? '만' : '0k'}${sample ? ' [Sample]' : ''}</button>`;
   }).join('');
-  const cards = items.slice(0, 24).map(item => `<article class="card map-card" data-map-card="${escape(item.id)}" hidden>
+  const cards = items.slice(0, 24).map((item,index) => `<article class="card map-card" data-map-card="${escape(item.id)}" hidden>
       <h3><a href="/property?id=${encodeURIComponent(item.id)}">${escape(item.name)}</a></h3>
-      <p>${escape(item.city)}${item.university ? ' · ' + escape(item.university) : ''} · ₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</p>
-      <p class="post-meta">${t('Approximate location near the city centre.')}</p></article>`).join('');
+      <p>${escape(t(item.city || ''))}${item.university ? ' · ' + escape(item.university) : ''} · ₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</p>
+      ${listingCoords(item,index).approximate ? `<p class="post-meta">${t('Approximate location near the city centre.')}</p>` : ''}</article>`).join('');
   return `<div class="stay-map" role="group" aria-label="${t('Map of stays')}">
     <span class="map-city" style="left:38%;top:32%">${t('Seoul')}</span>
     <span class="map-city" style="left:72%;top:66%">${t('Busan')}</span>
@@ -642,12 +642,12 @@ function listingCards(items, carousel = false, variant = '') {
   if (!items.length) return `<div class="empty"><strong>${t('No properties found')}</strong><p>${t('Try adjusting your filters or choosing another city.')}</p></div>`;
   const fallbackPhotos = ['/assets/city-seoul.jpg','/assets/generated-neighborhood.webp','/assets/city-busan.jpg','/assets/home-korea-explore.webp','/assets/community-life-explore.webp'];
   const compared = compareIds();
-  return `<div class="grid${carousel ? ' listing-carousel' : ''}${variant ? ' listing-' + variant : ''}"${carousel ? ` tabindex="0" aria-label="${t('Recommended stays')}"` : ''}>${items.map((item,index) => `<article class="card listing fx-reveal"><a class="listing-link" href="/property?id=${encodeURIComponent(item.id)}"><span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">${item.deposit === 0 || item.noDeposit ? `<span class="listing-badge">${t('No deposit')}</span>` : ''}<span class="listing-price">₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</span></span><span class="listing-body"><h3>${escape(item.name)}</h3><p>${escape(item.city)}${item.university ? ' · ' + escape(item.university) : ''}</p><span class="listing-meta">${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t(item.shortStay ? 'Short stay' : 'Long stay')}</span></span></span></a><button type="button" class="chip compare-toggle" data-compare="${escape(item.id)}" aria-pressed="${compared.includes(item.id)}" title="${t('Compare up to 3 stays')}">${lucide('scale',16)}${compared.includes(item.id) ? t('In comparison') : t('Compare')}</button></article>`).join('')}</div>`;
+  return `<div class="grid${carousel ? ' listing-carousel' : ''}${variant ? ' listing-' + variant : ''}"${carousel ? ` tabindex="0" aria-label="${t('Recommended stays')}"` : ''}>${items.map((item,index) => `<article class="card listing fx-reveal"><a class="listing-link" href="/property?id=${encodeURIComponent(item.id)}"><span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">${item.deposit === 0 || item.noDeposit ? `<span class="listing-badge">${t('No deposit')}</span>` : ''}<span class="listing-price">₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</span></span><span class="listing-body"><h3>${escape(item.name)}</h3><p>${escape(t(item.city || ''))}${item.university ? ' · ' + escape(item.university) : ''}</p><span class="listing-meta">${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t(item.shortStay ? 'Short stay' : 'Long stay')}</span></span></span></a><button type="button" class="chip compare-toggle" data-compare="${escape(item.id)}" aria-pressed="${compared.includes(item.id)}" title="${t('Compare up to 3 stays')}">${lucide('scale',16)}${compared.includes(item.id) ? t('In comparison') : t('Compare')}</button></article>`).join('')}</div>`;
 }
 
 const options = (values, selected = '') => values.map(([value, label]) =>
   `<option value="${escape(value)}" ${selected === value ? 'selected' : ''}>${escape(label)}</option>`).join('');
-const cityOptions = selected => options(cities.map(city => [city, city]), selected);
+const cityOptions = selected => options(cities.map(city => [city, t(city)]), selected);
 const typeOptions = selected => options(categories.slice(0,3).concat(categories.slice(5,6)).map(([name, query]) => [query.split('=')[1], t(name)]), selected);
 
 function formPage(heading, description, mode, fields, label) {
@@ -1119,13 +1119,23 @@ function homePage() {
   if (params.has('post') || params.has('category') || homeFeedMode()) return feedPage();
   const keyword = (params.get('keyword') || '').trim().toLowerCase();
   const city = params.get('city') || '';
-  const maxPrice = Number(params.get('maxPrice')) || null;
-  const stayType = params.get('stayType') || '';
+  const maxPriceValue = Number(params.get('maxPrice'));
+  const maxPrice = Number.isFinite(maxPriceValue) && maxPriceValue > 0 ? maxPriceValue : null;
+  const stayType = ['short','long'].includes(params.get('stayType')) ? params.get('stayType') : '';
   const university = (params.get('university') || '').trim().toLowerCase();
   const noDeposit = params.get('noDeposit') === '1';
   const sort = ['priceAsc','priceDesc','newest'].includes(params.get('sort')) ? params.get('sort') : 'newest';
   const view = params.get('view') === 'map' ? 'map' : 'list';
   const viewQuery = next => { const q = new URLSearchParams(params); q.set('view', next); return './?' + q; };
+  // Quick chips toggle one filter and keep the rest of the search intact.
+  const chipQuery = (name, value) => {
+    const q = new URLSearchParams(params);
+    if (q.get(name) === value) q.delete(name); else q.set(name, value);
+    const query = q.toString();
+    return query ? './?' + query : './';
+  };
+  const chipAttrs = active => active ? ' is-active" aria-current="true' : '';
+  const hasFilters = Boolean(keyword || city || maxPrice || stayType || university || noDeposit);
   const found = listings().filter(item =>
     (!keyword || matchesKeyword(keyword,item.name,item.city,item.description,item.university,item.station))
     && (!city || item.city === city)
@@ -1145,18 +1155,18 @@ function homePage() {
       <h1 class="board-home-title">${t('Find a stay. Get settled in Korea.')}</h1>
       <p class="board-tagline">${t('Verified stays and local help for international students and long-term residents.')}</p>
       <nav class="home-quick-chips" aria-label="${t('Quick filters')}">
-        <a class="chip${noDeposit ? ' is-active' : ''}" aria-pressed="${noDeposit}" href="./?noDeposit=1">${t('No deposit')}</a>
-        <a class="chip${city === 'Seoul' ? ' is-active' : ''}" aria-pressed="${city === 'Seoul'}" href="./?city=Seoul">${t('Seoul')}</a>
-        <a class="chip${stayType === 'long' ? ' is-active' : ''}" aria-pressed="${stayType === 'long'}" href="./?stayType=long">${t('Long stay')}</a>
-        <a class="chip${stayType === 'short' ? ' is-active' : ''}" aria-pressed="${stayType === 'short'}" href="./?stayType=short">${t('Short stay')}</a>
+        <a class="chip${chipAttrs(noDeposit)}" href="${escape(chipQuery('noDeposit','1'))}">${t('No deposit')}</a>
+        <a class="chip${chipAttrs(city === 'Seoul')}" href="${escape(chipQuery('city','Seoul'))}">${t('Seoul')}</a>
+        <a class="chip${chipAttrs(stayType === 'long')}" href="${escape(chipQuery('stayType','long'))}">${t('Long stay')}</a>
+        <a class="chip${chipAttrs(stayType === 'short')}" href="${escape(chipQuery('stayType','short'))}">${t('Short stay')}</a>
         <a class="chip" href="/help/">${t('Settlement help')}</a>
       </nav>
     </div>
     <div class="fx-bento layout-span-left">
-      <a class="fx-tile fx-reveal" href="./?city=Seoul"><img src="/assets/city-seoul.jpg" alt="${t('Seoul')}" loading="lazy" decoding="async"><div><strong>${t('Seoul')}</strong><span>${t('Stays near universities')}</span></div></a>
+      <a class="fx-tile fx-reveal" href="${escape(chipQuery('city','Seoul'))}"><img src="/assets/city-seoul.jpg" alt="${t('Seoul')}" loading="lazy" decoding="async"><div><strong>${t('Seoul')}</strong><span>${t('Stays near universities')}</span></div></a>
       <a class="fx-tile fx-reveal" href="/help/"><img src="/assets/generated-neighborhood.webp" alt="${t('A sunny neighborhood street in Korea')}" loading="lazy" decoding="async"><div><strong>${t('Settlement help')}</strong><span>${t('Airport · hospital · paperwork')}</span></div></a>
       <a class="fx-tile fx-reveal" href="/community/?cat=question"><img src="/assets/community-life-explore.webp" alt="${t('Community life in Korea')}" loading="lazy" decoding="async"><div><strong>${t('Community')}</strong><span>${t('Ask people who arrived first')}</span></div></a>
-      <a class="fx-tile fx-reveal" href="./?city=Busan"><img src="/assets/city-busan.jpg" alt="${t('Busan')}" loading="lazy" decoding="async"><div><strong>${t('Busan')}</strong><span>${t('Coastal stays')}</span></div></a>
+      <a class="fx-tile fx-reveal" href="${escape(chipQuery('city','Busan'))}"><img src="/assets/city-busan.jpg" alt="${t('Busan')}" loading="lazy" decoding="async"><div><strong>${t('Busan')}</strong><span>${t('Coastal stays')}</span></div></a>
     </div>
     <form class="renewal-filters" method="get" action="./">
       <label>${t('Keyword')}<input name="keyword" type="search" maxlength="100" value="${escape(params.get('keyword'))}" placeholder="${t('Try Seoul or Hanyang University')}"></label>
@@ -1173,13 +1183,13 @@ function homePage() {
       <span class="help-banner-arrow" aria-hidden="true">›</span></a>
     <nav class="bottom-toolbar" aria-label="${t('Quick filters')}">
       <button type="button" class="chip" data-open-dialog="filter-dialog">${t('Filters')}</button>
-      <a class="chip${view === 'list' ? ' is-active' : ''}" aria-pressed="${view === 'list'}" href="${escape(viewQuery('list'))}">${t('List view')}</a>
-      <a class="chip${view === 'map' ? ' is-active' : ''}" aria-pressed="${view === 'map'}" href="${escape(viewQuery('map'))}">${t('Map view')}</a>
-      <a class="chip${noDeposit ? ' is-active' : ''}" href="./?noDeposit=1">${t('No deposit')}</a>
-      <a class="chip${city === 'Seoul' ? ' is-active' : ''}" href="./?city=Seoul">${t('Seoul')}</a>
-      <a class="chip${stayType === 'long' ? ' is-active' : ''}" href="./?stayType=long">${t('Long stay')}</a>
+      <a class="chip${chipAttrs(view === 'list')}" href="${escape(viewQuery('list'))}">${t('List view')}</a>
+      <a class="chip${chipAttrs(view === 'map')}" href="${escape(viewQuery('map'))}">${t('Map view')}</a>
+      <a class="chip${chipAttrs(noDeposit)}" href="${escape(chipQuery('noDeposit','1'))}">${t('No deposit')}</a>
+      <a class="chip${chipAttrs(city === 'Seoul')}" href="${escape(chipQuery('city','Seoul'))}">${t('Seoul')}</a>
+      <a class="chip${chipAttrs(stayType === 'long')}" href="${escape(chipQuery('stayType','long'))}">${t('Long stay')}</a>
       <form class="sort-dropdown" method="get" action="./">
-        ${['keyword','city','maxPrice','stayType','university','noDeposit'].map(name => params.get(name) ? `<input type="hidden" name="${name}" value="${escape(params.get(name))}">` : '').join('')}
+        ${['keyword','city','maxPrice','stayType','university','noDeposit','view'].map(name => params.get(name) ? `<input type="hidden" name="${name}" value="${escape(params.get(name))}">` : '').join('')}
         <label><span class="visually-hidden">${t('Sort stays')}</span><select name="sort" data-sort-dropdown aria-label="${t('Sort stays')}">${options([['newest',t('Newest first')],['priceAsc',t('Lowest rent first')],['priceDesc',t('Highest rent first')]],sort)}</select></label>
       </form>
     </nav>
@@ -1199,7 +1209,8 @@ function homePage() {
     <section class="home-block recommended-block"><div class="home-section-head"><h2>${t('Recommended stays')}</h2>${found.length ? `<span class="home-section-count" data-count="${found.length}">0</span>` : ''}</div>
     ${communityLoading && !listingsLoaded
       ? `<div class="page-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div>`
-      : view === 'map' ? mapSection(found) : listingCards(found.slice(0, 12), true)}
+      : found.length ? (view === 'map' ? mapSection(found) : listingCards(found.slice(0, 12), true))
+      : `<div class="empty"><strong>${t('No properties found')}</strong><p>${t('Try adjusting your filters or choosing another city.')}</p>${hasFilters ? `<div class="empty-actions"><a class="button outline" href="./">${t('Clear filters')}</a></div>` : ''}</div>`}
     </section>
     ${savedSearchSection()}
     ${compareSection()}
@@ -2647,8 +2658,10 @@ content.addEventListener('click', async event => {
   if (mapPin) {
     document.querySelectorAll('[data-map-card]').forEach(card =>
       { card.hidden = card.dataset.mapCard !== mapPin.dataset.mapPin; });
-    document.querySelectorAll('[data-map-pin]').forEach(pin =>
-      pin.classList.toggle('is-active', pin === mapPin));
+    document.querySelectorAll('[data-map-pin]').forEach(pin => {
+      pin.classList.toggle('is-active', pin === mapPin);
+      pin.setAttribute('aria-pressed', String(pin === mapPin));
+    });
     return;
   }
   const calDay = event.target.closest('[data-cal-date]');
