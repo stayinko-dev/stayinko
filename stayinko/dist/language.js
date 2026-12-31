@@ -4,6 +4,8 @@ import {withBase} from './base-path.js';
 const storageKey = 'stayinko-interface-language-v2';
 const korean = {
   "All help categories":"전체 도움 카테고리",
+  "Select a city":"도시를 선택하세요","Incheon":"인천",
+  "No verified helpers for this category yet. You can still send a request below.":"이 카테고리에는 아직 검증된 헬퍼가 없어요. 아래에서 도움 요청은 보낼 수 있어요.",
   "Tap a category to open it. Verified helpers and the request form are inside.":"카테고리를 누르면 새 창이 열려요. 안에 검증된 헬퍼와 도움 요청 폼이 있어요.",
   "Topic":"글머리",
   "Any verified helper":"검증된 헬퍼 아무나",
@@ -1521,6 +1523,8 @@ const korean = {
 // back to English (see phrase()).
 const japanese = {
   "All help categories":"すべてのサポートカテゴリ",
+  "Select a city":"都市を選択","Incheon":"仁川","Daejeon":"大田","Gwangju":"光州",
+  "No verified helpers for this category yet. You can still send a request below.":"このカテゴリにはまだ検証済みヘルパーがいません。下から依頼は送れます。",
   "Tap a category to open it. Verified helpers and the request form are inside.":"カテゴリをタップすると新しい画面が開きます。検証済みヘルパーと依頼フォームがあります。",
   "Topic":"トピック",
   "Any verified helper":"検証済みヘルパーなら誰でも",
@@ -1624,6 +1628,8 @@ const japanese = {
 };
 const chinese = {
   "All help categories":"全部帮助类别",
+  "Select a city":"选择城市","Incheon":"仁川","Daejeon":"大田","Gwangju":"光州",
+  "No verified helpers for this category yet. You can still send a request below.":"这个类别还没有已核实的帮手。你仍可以在下方发送请求。",
   "Tap a category to open it. Verified helpers and the request form are inside.":"点击类别会打开新页面，里面有已核实的帮手和请求表单。",
   "Topic":"主题",
   "Any verified helper":"任意已核实帮手",

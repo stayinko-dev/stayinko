@@ -1202,7 +1202,6 @@ h1,.home-hero .board-home-title,.brand-wordmark,.home-section-head h2,.community
 .help-glass-num{font-family:var(--sk-font-body);font-size:13px;font-weight:800;letter-spacing:.14em;color:#C2410C}
 .help-glass-tile .guide-icon{color:#2F5D50}
 .help-glass-title{font-family:var(--sk-font-body);font-size:15px;font-weight:800;line-height:1.35;letter-spacing:.02em}
-.help-glass-count{margin-top:auto;font-family:var(--sk-font-body);font-size:13px;color:var(--sk-muted,#665D53)}
 .help-category-detail h2{font-family:var(--sk-font-display)}
 .help-item-list{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .help-item{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid var(--sk-border,#E7DFD3);color:var(--sk-ink,#1E1B18);text-decoration:none;font-family:var(--sk-font-body);font-size:15px;font-weight:600;box-sizing:border-box}
