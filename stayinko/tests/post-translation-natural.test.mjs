@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {curatedTranslation,hasCuratedTranslation,translatePost} from '../dist/post-translation.js';
+const coat='Leaving in February and my warm winter coat will not fit in my suitcase. Would love to pass it to a new student arriving for spring.';
+assert.equal(curatedTranslation(coat,'ko'),'2월에 귀국하는데 따뜻한 겨울 코트가 캐리어에 안 들어가요. 봄에 새로 오는 학생에게 물려주고 싶어요.');
+assert.ok(curatedTranslation(coat,'ja').includes('譲りたい'));
+assert.ok(curatedTranslation(coat,'zh').includes('转给'));
+assert.equal(hasCuratedTranslation(coat,'ko'),true);
+assert.equal((await translatePost(coat,'ko',null)).text,curatedTranslation(coat,'ko'));
+assert.equal((await translatePost('hello','ko',null)).status,'unavailable');
+console.log('post-translation-natural ok');
