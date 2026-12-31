@@ -1019,3 +1019,48 @@ header .header-actions{margin-left:auto!important;display:flex;align-items:cente
 .header-logo{display:block!important;visibility:visible!important;opacity:1!important;background-image:url("assets/stayinko-logo.svg?v=32")!important;background-position:left center!important;background-size:contain!important;background-repeat:no-repeat!important}
 @media(max-width:759px){.header-logo{width:112px!important;height:38px!important;min-width:112px!important}}
 @media(min-width:760px){.header-logo{width:164px!important;height:48px!important;min-width:164px!important}}
+
+
+/* v33 — redesign pack + handoff guide final alignment (2026-12-31).
+   Pack index/design-system/assets and stayinko-redesign-index feel,
+   layered on current app so STAYINKO_BASE, manifest, Supabase and
+   app.js wiring plus recent header/bottom-tab/community decisions stay. */
+/* PC split layout removed: no phone column, no detached side panel */
+.home-intro-panel,.discovery-rail{display:none!important}
+body.sk-redesign.main-layout{display:block!important;max-width:none!important;width:auto!important;margin:0!important}
+body.sk-redesign .wrap,body.sk-redesign main#content{max-width:1120px!important;margin-inline:auto!important}
+body.sk-redesign main#content{padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
+/* Hero + overlapping integrated search card (preview) */
+.home-hero{min-height:410px!important;border-radius:22px!important;overflow:hidden}
+.home-hero-img{object-fit:cover;object-position:center}
+.renewal-home>.renewal-filters.search-card{position:relative;z-index:5;margin:-22px 12px 0!important;padding:14px!important;border-radius:16px!important;box-shadow:0 12px 32px rgba(30,27,24,.08)!important}
+.renewal-home>.renewal-filters.search-card input,.renewal-home>.renewal-filters.search-card select{min-height:44px;background:#FBF8F3}
+.renewal-home>.renewal-filters.search-card input:focus,.renewal-home>.renewal-filters.search-card select:focus{background:#fff;border-color:#C2410C;outline:none}
+/* List/Map segmented toggle: active white + ink, never white-on-white */
+.seg-toggle{display:inline-flex;padding:3px;border-radius:999px;background:#F4EFE6;border:1px solid #E7DFD3}
+.seg-toggle a,.seg-toggle button{min-height:38px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;color:#665D53;background:transparent}
+.seg-toggle a.is-active,.seg-toggle button.is-active{background:#FFFFFF!important;color:#1E1B18!important;box-shadow:0 2px 10px rgba(30,27,24,.05)!important}
+/* No dashed checkbox, no highlighter mark */
+label:has(input[type="checkbox"]){border:1px solid #E7DFD3!important;border-style:solid!important;border-radius:10px!important;background:#F4EFE6!important;padding:10px 12px}
+mark,.fx-highlight{background:transparent!important;color:inherit!important;padding:0!important}
+/* Single bottom tab bar only; filter bar stays in page flow */
+.bottom-toolbar{display:none!important}
+.home-filter-bar{position:static!important}
+.listing-media img{aspect-ratio:4/3!important;object-fit:cover}
+/* Settlement banner: dark card over the pack street image */
+.help-banner{background-image:linear-gradient(90deg,rgba(30,27,24,.94),rgba(30,27,24,.78)),url("assets/redesign-help-street.svg?v=33")!important;background-size:cover!important;background-position:center!important;border-radius:22px!important}
+@media(min-width:520px) and (max-width:759px){
+  .renewal-home>.renewal-filters.search-card{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .renewal-home .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:760px){
+  body.sk-redesign main#content{padding:28px 24px 112px}
+  .home-hero{min-height:460px!important}
+  .renewal-home>.renewal-filters.search-card{margin:-28px 28px 0!important;padding:18px!important;grid-template-columns:1.5fr 1fr 1fr 1fr}
+  .renewal-home .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .qr-guide-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .renewal-help .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:759px){
+  .bottom-header-bar{left:0;right:0;bottom:0;transform:none;width:auto;border-radius:0}
+}
