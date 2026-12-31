@@ -522,3 +522,85 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .completeness-bar span{display:block;height:100%;background:var(--accent,#b3541e);transition:width .3s ease}
 .my-city-setting{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px 16px}
 @media (prefers-reduced-motion: reduce){.completeness-bar span{transition:none}}
+
+/* Layout system pass (photo patterns 1-6, judged for this app).
+   1 asymmetric 2col+full = hero text block + full-width sections
+   2 left 3-row span = city/help bento (Seoul tall, 3 stacked)
+   3 top span = QR guide (photo full, cards below)
+   4 equal 2x2 = QR cards + filter fields
+   5 horizontal card + trailing action = recently viewed
+   6 vertical card + bottom action = recommended stays
+   Excluded: Sidebar (mobile, bottom tabs), strong Parallax.
+   Already present, not duplicated: Tabs/Accordion/Modal/Drawer/
+   Dropdown/Tooltip/Toast/Carousel/Skeleton/Hover/Reveal/Stagger/
+   Smooth/Glass(toolbar+tab only)/Scroll Snap/Micro-interaction. */
+:root{--layout-gap:16px;--section-gap:32px;--card-media-ratio:4/3}
+.renewal-home{display:grid;gap:var(--section-gap);align-content:start}
+.renewal-home>*{margin-top:0!important;margin-bottom:0!important;min-width:0}
+.home-block{display:grid;gap:var(--layout-gap);min-width:0}
+.home-section-head{display:flex;align-items:baseline;justify-content:space-between;
+  gap:var(--layout-gap);margin:0}
+.home-section-head h2{margin:0;line-height:1.15}
+.home-section-count{flex:none}
+/* 1 Hero: asymmetric text column, full-width block, aligned left edge */
+.home-hero{min-height:min(64vh,480px);padding:var(--space-4) var(--grid) var(--space-3)}
+.home-hero .board-home-title,.home-hero .board-tagline{max-width:34rem;margin-left:0}
+.home-quick-chips{margin-top:var(--space-2)}
+/* 2 Bento: left tile spans 3 rows, right column 3 equal rows */
+.fx-bento.layout-span-left{grid-template-columns:1.15fr 1fr;
+  grid-template-rows:repeat(3,112px);gap:var(--layout-gap);margin:0}
+.fx-bento.layout-span-left .fx-tile{min-height:0;height:100%}
+.fx-bento.layout-span-left .fx-tile:first-child{grid-column:1;grid-row:1/4;min-height:0}
+.fx-bento.layout-span-left .fx-tile:nth-child(3){transform:none}
+.fx-bento.layout-span-left .fx-tile div{inset:auto var(--grid) var(--grid)}
+@media(min-width:760px){
+  .fx-bento.layout-span-left{grid-template-columns:1.4fr 1fr 1fr;
+    grid-template-rows:repeat(2,160px)}
+  .fx-bento.layout-span-left .fx-tile:first-child{grid-row:1/3}
+  .fx-bento.layout-span-left .fx-tile:nth-child(4){grid-column:2/4}
+}
+/* 4 Filters: equal 2-column fields, full-width search action */
+.renewal-home>.renewal-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--layout-gap);align-items:end;padding:var(--grid)}
+.renewal-home>.renewal-filters label{display:grid;gap:var(--space-1);min-width:0}
+.renewal-home>.renewal-filters label:first-child{grid-column:1/-1}
+.renewal-home>.renewal-filters .button{grid-column:1/-1;width:100%}
+.renewal-home>.help-banner{margin:0;width:100%}
+/* 6 Recommended: vertical cards, equal height, bottom action */
+.renewal-home .grid{margin:0;gap:var(--layout-gap);align-items:stretch}
+.renewal-home .card.listing{display:flex;flex-direction:column;height:100%}
+.renewal-home .listing-link{display:flex;flex-direction:column;flex:1}
+.listing-media img{aspect-ratio:var(--card-media-ratio)}
+.listing-body{display:grid;gap:4px;align-content:start;padding-top:var(--space-1)}
+.renewal-home .listing h3{margin:0;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
+.renewal-home .listing p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.listing-meta{margin-top:var(--space-1);min-height:32px;align-content:flex-start}
+.renewal-home .compare-toggle{width:100%;justify-content:center;margin-top:var(--space-1)}
+@media(max-width:639px){
+  .renewal-home .grid.listing-carousel .card.listing{flex-basis:84%}
+}
+/* 5 Recently viewed: horizontal cards, trailing compare action */
+.grid.listing-recent{display:grid;grid-template-columns:1fr;gap:var(--layout-gap)}
+.listing-recent .card.listing{position:relative;display:block;height:auto}
+.listing-recent .listing-link{display:grid;grid-template-columns:112px minmax(0,1fr);
+  gap:var(--layout-gap);align-items:center}
+.listing-recent .listing-media img{aspect-ratio:1/1;height:112px}
+.listing-recent .listing-price{font-size:var(--text-2);left:var(--space-1)}
+.listing-recent .listing-body{padding:0 var(--space-6) 0 0}
+.listing-recent .listing h3{min-height:0;-webkit-line-clamp:1}
+.listing-recent .compare-toggle{position:absolute;top:0;right:0;width:auto;
+  min-width:var(--tap);padding:0 var(--space-1);margin:0}
+@media(min-width:760px){.grid.listing-recent{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 3+4 QR guide: full-width photo on top, equal 2x2 cards below */
+.qr-guide{gap:var(--layout-gap);margin:0;padding:var(--grid)}
+.qr-guide-photo img{aspect-ratio:16/9;min-height:0}
+.qr-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--layout-gap)}
+.qr-guide-card{min-height:64px;height:100%}
+@media(min-width:760px){
+  .qr-guide{grid-template-columns:1fr 1.4fr auto}
+  .qr-guide-photo img{aspect-ratio:auto;height:100%}
+}
+/* Saved/compare blocks share the same rhythm */
+.compare-stays,.saved-searches{margin:0}
+@media(prefers-reduced-motion:reduce){.fx-tile:hover img,.card.listing:hover .listing-media img{transform:none}}
