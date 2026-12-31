@@ -40,3 +40,12 @@ test('sample post translation is natural, not literal', () => {
   assert.notEqual(phrase(body, 'ja'), body);
   assert.notEqual(phrase(body, 'zh'), body);
 });
+
+test('polysemous terms follow context, not literal translation', () => {
+  // 나눔(물건 나눔) vs 공유, 검증(헬퍼 본인확인 vs 숙소 확인), 정착, 보증금
+  assert.equal(phrase('Memories', 'ko'), '추억');
+  assert.notEqual(phrase('Share & swap', 'zh'), '分享交换');
+  assert.match(phrase('Verified helpers', 'ja'), /本人確認/);
+  assert.doesNotMatch(phrase('Settlement help', 'ja'), /定住/);
+  assert.doesNotMatch(phrase('Deposit', 'ja'), /敷金/);
+});

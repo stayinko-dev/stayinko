@@ -116,7 +116,7 @@ export async function mountSettlementChecklist(box) {
       .upsert({user_id:user.id, item_key:key, done},{onConflict:'user_id,item_key'});
     const output = box.querySelector('[data-checklist-output]');
     if (output) output.textContent = error
-      ? t('Saved on this device. Log in sync will retry later.')
+      ? t('Saved on this device. Sync will retry after you log in.')
       : t('Progress saved to your account.');
   };
   render();

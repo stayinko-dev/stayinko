@@ -11,7 +11,7 @@ export function bundleHelpFields() {
   return `<fieldset class="bundle-help"><legend>${t('Add settlement help')}</legend>`
     + BUNDLE_HELP_CATEGORIES.map(category =>
       `<label><input type="checkbox" name="bundleHelp" value="${category}"> ${t(labels[category])}</label>`).join('')
-    + `<label>${t('Hours per help')} <input name="bundleHelpHours" type="number" min="0.5" max="40" step="0.5" value="2" inputmode="decimal"></label>`
+    + `<label>${t('Hours of help')} <input name="bundleHelpHours" type="number" min="0.5" max="40" step="0.5" value="2" inputmode="decimal"></label>`
     + `</fieldset>`;
 }
 

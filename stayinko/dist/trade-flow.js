@@ -1,5 +1,5 @@
 import {createDataClient} from './auth.js';
-import {interfaceLanguage, phrase} from './language.js?v=96';
+import {interfaceLanguage, phrase} from './language.js?v=98';
 import {helpQuote, trackEvent} from './settlement.js';
 import {refreshUnreadBadges} from './unread-badges.js';
 
@@ -18,7 +18,7 @@ const categoryLabels = {airport:'Airport pickup help',paperwork:'Paperwork help'
 
 const HELP_PRESET_CATEGORIES = {airport:'airport',visa:'paperwork',medical:'hospital',housing:'other',campus:'other',daily:'translation',travel:'other',package:'settlement'};
 
-export const HELP_CATEGORY_ITEMS = {"airport": ["Airport pickup & drop-off", "Airport to your stay", "SIM / eSIM purchase", "Currency exchange & transit card", "First-days arrival guide"], "visa": ["Alien registration card (ARC)", "Visa extension & change", "Immigration office accompaniment", "Community center tasks", "Bank account opening", "Phone identity verification"], "medical": ["Hospital appointments", "Hospital accompaniment & interpreting", "Dental / dermatology / eye care", "Emergency room guide", "Health checkups", "Pharmacy help"], "housing": ["Dorm & studio search", "Rental contract accompaniment", "Moving & luggage transport", "Furniture & daily goods shopping", "Internet installation", "Utilities & maintenance fees"], "campus": ["University admission & registration", "Course registration help", "Campus life guide", "Student ID issuance", "International student community", "Learning Korean"], "daily": ["Restaurants & shopping", "Public transport help", "Food delivery & ordering", "Laundry & cleaning", "Interpreting & translation", "Everyday problem solving"], "travel": ["Seoul & regional tours", "K-POP / K-Beauty experiences", "Korean traditional culture", "Weekend trips", "Rental cars & transport"], "package": ["BASIC package (1 day)", "STANDARD package (3 days)", "PREMIUM package (7 days)", "VIP package (1 month)"]};
+export const HELP_CATEGORY_ITEMS = {"airport": ["Airport pickup & drop-off", "Airport to your stay", "SIM / eSIM purchase", "Currency exchange & transit card", "First-days arrival guide"], "visa": ["Residence Card (ARC)", "Visa extension & change", "Immigration office accompaniment", "Community center tasks", "Bank account opening", "Phone identity verification"], "medical": ["Hospital appointments", "Hospital accompaniment & interpreting", "Dental / dermatology / eye care", "Emergency room guide", "Health checkups", "Pharmacy help"], "housing": ["Dorm & studio search", "Rental contract accompaniment", "Moving & luggage transport", "Furniture & daily goods shopping", "Internet installation", "Utilities & maintenance fees"], "campus": ["University admission & registration", "Course registration help", "Campus life guide", "Student ID issuance", "International student community", "Learning Korean"], "daily": ["Restaurants & shopping", "Public transport help", "Food delivery & ordering", "Laundry & cleaning", "Interpreting & translation", "Everyday problem solving"], "travel": ["Seoul & regional tours", "K-POP / K-Beauty experiences", "Korean traditional culture", "Weekend trips", "Rental cars & transport"], "package": ["BASIC package (1 day)", "STANDARD package (3 days)", "PREMIUM package (7 days)", "VIP package (1 month)"]};
 export const HELP_CATEGORY_TITLES = {"airport": "AIRPORT & ARRIVAL", "visa": "VISA & GOVERNMENT", "medical": "MEDICAL & HEALTHCARE", "housing": "HOUSING & LIVING", "campus": "CAMPUS & STUDENT LIFE", "daily": "DAILY LIFE & LOCAL HELP", "travel": "TRAVEL & EXPERIENCE", "package": "ALL-IN-ONE PACKAGE"};
 export const ALL_HELP_ITEMS = Object.values(HELP_CATEGORY_ITEMS).flat();
 export function helperTopicChips(helper, catId = '') {
@@ -660,7 +660,7 @@ export async function mountHelperApply(box) {
     rejected: t('Your helper application was not approved.') +
       (existing?.rejection_reason
         ? ` ${t('Reason given')}: ${esc(existing.rejection_reason)}` : '') +
-      ` ${t('Fix the point above, then submit the form again to reapply.')}`,
+      ` ${t('Fix the issue above, then submit the form again to reapply.')}`,
   }[status];
   box.innerHTML = `<h2>${t('Become a helper')}</h2><p>${statusText}</p>
     <form class="form card" data-helper-apply>

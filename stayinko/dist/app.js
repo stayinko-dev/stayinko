@@ -1,6 +1,6 @@
 import {blockedContentMessage,blockedPublicContent,boardGuides,boardTabs,cityFromNeighborhood,communityCategories,communityPostKind,communityPostUrl,isMemoryPost,isSharingPost,matchesBoard,memoryStats,memoryTags,normalizeCommunityCategory,oldRoomPost,postTypes,roomReconfirmation,roomTabs} from './community-layout.js';
 import {curatedTranslation,hasCuratedTranslation,mountPostTranslation} from './post-translation.js';
-import {interfaceLanguage,mountLanguageMenu,phrase} from './language.js?v=96';
+import {interfaceLanguage,mountLanguageMenu,phrase} from './language.js?v=98';
 import {friendlyError,guardSubmit,mountConnectionBanner,releaseSubmit} from './connection-status.js';
 import {applyRoomFiltersToParams,hasRoomFilters,matchesListingRoomFilters,matchesRoomFilters,parseRoomFilters,roomFilterCount,roomFilterKey,roomRentValue,sortRoomCards} from './room-filters.js';
 import {installBasePath,stripBase,withBase} from './base-path.js';
@@ -134,7 +134,7 @@ const services = [
 
 const helpCategories = [
   {id:"airport",num:"01",title:"AIRPORT & ARRIVAL",icon:"airport",db:"airport",items:["Airport pickup & drop-off","Airport to your stay","SIM / eSIM purchase","Currency exchange & transit card","First-days arrival guide"]},
-  {id:"visa",num:"02",title:"VISA & GOVERNMENT",icon:"gov",db:"paperwork",items:["Alien registration card (ARC)","Visa extension & change","Immigration office accompaniment","Community center tasks","Bank account opening","Phone identity verification"]},
+  {id:"visa",num:"02",title:"VISA & GOVERNMENT",icon:"gov",db:"paperwork",items:["Residence Card (ARC)","Visa extension & change","Immigration office accompaniment","Community center tasks","Bank account opening","Phone identity verification"]},
   {id:"medical",num:"03",title:"MEDICAL & HEALTHCARE",icon:"hospital",db:"hospital",items:["Hospital appointments","Hospital accompaniment & interpreting","Dental / dermatology / eye care","Emergency room guide","Health checkups","Pharmacy help"]},
   {id:"housing",num:"04",title:"HOUSING & LIVING",icon:"housing",db:"other",items:["Dorm & studio search","Rental contract accompaniment","Moving & luggage transport","Furniture & daily goods shopping","Internet installation","Utilities & maintenance fees"]},
   {id:"campus",num:"05",title:"CAMPUS & STUDENT LIFE",icon:"school",db:"other",items:["University admission & registration","Course registration help","Campus life guide","Student ID issuance","International student community","Learning Korean"]},
@@ -680,7 +680,7 @@ export function bookingDateError(moveIn, months, minMonths, today = new Date()) 
   if (!Number.isInteger(count) || count > 36)
     return 'Months must be a whole number up to 36.';
   if (count < Math.max(1, Number(minMonths) || 1))
-    return 'This stay needs a longer minimum stay.';
+    return 'Your stay is shorter than this place's minimum stay.';
   return '';
 }
 function calendarMonth(year, month, selected, todayIso) {
@@ -3150,7 +3150,7 @@ document.addEventListener('submit', async event => {
       .map(input => input.value);
     const bundleHours = Number(bookingForm.elements.bundleHelpHours?.value);
     if (pickedHelp.length && !(bundleHours >= 0.5 && bundleHours <= 40)) {
-      output.textContent = t('Choose hours per help between 0.5 and 40.');
+      output.textContent = t('Choose between 0.5 and 40 hours of help.');
       bookingForm.elements.bundleHelpHours?.focus();
       return;
     }
