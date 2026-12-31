@@ -1,6 +1,6 @@
 import {blockedContentMessage,blockedPublicContent,boardGuides,boardTabs,cityFromNeighborhood,communityCategories,communityPostKind,communityPostUrl,isMemoryPost,isSharingPost,matchesBoard,memoryStats,memoryTags,normalizeCommunityCategory,oldRoomPost,postTypes,roomReconfirmation,roomTabs} from './community-layout.js';
-import {hasCuratedTranslation,mountPostTranslation} from './post-translation.js';
-import {interfaceLanguage,mountLanguageMenu,phrase} from './language.js?v=94';
+import {curatedTranslation,hasCuratedTranslation,mountPostTranslation} from './post-translation.js';
+import {interfaceLanguage,mountLanguageMenu,phrase} from './language.js?v=95';
 import {friendlyError,guardSubmit,mountConnectionBanner,releaseSubmit} from './connection-status.js';
 import {applyRoomFiltersToParams,hasRoomFilters,matchesListingRoomFilters,matchesRoomFilters,parseRoomFilters,roomFilterCount,roomFilterKey,roomRentValue,sortRoomCards} from './room-filters.js';
 import {installBasePath,stripBase,withBase} from './base-path.js';
@@ -38,6 +38,8 @@ if (path.startsWith('/operator')) document.body.classList.add('operator-page');
 const t = text => phrase(text,language);
 const languageNames = {en:'English',ja:'日本語',zh:'中文',ko:'한국어'};
 const perMonth = {en:'/mo',ko:'/월',ja:'/月',zh:'/月'}[language] || '/mo';
+const perHour = {en:'/hour',ko:'/시간',ja:'/時間',zh:'/小时'}[language] || '/hour';
+const displayText = text => curatedTranslation(text,language) || t(text || '');
 mountPostTranslation(content,language,t);
 mountConnectionBanner({t,onReconnect:()=>{
   // 실패 안내가 떠 있는 화면은 다시 불러온다. 작성 중인 글은 건드리지 않는다.
@@ -324,8 +326,8 @@ function quotedPost(post) {
   return `<blockquote class="quoted-post">
     <span>${post.shared || post.id && /^[a-f0-9-]{36}$/i.test(post.id)
       ? `<a href="${escape(communityPostUrl(post))}">${t("Original post")}</a>` : t('Original post')}</span>
-    ${post.subject ? `<strong>${escape(post.subject)}</strong>` : ''}
-    <p class="post-body">${escape(post.body)}</p>
+    ${post.subject ? `<strong>${escape(displayText(post.subject))}</strong>` : ''}
+    <p class="post-body">${escape(displayText(post.body))}</p>
   </blockquote>`;
 }
 
@@ -402,8 +404,7 @@ function postFeed(items, {manage = false, cards = false, badges = false, photoGr
       ? `<time datetime="${escape(post.createdAt)}">${new Intl.DateTimeFormat(language,{dateStyle:homeCard ? 'short' : 'medium'}).format(date)}</time>`
       : '';
     const [group,badge] = communityPostKind(post);
-    const metadata = isMemoryPost(post) ? [post.region,post.area ? t(post.area) : ''].filter(Boolean)
-      : [post.topic,post.region,post.area].filter(Boolean);
+    const metadata = (isMemoryPost(post) ? [post.region,post.area] : [post.topic,post.region,post.area]).filter(Boolean).map(value => t(value));
     if (post.post_details?.kind) {
       const details = post.post_details;
       const money = value => typeof value === 'number' ? '₩'+value.toLocaleString(language) : '';
@@ -426,12 +427,12 @@ function postFeed(items, {manage = false, cards = false, badges = false, photoGr
       : roomReconfirmation(post)?.needed ? 'Reconfirmation pending' : '';
     const badgesHtml = badges ? `<div class="post-meta"><strong class="chip">${t(categoryLabel)}${badge === categoryLabel ? '' : ' · '+escape(t(badge))}</strong>${post.sponsored ? `<span class="chip">${t('Sponsored')}</span>` : ''}${roomReviewLabel && (post.review_status==='approved' || post.owned) ? `<span class="chip">${t(roomReviewLabel)}</span>` : ''}${savedState ? `<span class="chip saved-state">${t(savedState)}</span>` : ''}</div>` : '';
     return `<article class="post-card${homeCard ? ' home-post-card' : ''}${photoCard ? ' community-photo-card' : ''}">
-      ${photoCard ? `<a class="community-cover" href="${postUrl}" aria-label="${escape(post.subject || t('Open post'))}">${postMedia([cover])}${badgesHtml}${sample ? `<span class="community-sample-label">${t('Sample post')}</span>` : ''}</a>` : ''}
+      ${photoCard ? `<a class="community-cover" href="${postUrl}" aria-label="${escape(displayText(post.subject) || t('Open post'))}">${postMedia([cover])}${badgesHtml}${sample ? `<span class="community-sample-label">${t('Sample post')}</span>` : ''}</a>` : ''}
       ${photoCard ? '' : `<span class="post-avatar ${sample ? 'sample-avatar' : ''}" aria-hidden="true">${escape(author[0] || 'S')}</span>`}
       <div class="post-content">
       ${photoCard ? '' : badgesHtml}
-      ${photoCard && post.subject ? `<h3><a href="${postUrl}">${escape(post.subject)}</a></h3>` : ''}
-      <div class="post-byline">${photoCard ? `<span class="post-avatar ${sample ? 'sample-avatar' : ''}" aria-hidden="true">${escape(author[0] || 'S')}</span>` : ''}<strong>${escape(author)}${authorCity ? ' · '+escape(authorCity) : ''}</strong>${post.authorTrust?.email_verified ? `<span class="chip trust-badge" title="${t('Email verified')}">✓ ${t('Email verified')}</span>` : ''}${post.authorTrust?.review_count > 0 ? `<span class="chip trust-badge">★ ${Number(post.authorTrust.average_rating).toFixed(1)} (${Number(post.authorTrust.review_count) || 0})</span>` : ''}${homeCard ? postTime : ''}
+      ${photoCard && post.subject ? `<h3><a href="${postUrl}">${escape(displayText(post.subject))}</a></h3>` : ''}
+      <div class="post-byline">${photoCard ? `<span class="post-avatar ${sample ? 'sample-avatar' : ''}" aria-hidden="true">${escape(author[0] || 'S')}</span>` : ''}<strong>${escape(author)}${authorCity ? ' · '+escape(t(authorCity)) : ''}</strong>${post.authorTrust?.email_verified ? `<span class="chip trust-badge" title="${t('Email verified')}">✓ ${t('Email verified')}</span>` : ''}${post.authorTrust?.review_count > 0 ? `<span class="chip trust-badge">★ ${Number(post.authorTrust.average_rating).toFixed(1)} (${Number(post.authorTrust.review_count) || 0})</span>` : ''}${homeCard ? postTime : ''}
         ${badges && post.edited_at ? `<small>${t('edited')}</small>` : ''}
         ${canEdit ? `<a class="quiet-link" href="${discussion}?cat=${group}&amp;edit=${encodeURIComponent(post.id)}#post-editor">${t('Edit post')}</a>` : ''}
         ${canEdit || (homeCard && canReport) ? `<details class="post-more">
@@ -449,9 +450,9 @@ function postFeed(items, {manage = false, cards = false, badges = false, photoGr
         ${sample ? `<span>${t('Sample post')}</span>` : ''}${homeCard ? '' : postTime}
       </div>` : ''}
       ${path === '/' ? postMedia(visibleMedia) : ''}
-      ${post.subject && !photoCard ? `<h3>${escape(post.subject)}</h3>` : ''}
-      <p class="post-body">${escape(post.body)}</p>
-      ${post.body?.trim() && (hasCuratedTranslation(post.body,language) || globalThis.Translator) ? `<div class="post-translation"><button type="button" class="quiet-link" data-translate-post aria-expanded="false">${t(language === 'ko' ? 'Translate English to Korean' : language === 'en' ? 'Translate Korean to English' : 'Show translation')}</button><output class="post-body" aria-live="polite" hidden></output></div>` : ''}
+      ${post.subject && !photoCard ? `<h3>${escape(displayText(post.subject))}</h3>` : ''}
+      <p class="post-body">${escape(displayText(post.body))}</p>
+      ${post.body?.trim() && (!hasCuratedTranslation(post.body,language) && globalThis.Translator) ? `<div class="post-translation"><button type="button" class="quiet-link" data-translate-post aria-expanded="false">${t(language === 'ko' ? 'Translate English to Korean' : language === 'en' ? 'Translate Korean to English' : 'Show translation')}</button><output class="post-body" aria-live="polite" hidden></output></div>` : ''}
       ${path !== '/' && !photoCard ? postMedia(visibleMedia) : ''}
       ${post.owned && post.media.some(file=>file.reviewStatus === 'pending') ? `<p>${t('Photos and short videos awaiting review are visible only to you and moderators.')}</p>` : ''}
       ${post.owned && post.media.some(file=>file.reviewStatus === 'rejected') ? `<p>${t('Rejected photos and short videos remain private.')}</p>` : ''}
@@ -518,8 +519,8 @@ function inquiryTracker() {
     <p>${t('Record outcomes from this browser. Update stages only after confirming them with the operator.')}</p>
     <div class="pilot-stats">${counts}</div>
     ${inquiries.length ? inquiries.slice().reverse().map(item => `<article class="card pilot-record">
-      <h3>${escape(item.area)}</h3>
-      <p>${escape(item.moveIn)} · ${Number(item.months)}${language === 'ko' ? '개월' : ' month(s)'} · ₩${Number(item.budget).toLocaleString()}${language === 'ko' ? '/월' : '/month'}</p>
+      <h3>${escape(t(item.area || ''))}</h3>
+      <p>${escape(item.moveIn)} · ${Number(item.months)}${t('month(s)')} · ₩${Number(item.budget).toLocaleString()}${perMonth}</p>
       <form class="form" data-mode="inquiry-stage" data-id="${escape(item.id)}">
         <label>${t('Inquiry stage')}<select name="stage">${options(inquiryStages.map(([value,label])=>[value,t(label)]),item.stage)}</select></label>
         <button class="button outline">${t('Update stage')}</button><output aria-live="polite"></output>
@@ -538,7 +539,7 @@ function discover() {
     (!city || item.city === city) && matchesKeyword(term, item.name, item.city, item.description, item.university, item.station));
   return section(title(t('Search StayInKo'),t('Find posts, members and housing.')) + discoveryForm(keyword,{category,city,sort,interest:params.get('interest')})) +
     section(`<div data-explore-search lang="${language}"><p data-explore-status role="status">${t('Searching…')}</p><div data-search-housing hidden>${homes.map(item=>
-      `<li><p class="post-meta"><strong class="chip">${t('Housing')} · ${t('Verified stay')}</strong></p><a href="/property?id=${encodeURIComponent(item.id)}#listing-${encodeURIComponent(item.id)}">${escape(item.name)}</a><p>${escape(item.city)} · ₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/month'}</p></li>`).join('')}</div></div>`,'surface');
+      `<li><p class="post-meta"><strong class="chip">${t('Housing')} · ${t('Verified stay')}</strong></p><a href="/property?id=${encodeURIComponent(item.id)}#listing-${encodeURIComponent(item.id)}">${escape(t(item.name || ''))}</a><p>${escape(t(item.city || ''))} · ₩${Number(item.price).toLocaleString()}${perMonth}</p></li>`).join('')}</div></div>`,'surface');
 }
 
 function matchesKeyword(term, ...fields) {
@@ -561,9 +562,9 @@ function compareSection() {
   const items = compareIds().map(id => listings().find(item => item.id === id)).filter(Boolean);
   if (!items.length) return '';
   const row = (label, value) => `<tr><th scope="row">${t(label)}</th>${items.map(item => `<td>${value(item)}</td>`).join('')}</tr>`;
-  const table = `<div class="compare-scroll"><table class="compare-table"><thead><tr><th scope="col"></th>${items.map(item => `<th scope="col"><a href="/property?id=${encodeURIComponent(item.id)}">${escape(item.name)}</a> <button type="button" class="chip compare-remove" data-compare="${escape(item.id)}" aria-label="${t('Remove from comparison')}">×</button></th>`).join('')}</tr></thead>
+  const table = `<div class="compare-scroll"><table class="compare-table"><thead><tr><th scope="col"></th>${items.map(item => `<th scope="col"><a href="/property?id=${encodeURIComponent(item.id)}">${escape(t(item.name || ''))}</a> <button type="button" class="chip compare-remove" data-compare="${escape(item.id)}" aria-label="${t('Remove from comparison')}">×</button></th>`).join('')}</tr></thead>
     <tbody>
-    ${row('Monthly rent', item => `₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}`)}
+    ${row('Monthly rent', item => `₩${Number(item.price).toLocaleString()}${perMonth}`)}
     ${row('Deposit', item => item.deposit === 0 || item.noDeposit ? t('No deposit') : `₩${Number(item.deposit).toLocaleString()}`)}
     ${row('City', item => escape(item.city || ''))}
     ${row('Stay length', item => t(item.shortStay ? 'Short stay' : 'Long stay'))}
@@ -640,12 +641,12 @@ function mapSection(items) {
     const coords = listingCoords(item,index), pos = mapPinPosition(coords);
     const sample = String(item.name || '').includes('[Sample]');
     return `<button type="button" class="map-pin" data-map-pin="${escape(item.id)}"
-      style="left:${pos.x}%;top:${pos.y}%" aria-label="${escape(item.name)}" aria-pressed="false">
+      style="left:${pos.x}%;top:${pos.y}%" aria-label="${escape(t(item.name || ''))}" aria-pressed="false">
       ₩${Math.round(Number(item.price) / 10000)}${language==='ko' ? '만' : '0k'}${sample ? ' [Sample]' : ''}</button>`;
   }).join('');
   const cards = items.slice(0, 24).map((item,index) => `<article class="card map-card" data-map-card="${escape(item.id)}" hidden>
-      <h3><a href="/property?id=${encodeURIComponent(item.id)}">${escape(item.name)}</a></h3>
-      <p>${escape(t(item.city || ''))}${item.university ? ' · ' + escape(item.university) : ''} · ₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</p>
+      <h3><a href="/property?id=${encodeURIComponent(item.id)}">${escape(t(item.name || ''))}</a></h3>
+      <p>${escape(t(item.city || ''))}${item.university ? ' · ' + escape(t(item.university || '')) : ''} · ₩${Number(item.price).toLocaleString()}${perMonth}</p>
       ${listingCoords(item,index).approximate ? `<p class="post-meta">${t('Approximate location near the city centre.')}</p>` : ''}</article>`).join('');
   return `<div class="stay-map" role="group" aria-label="${t('Map of stays')}">
     <span class="map-city" style="left:38%;top:32%">${t('Seoul')}</span>
@@ -739,13 +740,13 @@ function listingCards(items, carousel = false, variant = '') {
     const region = [item.city, item.area || item.station].filter(Boolean).map(part => t(part)).join(' · ');
     const walk = item.walkLabel || (item.university ? `${item.university}` : item.station || '');
     return `<article class="card listing fx-reveal">
-      <span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">
+      <span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(t(item.name || ''))}" loading="lazy" decoding="async">
         <span class="listing-badge listing-verified">✓ ${t('Verified')}</span>
         <button type="button" class="listing-favorite${saved ? ' is-saved' : ''}" data-favorite="${escape(item.id)}" aria-pressed="${saved}" aria-label="${t(saved ? 'Remove saved stay' : 'Save this stay')}" title="${t(saved ? 'Remove saved stay' : 'Save this stay')}">${lucide('heart',20)}</button>
       </span>
       <span class="listing-body">
         ${region ? `<span class="listing-region">${escape(region)}</span>` : ''}
-        <h3><a class="listing-title-link" href="/property?id=${encodeURIComponent(item.id)}">${escape(item.name)}</a></h3>
+        <h3><a class="listing-title-link" href="/property?id=${encodeURIComponent(item.id)}">${escape(t(item.name || ''))}</a></h3>
         <span class="listing-meta">${walk ? `<span class="listing-walk">${escape(t(walk))}</span>` : ''}${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}</span>
         <span class="listing-price-row"><strong>₩${Number(item.price).toLocaleString()}</strong><span>${perMonth}</span></span>
       </span>
@@ -998,7 +999,7 @@ function communityListingCard(item) {
   return `<article class="card listing community-listing" id="listing-${escape(item.id)}">
     <div class="post-meta"><strong class="chip">${t('Housing')} · ${t('Verified stay')}</strong></div>
     <a href="/property?id=${encodeURIComponent(item.id)}">${item.photos?.length ? `<img src="${escape(item.photos[0])}" alt="" loading="lazy" decoding="async">` : ''}
-    <h3>${escape(item.name)}</h3><p>${escape(item.city)} · ₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/month'}</p></a>
+    <h3>${escape(t(item.name || ''))}</h3><p>${escape(t(item.city || ''))} · ₩${Number(item.price).toLocaleString()}${perMonth}</p></a>
   </article>`;
 }
 
@@ -1474,8 +1475,8 @@ function host() {
   if (listingFailure) return section(title(t('Host Dashboard'),t('Could not load listings. Refresh to try again.')) + `<div class="empty-actions"><button type="button" class="button outline" data-retry-load>${t('Try again')}</button></div>`);
   if (!ownListings) return section(title(t('Host Dashboard'),t('Log in to manage your listings.')) + link('/login/',t('Log in')));
   const cards = ownListings.map(item=>`<article class="card">
-    <h2>${escape(item.name)}</h2>
-    <p>${t(item.published ? 'Published' : 'Hidden')} · ${escape(item.city)}</p>
+    <h2>${escape(t(item.name || ''))}</h2>
+    <p>${t(item.published ? 'Published' : 'Hidden')} · ${escape(t(item.city || ''))}</p>
     ${listingReviewSummary(item)}
     <p class="booking-next-step">${t(item.published
       ? 'Guests can see this stay and request a booking.'
@@ -1534,11 +1535,11 @@ function property() {
   if (!item) return missing();
   recordRecentStay(item.id);
   return section(`${title(item.name, t(item.city || ''))}<div class="card listing property-detail"><div class="property-split"><div class="property-main">
-    ${item.photos?.length ? `<div class="listing-gallery">${item.photos.map((src,index)=>`<button type="button" class="gallery-photo" data-lightbox="${escape(src)}" aria-label="${t('View photo larger')}"><img src="${escape(src)}" alt="${escape(item.name)} ${t('Photo')} ${index+1}" loading="${index ? 'lazy' : 'eager'}"${index ? '' : ' fetchpriority="high"'} decoding="async"></button>`).join('')}</div>` :
+    ${item.photos?.length ? `<div class="listing-gallery">${item.photos.map((src,index)=>`<button type="button" class="gallery-photo" data-lightbox="${escape(src)}" aria-label="${t('View photo larger')}"><img src="${escape(src)}" alt="${escape(t(item.name || ''))} ${t('Photo')} ${index+1}" loading="${index ? 'lazy' : 'eager'}"${index ? '' : ' fetchpriority="high"'} decoding="async"></button>`).join('')}</div>` :
       item.photo_paths?.length ? `<p><a href="/login/">${t('Log in')}</a>${t(' to view listing photos.')}</p>` : ''}
-    <p class="property-price"><strong>₩${(Number(item.price) || 0).toLocaleString()}${language === 'ko' ? '/월' : '/month'}</strong>${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${(Number(item.deposit) || 0).toLocaleString()}</span>`}<span>${t('Minimum stay')} ${Math.max(1, Number(item.min_months) || 1)}${language === 'ko' ? '개월' : ' month(s)'}</span></p>
-    ${item.station ? `<p>${t(item.renewal ? 'Neighborhood' : 'Nearest station')}: ${escape(item.station)}</p>` : ''}${item.university ? `<p>${t('Nearby university')}: ${escape(item.university)}</p>` : ''}
-    <p>${escape(item.description)}</p><div class="buttons">
+    <p class="property-price"><strong>₩${(Number(item.price) || 0).toLocaleString()}${perMonth}</strong>${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${(Number(item.deposit) || 0).toLocaleString()}</span>`}<span>${t('Minimum stay')} ${Math.max(1, Number(item.min_months) || 1)}${t('month(s)')}</span></p>
+    ${item.station ? `<p>${t(item.renewal ? 'Neighborhood' : 'Nearest station')}: ${escape(t(item.station || ''))}</p>` : ''}${item.university ? `<p>${t('Nearby university')}: ${escape(t(item.university || ''))}</p>` : ''}
+    <p>${escape(t(item.description || ''))}</p><div class="buttons">
     <button class="button outline" type="button" data-report-kind="listing" data-report-id="${escape(item.id)}">${t('Report listing')}</button>
     <button class="button" type="button" data-favorite="${escape(item.id)}" aria-pressed="${read('stayinko-favorites').includes(item.id)}" title="${t(read('stayinko-favorites').includes(item.id) ? 'Remove saved stay' : 'Save this stay')}">${read('stayinko-favorites').includes(item.id) ? t('Remove saved stay') : t('Save this stay')}</button>
     ${link('/messages/?listing='+encodeURIComponent(item.id),t('Message host'),'outline')}
@@ -1557,7 +1558,7 @@ function property() {
       <button class="button">${t('Request booking')}</button>
       <output data-booking-output aria-live="polite"></output>
     </form></aside>` : `<aside class="property-booking"><p class="post-meta">${t('Booking requests are available on verified stays.')}</p></aside>`}
-    ${item.renewal ? `<div class="property-cta"><strong>₩${(Number(item.price) || 0).toLocaleString()}${language === 'ko' ? '/월' : '/month'}</strong><a class="button" href="#booking-request">${t('Request booking')}</a></div>` : ''}
+    ${item.renewal ? `<div class="property-cta"><strong>₩${(Number(item.price) || 0).toLocaleString()}${perMonth}</strong><a class="button" href="#booking-request">${t('Request booking')}</a></div>` : ''}
     </div></div>`);
 }
 
@@ -3214,16 +3215,16 @@ document.addEventListener('submit', async event => {
     const stayLinks = (result.recommended_listings || []).slice(0,3).map(item => {
       const rent = won(item.monthly_rent ?? item.price);
       const noDeposit = item.is_no_deposit || Number(item.deposit) === 0;
-      const meta = [item.city, rent ? rent + (language === 'ko' ? '/월' : '/month') : '',
+      const meta = [t(item.city || ''), rent ? rent + perMonth : '',
         noDeposit ? t('No Deposit') : ''].filter(Boolean).join(' · ');
-      return `<a class="chip" href="/property?id=${encodeURIComponent(item.id)}">${escape(item.name || item.title || t('Recommended stays'))}${meta ? ' · ' + escape(meta) : ''}</a>`;
+      return `<a class="chip" href="/property?id=${encodeURIComponent(item.id)}">${escape(t(item.name || item.title || '') || t('Recommended stays'))}${meta ? ' · ' + escape(meta) : ''}</a>`;
     });
     const helperLinks = (result.recommended_helpers || []).slice(0,3).map(helper => {
       const rate = won(helper.hourly_rate_krw);
       const meta = [helper.verified ? t('Verified') : '',
-        [].concat(helper.regions || helper.region || []).filter(Boolean).join(', '),
-        rate ? rate + (language === 'ko' ? '/시간' : '/hour') : ''].filter(Boolean).join(' · ');
-      return `<a class="chip" href="/help/">${escape(helper.display_name || helper.name || t('See helpers'))}${meta ? ' · ' + escape(meta) : ''}</a>`;
+        [].concat(helper.regions || helper.region || []).filter(Boolean).map(r=>t(r)).join(', '),
+        rate ? rate + perHour : ''].filter(Boolean).join(' · ');
+      return `<a class="chip" href="/help/">${escape(t(helper.display_name || helper.name || '') || t('See helpers'))}${meta ? ' · ' + escape(meta) : ''}</a>`;
     });
     const group = (label, links) => links.length
       ? '<br>' + escape(t(label)) + ': ' + links.join(' ') : '';
