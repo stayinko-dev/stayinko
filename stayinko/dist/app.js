@@ -138,8 +138,40 @@ const helpCategories = [
   {id:"campus",num:"05",title:"CAMPUS & STUDENT LIFE",icon:"school",db:"other",items:["University admission & registration","Course registration help","Campus life guide","Student ID issuance","International student community","Learning Korean"]},
   {id:"daily",num:"06",title:"DAILY LIFE & LOCAL HELP",icon:"compass",db:"translation",items:["Restaurants & shopping","Public transport help","Food delivery & ordering","Laundry & cleaning","Interpreting & translation","Everyday problem solving"]},
   {id:"travel",num:"07",title:"TRAVEL & EXPERIENCE",icon:"pin",db:"other",items:["Seoul & regional tours","K-POP / K-Beauty experiences","Korean traditional culture","Weekend trips","Rental cars & transport"]},
-  {id:"package",num:"08",title:"ALL-IN-ONE PACKAGE",icon:"help",db:"settlement",items:["From arrival to settling in","Airport pickup + move to stay","ARC + bank + SIM bundle","Hospital & government accompaniment package","1-week / 1-month settlement package","Dedicated helper assigned"]},
+  {id:"package",num:"08",title:"ALL-IN-ONE PACKAGE",icon:"help",db:"settlement",items:["BASIC package (1 day)", "STANDARD package (3 days)", "PREMIUM package (7 days)", "VIP package (1 month)"]},
 ];
+
+
+const settlementPackages = [
+  {id:'basic',name:'BASIC',duration:'1 day',topic:'BASIC package (1 day)',
+   tagline:'Essential service for students arriving in Korea for the first time',
+   audience:'Recommended for students who already have a stay and only need help in their first days',
+   includes:'',items:['Airport pickup and transfer to your stay','SIM / eSIM activation help','Transit card purchase and top-up','Public transport guide','Stay check-in help','Nearby amenities guide']},
+  {id:'standard',name:'STANDARD',duration:'3 days',topic:'STANDARD package (3 days)',
+   tagline:'From arrival to basic settling-in for life in Korea',
+   audience:'Recommended for international students new to life in Korea',
+   includes:'Everything in BASIC, plus:',items:['ARC application preparation and accompaniment','Bank account opening accompaniment','Phone activation help','Health insurance and medical care guide','Daily-goods shopping accompaniment','Hospital and pharmacy guide','Basic guide to life in Korea']},
+  {id:'premium',name:'PREMIUM',duration:'7 days',topic:'PREMIUM package (7 days)',
+   tagline:'Intensive support for every part of life in Korea',
+   audience:'Recommended for students who find Korean difficult and need full settling-in support',
+   includes:'Everything in STANDARD, plus:',items:['Housing and real-estate search support','Interpreting and accompaniment for rental contracts','Moving and furniture shopping support','Hospital booking and interpreting accompaniment','Government office accompaniment','School and campus adjustment support','Personalized daily-life support','Dedicated helper for a set period']},
+  {id:'vip',name:'VIP',duration:'1 month',topic:'VIP package (1 month)',
+   tagline:'Personal-assistant support throughout your life in Korea',
+   audience:'Recommended for students supported by parents, long-term residents, and anyone who values convenience',
+   includes:'Everything in PREMIUM, plus:',items:['Custom pre-arrival consultation','Dedicated helper assigned','Personal schedule and booking support','Hospital, shopping and daily-task accompaniment','Emergency support connection','Regular settling-in check-ins','Family communication support','Help with everyday issues during a long stay']},
+];
+function settlementPackageGrid() {
+  const selected = params.get('item') || '';
+  return `<div class="package-glass-grid" role="group" aria-label="${t('ALL-IN-ONE PACKAGE')}">
+    ${settlementPackages.map(pack => `<button type="button" class="package-glass-tile${pack.topic === selected ? ' is-selected' : ''}" data-settlement-package="${escape(pack.topic)}" aria-pressed="${pack.topic === selected}">
+      <span class="package-head"><span class="package-name">${pack.name}</span><span class="package-duration">${t(pack.duration)}</span></span>
+      <span class="package-tagline">${t(pack.tagline)}</span>
+      <span class="package-audience">${t(pack.audience)}</span>
+      ${pack.includes ? `<span class="package-includes">${t(pack.includes)}</span>` : ''}
+      <span class="package-items">${pack.items.map(item => `<span>${t(item)}</span>`).join('')}</span>
+    </button>`).join('')}
+  </div>`;
+}
 
 const escape = (value = '') => String(value ?? '').replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -1373,9 +1405,9 @@ function helpPage() {
     <p class="help-back"><a href="/help/">‹ ${t('All help categories')}</a></p>
     <p class="help-glass-num">${selectedCat.num}</p>
     <h1 class="board-home-title">${t(selectedCat.title)}</h1>
+    ${selectedCat.id === 'package' ? settlementPackageGrid() : ''}
     <h2 id="verified-helpers">${t('Verified helpers')}</h2>
     <div data-helper-directory data-help-cat="${selectedCat.id}"><div class="page-skeleton helper-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div></div>
-    ${selectedCat.id === 'package' ? `<div class="buttons">${link('/arrival-guide/',t('See the arrival guide'),'outline')}</div>` : ''}
   </div>`);
 }
 
@@ -2462,6 +2494,22 @@ async function requireCommunityAccount() {
   return false;
 }
 
+
+document.addEventListener('click', event => {
+  const tile = event.target.closest('[data-settlement-package]');
+  if (!tile) return;
+  for (const el of document.querySelectorAll('[data-settlement-package]')) {
+    const on = el === tile;
+    el.classList.toggle('is-selected', on);
+    el.setAttribute('aria-pressed', String(on));
+  }
+  const topic = tile.dataset.settlementPackage;
+  const url = new URL(location.href);
+  url.searchParams.set('item', topic);
+  history.replaceState(null, '', url);
+  const select = document.querySelector('[data-direct-help] select[name="topic"]');
+  if (select) { select.value = topic; select.dispatchEvent(new Event('change', {bubbles:true})); }
+});
 document.addEventListener('click',event=>{
   if (!event.target.closest('[data-my-language]')) return;
   window.scrollTo({top:0,behavior:'smooth'});
