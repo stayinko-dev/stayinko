@@ -1142,3 +1142,24 @@ mark,.fx-highlight{background:transparent!important;color:inherit!important;padd
 .lang-option{border:0;background:transparent;padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;text-align:center;color:#1E1B18}
 .lang-option:hover{background:#F4EFE6}
 .lang-option.is-current{background:#C2410C;color:#fff}
+
+.board-guide{margin:8px 0 0;color:var(--sk-muted,#665D53);font-size:14px;line-height:1.5}
+
+/* Community menu screen (2026-12-31 reference) */
+.board-page .community-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:8px 0 20px}
+.board-page .community-head h1{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;margin:0 0 8px}
+.board-page .community-head .board-tagline{color:var(--sk-muted,#665D53);margin:0;font-size:15px;line-height:1.55}
+.board-page .board-ask{flex:none;background:#C2410C;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:700;min-height:44px;cursor:pointer}
+.board-page .board-tabs{display:flex;gap:8px;flex-wrap:wrap;border:0;overflow:visible}
+.board-page .board-tab{font-size:15px;font-weight:600;color:var(--sk-ink,#1E1B18);background:#fff;border:1px solid var(--sk-border,#E7DFD3);border-radius:999px;padding:10px 18px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.board-page .board-tab[aria-current]{background:#1E1B18;color:#fff;border-color:#1E1B18}
+.board-page .board-guide{margin:14px 2px 0}
+.board-page .community-feed{display:grid;gap:14px;margin-top:18px}
+.board-page .board-row{background:#fff;border:1px solid var(--sk-border,#E7DFD3);border-radius:16px;padding:18px 20px}
+.board-page .board-row-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.board-page .board-badge{background:#E3EFE4;color:#2F5D50;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+.board-page .board-author{color:var(--sk-muted,#665D53);font-size:13px;white-space:nowrap}
+.board-page .board-row h2{font-size:18px;font-weight:800;line-height:1.4;margin:0 0 6px}
+.board-page .board-row-excerpt{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;color:var(--sk-muted,#665D53);font-size:14px;line-height:1.5;margin:0}
+.board-page .board-row-actions{margin-top:12px;color:var(--sk-muted,#665D53)}
+@media(max-width:760px){.board-page .community-head{flex-wrap:wrap}.board-page .board-ask{padding:10px 16px}}
