@@ -152,7 +152,9 @@ Deno.serve(async (request) => {
   }
   if (!sources.length) {
     const {data} = await supabase.from('community_posts')
-      .select('id,subject,body').limit(5);
+      .select('id,subject,body')
+      .eq('renewal_hidden', false).eq('moderation_hidden', false)
+      .is('deleted_at', null).limit(5);
     sources = (data || []).filter((p: {subject?: string; body?: string}) =>
       (p.subject + ' ' + p.body).toLowerCase().includes(question.toLowerCase().split(' ')[0]));
   }

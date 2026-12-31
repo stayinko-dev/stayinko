@@ -21,12 +21,19 @@ export async function askAi(question, {posts = [], listings = [], helpers = []} 
         body:JSON.stringify({question:q}),
         signal:AbortSignal.timeout(20000),
       });
+      if (response.status === 429) {
+        // 레이트리밋은 로컬 폴백으로 숨기지 않고 그대로 안내한다.
+        throw new Error('Too many questions. Please wait a minute and try again.');
+      }
       if (response.ok) {
         const result = await response.json();
         if (result && typeof result.answer === 'string') return result;
       }
     }
-  } catch { /* fall through to local keyword search */ }
+  } catch (error) {
+    if (error?.message === 'Too many questions. Please wait a minute and try again.') throw error;
+    /* fall through to local keyword search */
+  }
   return localAnswer(q, {posts, listings, helpers});
 }
 
@@ -35,6 +42,11 @@ export function localAnswer(question, {posts = [], listings = [], helpers = []} 
   const score = text => terms.reduce((sum, term) =>
     sum + (String(text || '').toLowerCase().includes(term) ? 1 : 0), 0);
   const matched = posts
+    // 숨긴 방 글·운영 숨김·샘플 글은 근거로 새지 않는다.
+    .filter(post => !post.renewal_hidden && !post.moderation_hidden
+      && !['room','looking'].includes(post.post_details?.kind)
+      && !['Looking for a room','Offering a room'].includes(post.topic)
+      && !String(post.id || '').startsWith('sample-'))
     .map(post => ({post, score:score([post.subject, post.body, post.topic, post.region].join(' '))}))
     .filter(item => item.score > 0).sort((a,b) => b.score - a.score).slice(0, 5);
   const answer = matched.length

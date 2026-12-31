@@ -3,6 +3,14 @@ import {withBase} from './base-path.js';
 // 기본 영어보다 먼저 적용돼 한글이 뜨던 문제를 끊는다. 새 키에 저장된 선택만 존중한다.
 const storageKey = 'stayinko-interface-language-v2';
 const korean = {
+  "No info posts yet.":"아직 정보 글이 없어요.",
+  "No help offers yet.":"아직 도움제공 글이 없어요.",
+  "Browse stays":"숙소 둘러보기",
+  "Too many questions. Please wait a minute and try again.":"질문이 너무 많아요. 1분 뒤 다시 시도해 주세요.",
+  "Source post":"근거 글",
+  "Source posts":"근거 글",
+  "Recommended helpers":"추천 헬퍼",
+  "No matching community posts yet. Post your question or book local help and a helper can assist you.":"아직 맞는 커뮤니티 글이 없어요. 질문을 남기거나 현지 헬프를 예약하면 헬퍼가 도와줄 수 있어요.",
   "Remove":"빼기",
   "Remove {name}":"{name} 빼기",
   "{count} file(s) selected. Draft text is saved on this device; photos are not.":"파일 {count}개 선택됨. 글은 이 기기에 임시저장되지만 사진은 저장되지 않아요.",
