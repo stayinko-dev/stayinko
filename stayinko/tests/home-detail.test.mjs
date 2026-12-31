@@ -39,7 +39,7 @@ test('home Korean strings and city names are translated', () => {
 
 test('compare remove meets tap target; cache versions bumped', () => {
   assert.ok(css.includes('.compare-remove{min-height:var(--tap);min-width:var(--tap)'));
-  assert.ok(read('../dist/index.html').includes('app.js?v=67'));
-  assert.ok(read('../dist/index.html').includes('design-system.css?v=18'));
-  assert.ok(read('../dist/service-worker.js').includes('stayinko-v79'));
+  assert.ok(read('../dist/index.html').includes('app.js?v=68'));
+  assert.ok(read('../dist/index.html').includes('design-system.css?v=19'));
+  assert.ok(read('../dist/service-worker.js').includes('stayinko-v80'));
 });

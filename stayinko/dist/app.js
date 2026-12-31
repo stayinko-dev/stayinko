@@ -827,10 +827,14 @@ function communityEditor(kind = null) {
     `<label>${t(label)}<input name="${name}" type="${inputType}" value="${escape(Array.isArray(value) ? value.join(', ') : value)}" ${attributes} ${required ? 'required' : ''}></label>`;
   const region = () => field('region','Region','maxlength="80"', 'text', details.region || details.where);
   const select = (name,label,choices) => `<label>${t(label)}<select name="${name}" required>
-    <option value="">${t('Choose an option')}</option>${options(choices.map(([value,title])=>[value,t(title)]),(name === 'status' ? details.status || 'available' : details[name] || (name === 'service' ? params.get('service') : '')))}</select></label>`;
+    <option value="">${t('Choose an option')}</option>${options(choices.map(([value,title])=>[value,t(title)]),(name === 'status' ? details.status || 'available' : details[name] || (name === 'service' ? serviceParam : '')))}</select></label>`;
   const yesNo = (name,label) => select(name,label,[['yes','Yes'],['no','No']]);
   const roomFlag = (name,label) => `<label><span><input name="${name}" type="checkbox"${details[name] ? ' checked' : ''}> ${t(label)}</span></label>`;
   const serviceOptions = services.map(([name,,id])=>[id,name]);
+  // 헬프 카드·체크리스트 링크의 카테고리 이름(paperwork/translation)을
+  // 글쓰기 선택지 id(gov/translate)에 맞춘다. 안 맞추면 선택이 비어 버린다.
+  const serviceParam = {paperwork:'gov',translation:'translate'}[params.get('service')]
+    || params.get('service');
   const neighborhood = () => field('neighborhood','Neighborhood','maxlength="80"');
   const amount = (name,label,min) => field(name,label,`min="${min}" max="100000000" step="1" inputmode="numeric"`,'number');
   const titleField = () => field('subject','Title','maxlength="100"','text',editing?.subject);
@@ -862,7 +866,7 @@ function communityEditor(kind = null) {
         <p>${t('We keep your evidence document until you delete your account or ask us to delete it, and delete it then. You can delete it yourself from My room posts; the post then needs new evidence before it can be public again.')}</p>
         <label><span><input type="checkbox" name="roomEvidenceConsent" required> ${t('I agree that I am responsible if this listing is false or misleading.')}</span></label>`,
     looking:()=>neighborhood()+field('moveIn','Move-in date','','date')+field('months','Stay (months)','min="1" max="120" step="1"','number')+amount('budget','Monthly budget (KRW)',1)+media,
-    request:()=>titleField()+select('service','Service',[...serviceOptions,['moving','Moving'],['other','Other']])
+    request:()=>titleField()+select('service','Service',[...serviceOptions,['settlement','Arrival settlement package'],['moving','Moving'],['other','Other']])
       +field('region','Region or online','maxlength="80"','text',details.region || details.where || editing?.region)
       +field('date','Preferred date (optional)','','date',details.date || details.when?.slice(0,10),false)
       +field('language','Preferred language (optional)','maxlength="80"','text',details.language,false)
