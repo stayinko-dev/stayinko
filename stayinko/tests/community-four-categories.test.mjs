@@ -41,7 +41,7 @@ test('write choices, search filter, korean labels, cache bump', () => {
   for (const [en,ko] of [['Food','맛집'],['Places','명소'],['Sharing','나눔'],['Beauty','뷰티']])
     assert.equal(phrase(en,'ko'), ko, en);
   assert.match(read('dist/community/index.html'), /app\.js\?v=78/);
-  assert.match(read('dist/service-worker.js'), /stayinko-v93/);
+  assert.match(read('dist/service-worker.js'), /stayinko-v94/);
 });
 
 test('AI sources only come from the four categories', () => {
