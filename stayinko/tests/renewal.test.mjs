@@ -32,8 +32,7 @@ test('renewal bottom nav is home/help/community/my with community FAB and AI bar
   assert.ok(app.includes('renewal-fab'));
   assert.ok(app.includes('Arrival settlement package'));
   assert.ok(app.includes('Host mode'));
-  assert.ok(app.includes('MCP connection'));
-  assert.ok(app.includes('id="my-bookings"'));
+  assert.ok(!app.includes('MCP connection'));
   assert.ok(app.includes("post.renewal_category === 'help_offer'"));
 });
 

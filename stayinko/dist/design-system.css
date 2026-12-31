@@ -1258,3 +1258,10 @@ html[lang="zh-TW"],html[lang="zh-Hant"]{--sk-font-display:"Noto Serif TC","Hahml
 .renewal-home>.renewal-filters.search-card .search-submit{grid-column:-2/-1;justify-self:end;width:auto;min-width:160px;background:#C2410C;color:#fff;border-color:#C2410C}
 @media(min-width:900px){.renewal-home>.renewal-filters.search-card .search-nodeposit{grid-column:1/4}}
 @media(max-width:899px){.renewal-home>.renewal-filters.search-card .search-submit{grid-column:1/-1;justify-self:end}}
+
+/* v46 — bottom tabs equal 4 columns (no empty 5th column skew), fonts on My/all pages */
+.bottom-header-bar .primary-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%!important}
+.bottom-header-bar .primary-nav a{width:100%}
+body,body *:not(h1):not(h1 *):not(.home-hero .board-home-title):not(.home-hero .board-home-title *):not(.brand-wordmark):not(.brand-wordmark *):not(.home-section-head h2):not(.community-head h1):not(.settlement-banner h2):not(.fx-page-hero h1):not(.help-glass-heading):not(.help-category-detail h2){font-family:var(--sk-font-body)!important}
+h1,h1 *,.home-hero .board-home-title,.home-hero .board-home-title *,.brand-wordmark,.brand-wordmark *,.home-section-head h2,.community-head h1,.settlement-banner h2,.fx-page-hero h1,.help-glass-heading,.help-category-detail h2{font-family:var(--sk-font-display)!important}
+.my-row,.my-section-title,.my-profile-head,.my-profile-text p,.my-edit-profile,[data-account-deletion]{font-family:var(--sk-font-body)!important}

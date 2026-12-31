@@ -827,13 +827,12 @@ function boardTabsNav(current,base = '/community/',tabs = boardTabs) {
 
 function communityPage() {
   const category = boardCategory();
-  const writeLabel = {question:'Ask a question',tips:'Share a life tip',
-    review:'Write a stay review',sharing:'Share or swap'}[category] || 'Write a post';
+  const writeLabel = 'Write a post';
   const guide = boardGuides[category];
   return section(`<div class="community-layout community-timeline community-stream board-page" lang="${language}">
     <div class="community-head"><div><h1>${t('Community')}</h1>
     <p class="board-tagline">${t('Real questions and tips from international students and residents who came to Korea before you.')}</p></div>
-    <button type="button" class="button board-ask" data-open-composer>+ ${t('Ask a question')}</button></div>
+    <button type="button" class="button board-ask" data-open-composer>+ ${t('Write a post')}</button></div>
     ${boardTabsNav(category)}
     <p class="board-guide"${guide ? '' : ' hidden'}>${guide ? t(guide) : ''}</p>
     <form class="ai-ask-bar" data-ai-ask>
@@ -1190,8 +1189,7 @@ function renderCommunityFeed() {
   const catSelect = content.querySelector('[data-community-search] select[name="cat"]');
   if (catSelect && catSelect.value !== category) catSelect.value = category;
   const writeButton = content.querySelector('.board-write');
-  if (writeButton) writeButton.textContent = t({question:'Ask a question',tips:'Share a life tip',
-    review:'Write a stay review',sharing:'Share or swap'}[category] || 'Write a post');
+  if (writeButton) writeButton.textContent = t('Write a post');
   const guideBox = content.querySelector('.board-guide');
   if (guideBox) { guideBox.hidden = !boardGuides[category]; guideBox.textContent = boardGuides[category] ? t(boardGuides[category]) : ''; }
   const media = [...feed.querySelectorAll('[data-media-id]')];
@@ -1698,12 +1696,10 @@ function myPage() {
     info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13h.01M12 11v6',
   };
   return section(`<div class="my-profile-head"><span class="my-avatar" aria-hidden="true">S</span><div class="my-profile-text"><h1>${t('My')}</h1><p>${t('Review your records and saved places.')}</p></div><a class="my-edit-profile" href="/profile/">${t('Edit profile')}</a></div>`
-    + `<div class="buttons my-auth-buttons" hidden>${link('/login',t('Log in'))}${link('/signup',t('Create account'),'outline')}</div>`
     + reconfirmBanner
     + oldRoomBanner
     + (stats.length ? `<div class="my-stats">${stats.map(([count,label])=>`<div class="my-stat"><b>${count}</b><span>${label}</span></div>`).join('')}</div>` : '')
     + (firstMemory ? `<p class="my-first-memory">${t('First memory')}: ${escape(firstMemory)}</p>` : '')
-    + `<div class="profile-completeness" data-profile-completeness><output aria-live="polite">${t('Loading…')}</output></div>`
     + `<nav class="my-menu" aria-label="${t('My activity')}">`
     + myRow('#my-memories',icons.posts,'My Korea Memories',memoryPosts.length)
     + myRow('#my-records',icons.posts,'My posts',myRecords.length)
@@ -1720,12 +1716,11 @@ function myPage() {
     + myRow('/profile/',icons.profile,'Edit profile')
     + myRow('/login/?reset=1',icons.lock,'Change password')
     + myRow('#my-bookings',icons.reviews,'Write a review')
-    + `<div class="my-row"><span class="my-row-icon">${myIcon(icons.info)}</span><span class="my-row-label">${t('MCP connection')}</span><span class="my-row-value">${t('Read-only · listings / my favorites / my bookings')}</span></div>`
-    + `<p class="post-meta">${t('An AI assistant you connect can read your favorites and bookings. It cannot book, message or change anything. Ask support below to connect one.')}</p>`
+    + myRow('#my-delete-account',icons.lock,'Delete account')
     + `</nav>`
-    + `<form class="my-logout" data-auth="logout" method="post" hidden><fieldset disabled><p>${t('Signed in as')} <strong data-session-email></strong></p><button class="my-row my-logout-row" type="submit"><span class="my-row-label">${t('Log out')}</span><span class="my-chevron" aria-hidden="true">›</span></button></fieldset><output aria-live="polite"></output></form><section data-account-deletion hidden>
+    + `<form class="my-logout" data-auth="logout" method="post" hidden><fieldset disabled><p>${t('Signed in as')} <strong data-session-email></strong></p><button class="my-row my-logout-row" type="submit"><span class="my-row-label">${t('Log out')}</span><span class="my-chevron" aria-hidden="true">›</span></button></fieldset><output aria-live="polite"></output></form><section id="my-delete-account" data-account-deletion>
       <h3>${t('Delete account')}</h3>
-      <button type="button" class="button outline" disabled>${t('Request account deletion')}</button>
+      <button type="button" class="button outline">${t('Request account deletion')}</button>
       <output aria-live="polite"></output>
     </section>`
     + `<h2 class="my-section-title">${t('Notifications')}</h2><div data-settings-notifications><output aria-live="polite">${t('Loading…')}</output></div>`
@@ -1756,42 +1751,8 @@ function myPage() {
     + myRow('/terms/',icons.info,'Terms of Service')
     + myRow('/privacy/',icons.info,'Privacy Policy')
     + `<div class="my-row"><span class="my-row-icon">${myIcon(icons.info)}</span><span class="my-row-label">${t('App version')}</span><span class="my-row-value">v83</span></div>`
-    + `</nav>`) +
-    section(`<div id="my-records">`
-      + myGroup('my-memories','My Korea Memories',memoryPosts,myEmpty.memories)
-      + myGroup('my-rooms','My listings',roomPosts,myEmpty.rooms)
-      + myGroup('my-community','My community posts',communityPosts,myEmpty.community)
-      + (myHasMore.mine ? loadMoreButton('mine') : '')
-      + `<div id="my-reviews" data-my-reviews>`+title(t('Reviews about me'))+'<output aria-live="polite">'+t('Loading…')+'</output></div>'
-      + '</div>', 'surface') +
-    section(`<div id="my-bookings" data-my-bookings>`+title(t('Booking requests'))
-      + emptyState('No booking requests yet.',
-          'When you request a stay or settlement help, its status will show here.',
-          link('/',t('Browse stays')) + link('/help/',t('Request help'),'outline'))
-      + '</div>','surface') +
-    section(`<div id="my-helper" data-helper-apply><output aria-live="polite">${t('Loading…')}</output></div>`,'surface') +
-    section(`<div id="my-saved">`+title(t('Saved'))
-      + (savedPosts.length ? `<label class="saved-sort">${t('Sort saved posts')}
-          <select data-saved-sort>${options([['recentSaved',t('Recently saved')],['oldestSaved',t('Oldest saved')],['newestPost',t('Newest post')]],savedSort)}</select></label>` : '')
-      + (savedListings.length || savedPosts.length
-      ? savedListings.map(item => communityListingCard(item).replace('</article>',
-        `<button class="button outline" type="button" data-favorite="${escape(item.id)}" aria-pressed="true">${t('Remove saved stay')}</button></article>`)).join('')
-        + (visibleSaved.length ? postFeed(visibleSaved,{badges:true,savedManage:true}) : '')
-        + unavailableSaved.map(post=>`<article class="post-card saved-unavailable">
-            <div class="post-content"><div class="post-meta"><span class="chip saved-state">${t('No longer available')}</span></div>
-            <p class="post-body">${t('This saved post is hidden or waiting for the author to reconfirm it, so it cannot be opened right now.')}</p>
-            <button class="button outline" type="button" data-post-action="save" data-id="${escape(post.id)}">${t('Remove from saved')}</button>
-            <p data-reaction-status role="status"></p></div></article>`).join('')
-      : emptyState('No saved posts yet.',
-          'Save rooms and posts you want to come back to.',
-          link('/',t('Browse stays'))
-          + link('/community/?cat=all',t('All'),'outline')))
-      + (favorites.length > savedListings.length
-        ? `<div class="empty empty-state" role="status"><strong>${t('Some saved stays are no longer available.')}</strong><p>${t('They may have been hidden or removed by the host.')}</p><div class="empty-actions"><button class="button outline" type="button" data-clear-stale-favorites>${t('Remove unavailable saved stays')}</button></div></div>`
-        : '')
-      + (myHasMore.saved ? loadMoreButton('saved') : '')+'</div>','surface');
+    + `</nav>`);
 }
-
 function comingSoon() {
   return section(title(t('Coming soon'),t('This feature is not available yet. Browse rooms and community posts instead.'))
     + '<div class="buttons">' + link('/community/?cat=all',t('All')) + link('/',t('Home'),'outline') + '</div>');
@@ -2080,10 +2041,6 @@ if (accountDeletion) import('./account-deletion.js').then(module => module.mount
   accountDeletion.querySelector('output').textContent = t('Account settings could not load.');
 });
 const settingsNotifications = content.querySelector('[data-settings-notifications]');
-const completenessBox = content.querySelector('[data-profile-completeness]');
-if (completenessBox) import('./member-profile.js').then(m=>m.mountProfileCompleteness(completenessBox, content.querySelector('[data-my-city-setting]'))).catch(()=>{
-  completenessBox.querySelector('output').textContent = t('Could not load profile completeness.');
-});
 if (settingsNotifications) import('./member-alerts.js').then(module => module.mountSettingsNotifications(settingsNotifications)).catch(() => {
   settingsNotifications.querySelector('output').textContent = t('Notifications are temporarily unavailable.');
 });

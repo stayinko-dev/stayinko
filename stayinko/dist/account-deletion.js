@@ -9,7 +9,12 @@ export async function mountAccountDeletion(section) {
   const client = await createDataClient();
   if (!client) return;
   const {data} = await client.auth.getSession();
-  if (!data?.session?.user) return;
+  if (!data?.session?.user) {
+    const button = section.querySelector('button');
+    button.disabled = false;
+    button.addEventListener('click', () => { location.href = '/login/?next=/my/'; });
+    return;
+  }
   const button = section.querySelector('button');
   const output = section.querySelector('output');
   const note = document.createElement('p');

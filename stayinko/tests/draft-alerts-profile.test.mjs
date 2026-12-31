@@ -22,7 +22,7 @@ test('profile completeness and city setting',()=>{
   assert.match(profile,/mountProfileCompleteness/);
   assert.match(profile,/stayinko-my-city/);
   assert.match(app,/data-my-city-setting/);
-  assert.match(app,/data-profile-completeness/);
+  assert.doesNotMatch(app,/data-profile-completeness/);
 });
 test('korean translations and cache bump',()=>{
   for (const k of ['Profile completeness','No unread notifications.','Save city'])
