@@ -811,3 +811,57 @@ label:has(input[type="checkbox"]){border-style:solid!important;border-color:#E7D
   body.sk-redesign .primary-nav svg{display:none}
 }
 @media(prefers-reduced-motion:reduce){.card,.post-card{transition:none}.card:hover,.post-card:hover{transform:none}}
+
+/* v25 — pages pack full apply (2026-12-31): the pack is the design, not a
+   layer under Pickle. Single bottom tab bar (no stacked filter bar),
+   pack hero/tokens/radii on every shell (all pages carry .sk-redesign). */
+:root{--ws-bg:#fbf8f3;--ws-surface:#ffffff;--ws-surface-soft:#f4efe6;--ws-ink:#1e1b18;--ws-muted:#665d53;--ws-accent:#c2410c;--ws-accent-dark:#9a3412;--ws-accent-soft:#fff1eb;--ws-sage:#2f5d50;--ws-sage-soft:#edf5f1;--ws-line:#e7dfd3;--text-hero:clamp(32px,6vw,52px);--radius-sm:10px;--radius:16px;--radius-lg:22px;--shadow-sm:0 2px 10px rgba(30,27,24,.05);--shadow-md:0 12px 32px rgba(30,27,24,.08);--max-w:1120px}
+html,body{background:var(--ws-bg)!important;color:var(--ws-ink)}
+body.sk-redesign.main-layout{display:block!important;max-width:none!important;width:auto!important;margin:0!important;padding:0 0 calc(88px + env(safe-area-inset-bottom))!important}
+body.sk-redesign .wrap{max-width:var(--max-w)!important;margin-inline:auto!important;padding-inline:16px!important;width:auto!important}
+body.sk-redesign main#content{max-width:var(--max-w);margin:0 auto;padding:20px 16px 32px}
+body.sk-redesign main#content>.section>.wrap{padding-inline:0!important}
+body.sk-redesign header.site-header{position:sticky!important;top:0;z-index:40;background:rgba(251,248,243,.88)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ws-line)!important}
+body.sk-redesign header .top{height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+body.sk-redesign .header-logo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ws-ink);min-height:44px;width:auto!important}
+body.sk-redesign .brand-dot{width:26px;height:26px;border-radius:8px;background:var(--ws-accent);color:#fff;display:grid;place-items:center;flex:none}
+body.sk-redesign .brand-wordmark{font-family:"Noto Serif KR",Georgia,serif;font-weight:900;font-size:21px;letter-spacing:-.03em;color:var(--ws-ink)}
+body.sk-redesign .brand-wordmark b{color:var(--ws-accent)}
+/* Single bottom tab bar on mobile — nothing stacked above it */
+@media(max-width:759px){
+  body.sk-redesign .primary-nav{position:fixed!important;bottom:0;left:0;right:0;top:auto;z-index:45;display:grid!important;grid-template-columns:repeat(4,1fr);width:auto!important;transform:none!important;background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:0!important;border-top:1px solid var(--ws-line)!important;border-radius:0!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important}
+  body.sk-redesign .primary-nav a{min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px!important;color:var(--ws-muted)!important;font-weight:600;font-size:13px;text-decoration:none;background:transparent!important}
+  body.sk-redesign .primary-nav a[aria-current="page"],body.sk-redesign .primary-nav a.is-active{color:var(--ws-accent)!important;font-weight:800;background:transparent!important}
+}
+@media(min-width:760px){
+  body.sk-redesign{padding-bottom:0!important}
+  body.sk-redesign main#content{padding:28px 24px 64px}
+  body.sk-redesign .primary-nav{position:static!important;display:flex!important;align-items:center;gap:6px;background:transparent!important;border:0!important;padding:0!important;width:auto!important;transform:none!important;margin-inline:auto}
+  body.sk-redesign .primary-nav a{min-height:40px;padding:0 16px!important;border-radius:999px!important;color:var(--ws-muted)!important;font-weight:600;font-size:15px}
+  body.sk-redesign .primary-nav a:hover{background:var(--ws-surface-soft)!important;color:var(--ws-ink)!important}
+  body.sk-redesign .primary-nav a[aria-current="page"],body.sk-redesign .primary-nav a.is-active{background:var(--ws-ink)!important;color:#fff!important}
+  body.sk-redesign .primary-nav svg{display:none}
+}
+/* Filter bar lives in the page flow (pack step 3), never fixed */
+.home-filter-bar{position:static;display:flex;align-items:center;gap:8px;overflow-x:auto;padding:10px;margin:16px 0;border:1px solid var(--ws-line);border-radius:999px;background:#fff;box-shadow:var(--shadow-sm);scrollbar-width:none}
+.home-filter-bar .chip{flex:none;background:var(--ws-surface-soft);border-color:transparent}
+.home-filter-bar .chip.is-active,.home-filter-bar .chip[aria-current],.home-filter-bar .chip[aria-pressed="true"]{background:var(--ws-ink)!important;color:#fff!important;border-color:var(--ws-ink)!important}
+.home-filter-bar .sort-dropdown{flex:none;margin-left:auto}
+/* Pack hero */
+.home-hero{border-radius:var(--radius-lg)!important;min-height:min(68vh,480px)!important;height:auto!important;padding:32px 24px 24px!important;box-shadow:var(--shadow-md)!important;justify-content:flex-end}
+.home-hero::after{background:linear-gradient(180deg,rgba(20,16,12,.08) 0%,rgba(20,16,12,.28) 42%,rgba(20,16,12,.82) 100%)}
+.home-hero .board-home-title{font-family:"Noto Serif KR",Georgia,serif;font-size:var(--text-hero)!important;line-height:1.12;font-weight:900;letter-spacing:-.025em;color:#fff}
+.home-quick-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.home-quick-chips .chip{background:rgba(255,255,255,.94);border-color:transparent;color:var(--ws-ink)}
+/* Pack buttons, chips, cards */
+.button,.btn{border-radius:var(--radius-sm)!important;background:var(--ws-accent);color:#fff}
+.button:hover,.btn:hover{background:var(--ws-accent-dark);color:#fff}
+.button.outline{background:var(--ws-surface);color:var(--ws-ink);border:1px solid var(--ws-line)}
+.chip,.filter-pill{border-radius:999px;border:1px solid var(--ws-line);background:var(--ws-surface);color:var(--ws-ink);min-height:40px}
+.chip.is-active,.chip[aria-current],.chip[aria-pressed="true"],.filter-pill.is-active{background:var(--ws-ink)!important;color:#fff!important;border-color:var(--ws-ink)!important}
+.card,.post-card,.service-card{border:1px solid var(--ws-line);border-radius:var(--radius)!important;background:var(--ws-surface);box-shadow:var(--shadow-sm)}
+@media(hover:hover){.card:hover,.post-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}}
+body.sk-redesign footer{max-width:var(--max-w);margin:32px auto 0;padding:24px 16px 36px;border-top:1px solid var(--ws-line);color:var(--ws-muted);font-size:13px;background:transparent}
+@media(prefers-reduced-motion:reduce){.card,.post-card{transition:none}.card:hover,.post-card:hover{transform:none}}
+
+.bottom-toolbar{display:none!important}
