@@ -175,6 +175,27 @@ function settlementPackageGrid() {
   </div>`;
 }
 
+// 해상도(DPR) 대응: 알려진 로컬 이미지는 화면 폭×DPR에 맞는 변형을 고르게 srcset을 붙인다.
+// 변형 파일은 원본을 줄여 SVG로 감싼 텍스트 자산이라 레포에 그대로 올릴 수 있다.
+const responsiveVariants = {
+  'redesign-hero-seoul.svg': [[480,'redesign-hero-seoul-480.svg'],[768,'redesign-hero-seoul-768.svg'],[1152,'redesign-hero-seoul.svg']],
+  'redesign-room-seoul.svg': [[480,'redesign-room-seoul-480.svg'],[768,'redesign-room-seoul-768.svg'],[1152,'redesign-room-seoul.svg']],
+  'redesign-help-street.svg': [[360,'redesign-help-street-360.svg'],[540,'redesign-help-street-540.svg'],[720,'redesign-help-street.svg']],
+  'generated-neighborhood.webp': [[480,'generated-neighborhood-480.svg'],[800,'generated-neighborhood-800.svg'],[1200,'generated-neighborhood.webp']],
+  'home-korea-explore.webp': [[500,'home-korea-explore-500.svg'],[1000,'home-korea-explore-1000.svg'],[1500,'home-korea-explore.webp']],
+  'community-life-explore.webp': [[500,'community-life-explore-500.svg'],[1000,'community-life-explore-1000.svg'],[1500,'community-life-explore.webp']],
+  'city-seoul.jpg': [[320,'city-seoul-320.svg'],[480,'city-seoul-480.svg'],[640,'city-seoul.jpg']],
+  'city-busan.jpg': [[320,'city-busan-320.svg'],[480,'city-busan-480.svg'],[640,'city-busan.jpg']],
+};
+const CARD_SIZES = '(max-width:767px) calc(100vw - 32px),(max-width:1023px) 50vw,(max-width:1439px) 33vw,400px';
+function srcsetAttrs(src, sizes = CARD_SIZES) {
+  const clean = String(src || '').split('?')[0];
+  const name = clean.split('/').pop();
+  const variants = responsiveVariants[name];
+  if (!variants || !clean.includes('/assets/')) return '';
+  const dir = clean.slice(0, clean.length - name.length);
+  return ` srcset="${variants.map(([w,file]) => `${dir}${file} ${w}w`).join(', ')}" sizes="${sizes}"`;
+}
 const escape = (value = '') => String(value ?? '').replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[c]);
@@ -350,7 +371,7 @@ function postMedia(entries) {
       : `data-media-id="${escape(file.id)}"`;
     const position = ['left','center','right'].includes(file.position) ? ' post-photo-'+file.position : '';
     return `<figure class="${position ? 'post-photo-tile'+position : ''}">${file.type.startsWith('image/')
-      ? `<img ${source} alt="${t('Post photo')} ${index+1}" loading="lazy" decoding="async">`
+      ? `<img ${source}${safeSrc ? srcsetAttrs(safeSrc,'(max-width:767px) calc(100vw - 32px),640px') : ''} alt="${t('Post photo')} ${index+1}" loading="lazy" decoding="async">`
       : `<video ${source} ${file.poster && /^https:\/\//.test(file.poster) ? `poster="${escape(file.poster)}"` : ''} controls playsinline preload="metadata" aria-label="${t('Post video')} ${index+1}"></video>`
     }</figure>`;
   }).join('')}</div>`;
@@ -740,7 +761,7 @@ function listingCards(items, carousel = false, variant = '') {
     const region = [item.city, item.area || item.station].filter(Boolean).map(part => t(part)).join(' · ');
     const walk = item.walkLabel || (item.university ? `${item.university}` : item.station || '');
     return `<article class="card listing fx-reveal">
-      <span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(t(item.name || ''))}" loading="lazy" decoding="async">
+      <span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}"${srcsetAttrs(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])} width="800" height="500" alt="${escape(t(item.name || ''))}" loading="lazy" decoding="async">
         <span class="listing-badge listing-verified">✓ ${t('Verified')}</span>
         <button type="button" class="listing-favorite${saved ? ' is-saved' : ''}" data-favorite="${escape(item.id)}" aria-pressed="${saved}" aria-label="${t(saved ? 'Remove saved stay' : 'Save this stay')}" title="${t(saved ? 'Remove saved stay' : 'Save this stay')}">${lucide('heart',20)}</button>
       </span>
@@ -775,7 +796,7 @@ function arrivalGuide() {
     <p class="arrival-kicker">${t('Your first week in Seoul')}</p>
     <h1>${t('Get settled, one step at a time.')}</h1>
     <p>${t('Start with a checklist or choose local help for the part you need.')}</p>
-    <img src="/assets/generated-neighborhood.webp" alt="${t('An illustrative sunny street scene')}" width="1200" height="750">
+    <img src="/assets/generated-neighborhood.webp"${srcsetAttrs('/assets/generated-neighborhood.webp','(max-width:767px) calc(100vw - 32px),800px')} alt="${t('An illustrative sunny street scene')}" width="1200" height="750" decoding="async">
   </div>
   <div class="arrival-list">${cards.map(([id,name,description,action])=>`<article class="card arrival-card">
     <span class="guide-icon">${guideIcon(id)}</span><div><h2>${t(name)}</h2><p>${t(description)}</p>
@@ -997,7 +1018,7 @@ function communityEditor(kind = null) {
 function communityListingCard(item) {
   return `<article class="card listing community-listing" id="listing-${escape(item.id)}">
     <div class="post-meta"><strong class="chip">${t('Housing')} · ${t('Verified stay')}</strong></div>
-    <a href="/property?id=${encodeURIComponent(item.id)}">${item.photos?.length ? `<img src="${escape(item.photos[0])}" alt="" loading="lazy" decoding="async">` : ''}
+    <a href="/property?id=${encodeURIComponent(item.id)}">${item.photos?.length ? `<img src="${escape(item.photos[0])}"${srcsetAttrs(item.photos[0])} width="800" height="500" alt="" loading="lazy" decoding="async">` : ''}
     <h3>${escape(t(item.name || ''))}</h3><p>${escape(t(item.city || ''))} · ₩${Number(item.price).toLocaleString()}${perMonth}</p></a>
   </article>`;
 }
@@ -1037,7 +1058,7 @@ function communityBoardRow(post) {
   return `<article class="board-row${cover ? '' : ' board-row-no-cover'}">
     ${cover ? `<a class="board-row-cover" href="${url}" aria-label="${escape(summary)}">${cover.type.startsWith('video/')
       ? `<video src="${escape(cover.src)}" muted playsinline preload="metadata" aria-label="${t('Post video')}"></video>`
-      : `<img src="${escape(cover.src)}" alt="" loading="lazy" referrerpolicy="no-referrer">`}</a>` : ''}
+      : `<img src="${escape(cover.src)}"${srcsetAttrs(cover.src,'(max-width:767px) calc(100vw - 32px),640px')} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`}</a>` : ''}
     <div class="board-row-text">
     <p class="board-row-head"><strong class="board-badge">${escape(t(badge))}</strong><span class="board-author">${escape(nickname)}</span></p>
     <h2><a href="${url}">${escape(t(summary))}</a></h2>
@@ -1294,7 +1315,7 @@ function homePage() {
   return section(`<div class="renewal-home" lang="${language}">
     <div data-site-notice></div>
     <div class="home-hero">
-      <img class="home-hero-img" src="/assets/redesign-hero-seoul.svg?v=34" alt="${t('Seoul cityscape at golden hour')}" loading="eager" decoding="async">
+      <img class="home-hero-img" src="/assets/redesign-hero-seoul.svg?v=34"${srcsetAttrs('/assets/redesign-hero-seoul.svg','100vw')} width="1152" height="864" alt="${t('Seoul cityscape at golden hour')}" loading="eager" fetchpriority="high" decoding="async">
       <p class="home-hero-eyebrow">✦ ${t('For international students & long-term residents')}</p>
       <h1 class="board-home-title"><span class="hero-title-line">${t('Find a stay.')}</span><span class="hero-title-line">${t('Get settled in Korea.')}</span></h1>
       <p class="board-tagline">${t('Verified stays and local help for international students and long-term residents.')}</p>
@@ -1343,7 +1364,7 @@ function homePage() {
       : `<div class="empty"><strong>${t('No properties found')}</strong><p>${t('Try adjusting your filters or choosing another city.')}</p>${hasFilters ? `<div class="empty-actions"><a class="button outline" href="./">${t('Clear filters')}</a></div>` : ''}</div>`}
     </section>
     <section class="help-banner settlement-banner" aria-label="${t('New in Korea?')}">
-      <div class="settlement-banner-photo"><img src="/assets/redesign-help-street.svg?v=34" alt="${t('A sunny neighborhood street in Korea')}" loading="lazy" decoding="async"></div>
+      <div class="settlement-banner-photo"><img src="/assets/redesign-help-street.svg?v=34"${srcsetAttrs('/assets/redesign-help-street.svg','(max-width:767px) calc(100vw - 32px),560px')} width="720" height="960" alt="${t('A sunny neighborhood street in Korea')}" loading="lazy" decoding="async"></div>
       <div class="settlement-banner-panel">
         <p class="settlement-banner-eyebrow">${t('Settlement help')}</p>
         <h2>${t('New in Korea?')}</h2>
@@ -1355,7 +1376,7 @@ function homePage() {
     ${compareSection()}
     ${recentSection()}
     <section class="qr-guide fx-reveal" aria-label="${t('Digital guidebook')}">
-      <div class="qr-guide-photo"><img src="/assets/city-seoul.jpg" alt="${t('Seoul')}" loading="lazy" decoding="async"></div>
+      <div class="qr-guide-photo"><img src="/assets/city-seoul.jpg"${srcsetAttrs('/assets/city-seoul.jpg','(max-width:767px) calc(100vw - 32px),480px')} width="640" height="640" alt="${t('Seoul')}" loading="lazy" decoding="async"></div>
       <div class="qr-guide-body">
         <p class="qr-guide-eyebrow">SmoothStay · ${t('Digital guidebook')}</p>
         <h2>${t('Welcome to your stay')}</h2>
@@ -1383,7 +1404,7 @@ function helpPage() {
     </div>`;
   if (!selectedCat) {
     return section(`<div class="renewal-help" lang="${language}">
-    <div class="fx-page-hero"><img src="/assets/redesign-help-street.svg?v=34" alt="${t('A sunny neighborhood street in Korea')}" loading="eager" decoding="async">
+    <div class="fx-page-hero"><img src="/assets/redesign-help-street.svg?v=34"${srcsetAttrs('/assets/redesign-help-street.svg','100vw')} width="720" height="960" alt="${t('A sunny neighborhood street in Korea')}" loading="eager" fetchpriority="high" decoding="async">
     <h1 class="board-home-title">${t('Local help for settling in')}</h1>
     <p class="board-tagline">${t('Helpers are listed only after verification. Hourly prices are shown before you request, and contact stays in the app.')}</p></div>
     <h2 class="help-glass-heading">${t('Choose a help category')}</h2>
@@ -1533,7 +1554,7 @@ function property() {
   if (!item) return missing();
   recordRecentStay(item.id);
   return section(`${title(item.name, t(item.city || ''))}<div class="card listing property-detail"><div class="property-split"><div class="property-main">
-    ${item.photos?.length ? `<div class="listing-gallery">${item.photos.map((src,index)=>`<button type="button" class="gallery-photo" data-lightbox="${escape(src)}" aria-label="${t('View photo larger')}"><img src="${escape(src)}" alt="${escape(t(item.name || ''))} ${t('Photo')} ${index+1}" loading="${index ? 'lazy' : 'eager'}"${index ? '' : ' fetchpriority="high"'} decoding="async"></button>`).join('')}</div>` :
+    ${item.photos?.length ? `<div class="listing-gallery">${item.photos.map((src,index)=>`<button type="button" class="gallery-photo" data-lightbox="${escape(src)}" aria-label="${t('View photo larger')}"><img src="${escape(src)}"${srcsetAttrs(src,'(max-width:767px) calc(100vw - 32px),900px')} width="1152" height="864" alt="${escape(t(item.name || ''))} ${t('Photo')} ${index+1}" loading="${index ? 'lazy' : 'eager'}"${index ? '' : ' fetchpriority="high"'} decoding="async"></button>`).join('')}</div>` :
       item.photo_paths?.length ? `<p><a href="/login/">${t('Log in')}</a>${t(' to view listing photos.')}</p>` : ''}
     <p class="property-price"><strong>₩${(Number(item.price) || 0).toLocaleString()}${perMonth}</strong>${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${(Number(item.deposit) || 0).toLocaleString()}</span>`}<span>${t('Minimum stay')} ${Math.max(1, Number(item.min_months) || 1)}${t('month(s)')}</span></p>
     ${item.station ? `<p>${t(item.renewal ? 'Neighborhood' : 'Nearest station')}: ${escape(t(item.station || ''))}</p>` : ''}${item.university ? `<p>${t('Nearby university')}: ${escape(t(item.university || ''))}</p>` : ''}

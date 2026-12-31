@@ -1,7 +1,7 @@
 // StayInKo service worker: static shell cache + offline fallback.
 // Bump CACHE_VERSION on every deploy that changes cached files so old
 // caches are deleted on activation.
-const CACHE_VERSION = 'stayinko-v124';
+const CACHE_VERSION = 'stayinko-v125';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 // GitHub Pages 하위 경로(/stayinko/)에서도 루트 배포에서도 같은 캐시 목록을 쓴다.
 // 기준은 서비스 워커 등록 범위(scope)이며, 없으면 워커 파일 위치에서 구한다.
@@ -10,16 +10,16 @@ const scoped = path => BASE_PATH + path;
 const PRECACHE = [
   '/',
   '/offline.html',
-  '/style.css?v=65',
+  '/style.css?v=66',
   '/account-deletion.js',
   '/alert-text.js',
   '/admin-review.js',
   '/ai-ask.js',
   '/booking-reviews.js',
-  '/design-system.css?v=47',
+  '/design-system.css?v=50',
   '/trade-flow.js',
   '/settlement.js',
-  '/app.js?v=102',
+  '/app.js?v=103',
   '/base-path.js',
   '/auth.js',
   '/community-data.js',
@@ -56,6 +56,7 @@ const PRECACHE = [
   '/manifest.ko.webmanifest',
   '/assets/stayinko-logo.svg?v=32',
   '/assets/app-icon.svg',
+  '/assets/app-icon-192.png',
   '/assets/app-icon-maskable.svg'
 ];
 // Never cache: auth config, API calls, or anything cross-origin.
