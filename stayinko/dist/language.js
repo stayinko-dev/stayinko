@@ -3,6 +3,13 @@ import {withBase} from './base-path.js';
 // 기본 영어보다 먼저 적용돼 한글이 뜨던 문제를 끊는다. 새 키에 저장된 선택만 존중한다.
 const storageKey = 'stayinko-interface-language-v2';
 const korean = {
+  "All help categories":"전체 도움 카테고리",
+  "Tap a category to open it. Verified helpers and the request form are inside.":"카테고리를 누르면 새 창이 열려요. 안에 검증된 헬퍼와 도움 요청 폼이 있어요.",
+  "Topic":"글머리",
+  "Any verified helper":"검증된 헬퍼 아무나",
+  "Topics this helper covers":"이 헬퍼가 선택한 세부 항목",
+  "Topics you can help with":"도와줄 수 있는 세부 항목",
+  "Write what you need help with.":"필요한 도움을 적어주세요.",
   "Helpers are listed only after verification. Hourly prices are shown before you request, and contact stays in the app.":"헬퍼는 검증을 마친 뒤에만 목록에 올라요. 시간당 요금은 요청 전에 보여주고, 연락은 앱 안에서 해요.",
   "Helpers charge by the hour, shown before you request. The total is an estimate — StayInKo does not take payment, so agree the amount and cancellation terms in messages before you pay.":"헬퍼 요금은 시간당이며 요청 전에 보여줘요. 총액은 예상 금액이고 StayInKo는 결제를 받지 않으니, 돈을 내기 전에 메시지로 금액과 취소 조건을 정하세요.",
   "Helpers are listed only after verification and contact stays in the app. Never pay in advance — agree the details in messages first.":"헬퍼는 검증을 마친 뒤에만 목록에 올라오고, 연락은 앱 안에서 해요. 선결제는 하지 말고 먼저 메시지로 내용을 정하세요.",
@@ -1513,6 +1520,14 @@ const korean = {
 // Japanese / Chinese: major-screen phrases. Anything missing falls
 // back to English (see phrase()).
 const japanese = {
+  "All help categories":"すべてのサポートカテゴリ",
+  "Tap a category to open it. Verified helpers and the request form are inside.":"カテゴリをタップすると新しい画面が開きます。検証済みヘルパーと依頼フォームがあります。",
+  "Topic":"トピック",
+  "Any verified helper":"検証済みヘルパーなら誰でも",
+  "Helper":"ヘルパー",
+  "Topics this helper covers":"このヘルパーが選んだ項目",
+  "Topics you can help with":"対応できる項目",
+  "Write what you need help with.":"必要なサポートを書いてください。",
   'Home':'ホーム','Help':'ヘルプ','Community':'コミュニティ','My':'マイページ',
   'Log in':'ログイン','Sign up':'新規登録','Log out':'ログアウト','Notifications':'通知','Menu':'メニュー',
   'Language':'言語','Interface language':'表示言語','Admin login':'管理者ログイン',
@@ -1608,6 +1623,14 @@ const japanese = {
   "Now choose a verified helper below to send your request.":"下から検証済みヘルパーを選んで依頼を送ってください。",
 };
 const chinese = {
+  "All help categories":"全部帮助类别",
+  "Tap a category to open it. Verified helpers and the request form are inside.":"点击类别会打开新页面，里面有已核实的帮手和请求表单。",
+  "Topic":"主题",
+  "Any verified helper":"任意已核实帮手",
+  "Helper":"帮手",
+  "Topics this helper covers":"该帮手选择的项目",
+  "Topics you can help with":"你能帮忙的项目",
+  "Write what you need help with.":"写下你需要的帮助。",
   'Home':'首页','Help':'帮助','Community':'社区','My':'我的',
   'Log in':'登录','Sign up':'注册','Log out':'退出登录','Notifications':'通知','Menu':'菜单',
   'Language':'语言','Interface language':'界面语言','Admin login':'管理员登录',

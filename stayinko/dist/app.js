@@ -1319,7 +1319,7 @@ function homePage() {
         <p class="settlement-banner-eyebrow">${t('Settlement help')}</p>
         <h2>${t('New in Korea?')}</h2>
         <p>${t('Airport, hospital, paperwork and translation help, plus an arrival settlement package.')}</p>
-        <a class="btn settlement-banner-button" href="/help/#settlement-package">${t('Explore arrival package')}</a>
+        <a class="btn settlement-banner-button" href="/help/?cat=package">${t('Explore arrival package')}</a>
       </div>
     </section>
     ${savedSearchSection()}
@@ -1344,54 +1344,39 @@ function homePage() {
 }
 
 function helpPage() {
-  const selectedCat = helpCategories.find(cat => cat.id === params.get('cat')) || helpCategories[0];
-  const selectedItem = selectedCat.items.includes(params.get('item')) ? params.get('item') : '';
-  const region = params.get('region') || '';
-  const helpers = posts().filter(post => (post.post_details?.kind === 'offer' || post.renewal_category === 'help_offer') && !post.renewal_hidden
-    && (!region || String(post.post_details?.region || post.region || '').toLowerCase().includes(region.toLowerCase())));
-  return section(`<div class="renewal-help" lang="${language}">
+  const selectedCat = helpCategories.find(cat => cat.id === params.get('cat')) || null;
+  const faq = `
+    <h2>${t('Questions, answered')}</h2>
+    <div class="fx-accordion">
+      <details><summary>${t('How does pricing work?')}</summary><p>${t('Helpers charge by the hour, shown before you request. The total is an estimate — StayInKo does not take payment, so agree the amount and cancellation terms in messages before you pay.')}</p></details>
+      <details><summary>${t('Is it safe?')}</summary><p>${t('Helpers are listed only after verification and contact stays in the app. Never pay in advance — agree the details in messages first.')}</p></details>
+      <details><summary>${t('Can I bundle help with a stay?')}</summary><p>${t('Yes — add airport, paperwork, hospital or translation help when you request a stay.')}</p></details>
+    </div>`;
+  if (!selectedCat) {
+    return section(`<div class="renewal-help" lang="${language}">
     <div class="fx-page-hero"><img src="/assets/redesign-help-street.svg?v=34" alt="${t('A sunny neighborhood street in Korea')}" loading="eager" decoding="async">
     <h1 class="board-home-title">${t('Local help for settling in')}</h1>
     <p class="board-tagline">${t('Helpers are listed only after verification. Hourly prices are shown before you request, and contact stays in the app.')}</p></div>
     <h2 class="help-glass-heading">${t('Choose a help category')}</h2>
-    <p class="board-guide">${t('Tap a category, then pick what you need. A verified helper can take it from there.')}</p>
+    <p class="board-guide">${t('Tap a category to open it. Verified helpers and the request form are inside.')}</p>
     <nav class="help-glass-grid" id="help-categories" aria-label="${t('Choose a help category')}">
-      ${helpCategories.map(cat => `<a class="help-glass-tile${cat.id === selectedCat.id ? ' is-selected' : ''}" href="/help/?cat=${cat.id}#help-categories" ${cat.id === selectedCat.id ? 'aria-current="true"' : ''}>
+      ${helpCategories.map(cat => `<a class="help-glass-tile" href="/help/?cat=${cat.id}">
         <span class="help-glass-num">${cat.num}</span>
         <span class="guide-icon">${guideIcon(cat.icon)}</span>
         <span class="help-glass-title">${t(cat.title)}</span>
         <span class="help-glass-count">${cat.items.length}</span>
       </a>`).join('')}
     </nav>
-    <article class="card help-category-detail" id="settlement-package">
-      <p class="help-glass-num">${selectedCat.num}</p>
-      <h2>${t(selectedCat.title)}</h2>
-      <ul class="help-item-list">
-        ${selectedCat.items.map(item => `<li><a class="help-item${item === selectedItem ? ' is-selected' : ''}" href="/help/?cat=${selectedCat.id}&item=${encodeURIComponent(item)}#verified-helpers"><span>${t(item)}</span><span aria-hidden="true">›</span></a></li>`).join('')}
-      </ul>
-      ${selectedCat.id === 'package' ? `<div class="buttons">${link('/arrival-guide/',t('See the arrival guide'),'outline')}</div>` : ''}
-    </article>
-    ${selectedItem ? `<p class="help-selected-note" role="status"><strong>${t('Selected help')}: ${t(selectedItem)}</strong><span>${t('Now choose a verified helper below to send your request.')}</span></p>` : ''}
-
-    <h2>${t('Questions, answered')}</h2>
-    <div class="fx-accordion">
-      <details><summary>${t('How does pricing work?')}</summary><p>${t('Helpers charge by the hour, shown before you request. The total is an estimate — StayInKo does not take payment, so agree the amount and cancellation terms in messages before you pay.')}</p></details>
-      <details><summary>${t('Is it safe?')}</summary><p>${t('Helpers are listed only after verification and contact stays in the app. Never pay in advance — agree the details in messages first.')}</p></details>
-      <details><summary>${t('Can I bundle help with a stay?')}</summary><p>${t('Yes — add airport, paperwork, hospital or translation help when you request a stay.')}</p></details>
-    </div>
-    <h2 id="verified-helpers">${t('Verified helpers')}</h2><div data-helper-directory><div class="page-skeleton helper-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div></div>
-    <div data-helper-apply><output aria-live="polite">${t('Loading…')}</output></div>
-    <h2>${t('Helpers by region')}</h2>
-    <form class="search" method="get" action="/help/">
-      <label><span aria-hidden="true">⌕</span><input name="region" type="search" maxlength="80"
-        aria-label="${t('Region')}" placeholder="${t('e.g. Sinchon')}" value="${escape(region)}"></label>
-      <button class="button">${t('Search')}</button>
-    </form>
-    ${helpers.length ? postFeed(helpers.slice(0, 12),{badges:true})
-      : `<div class="empty"><strong>${t('No helpers listed in this region yet.')}</strong>
-         <p>${t('Post a help request and helpers near you can respond.')}</p>
-         ${link('/help/#verified-helpers',t('Request help'))}</div>`}
-    <div data-settlement-checklist><output aria-live="polite">${t('Loading…')}</output></div>
+    ${faq}
+  </div>`);
+  }
+  return section(`<div class="renewal-help help-category-page" lang="${language}">
+    <p class="help-back"><a href="/help/">‹ ${t('All help categories')}</a></p>
+    <p class="help-glass-num">${selectedCat.num}</p>
+    <h1 class="board-home-title">${t(selectedCat.title)}</h1>
+    <h2 id="verified-helpers">${t('Verified helpers')}</h2>
+    <div data-helper-directory data-help-cat="${selectedCat.id}"><div class="page-skeleton helper-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div></div>
+    ${selectedCat.id === 'package' ? `<div class="buttons">${link('/arrival-guide/',t('See the arrival guide'),'outline')}</div>` : ''}
   </div>`);
 }
 
@@ -2029,7 +2014,7 @@ if (myBookings) import('./trade-flow.js').then(module => module.mountTradeCenter
     + `<p><button class="button outline" type="button" data-retry-load>${t('Try again')}</button></p>`;
 });
 const helperDirectory = content.querySelector('[data-helper-directory]');
-if (helperDirectory) import('./trade-flow.js').then(module => module.mountHelperDirectory(helperDirectory, params.get('region') || '')).catch(() => {
+if (helperDirectory) import('./trade-flow.js').then(module => module.mountHelperDirectory(helperDirectory, params.get('region') || '', helperDirectory.dataset.helpCat || params.get('cat') || '')).catch(() => {
   helperDirectory.innerHTML = `<p>${t('Helpers are temporarily unavailable.')}</p>`;
 });
 for (const applyBox of content.querySelectorAll('[data-helper-apply]')) {

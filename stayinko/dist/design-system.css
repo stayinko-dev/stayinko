@@ -1210,3 +1210,13 @@ h1,.home-hero .board-home-title,.brand-wordmark,.home-section-head h2,.community
 .help-item.is-selected{background:rgba(194,65,12,.12);border-color:rgba(194,65,12,.55)}
 .help-selected-note{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin:16px 0;padding:14px 18px;border-radius:14px;background:#F4EFE6;font-family:var(--sk-font-body)}
 @media(max-width:760px){.help-glass-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.help-glass-tile{min-height:128px;padding:14px}.help-item-list{grid-template-columns:minmax(0,1fr)}}
+
+/* Help category page (2026-12-31): helpers first, topic chips on top, request form below */
+.help-back{margin:0 0 8px}
+.help-back a{font-family:var(--sk-font-body,Pretendard,sans-serif);font-weight:600;color:var(--sk-accent,#c2410c);text-decoration:none}
+.helper-topic-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.helper-topic-chip{background:var(--sk-chip,#f4efe6);color:var(--sk-ink,#1e1b18);border:1px solid var(--sk-border,#e7ded2);font-family:var(--sk-font-body,Pretendard,sans-serif);font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.help-request-form{margin-top:24px}
+.help-request-form select,.help-request-form input,.help-request-form textarea{width:100%;min-width:0;box-sizing:border-box;font-family:var(--sk-font-body,Pretendard,sans-serif)}
+.helper-topic-group{margin:8px 0}
+.helper-topic-group summary{cursor:pointer;font-weight:600;padding:8px 0}
