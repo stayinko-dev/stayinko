@@ -1163,3 +1163,24 @@ mark,.fx-highlight{background:transparent!important;color:inherit!important;padd
 .board-page .board-row-excerpt{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;color:var(--sk-muted,#665D53);font-size:14px;line-height:1.5;margin:0}
 .board-page .board-row-actions{margin-top:12px;color:var(--sk-muted,#665D53)}
 @media(max-width:760px){.board-page .community-head{flex-wrap:wrap}.board-page .board-ask{padding:10px 16px}}
+
+/* v37 — community AI/search forms stay inside their containers; recommended cards visible */
+.ai-ask-bar,.community-search{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+.ai-ask-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border-radius:999px;padding:6px}
+.ai-ask-bar label{display:flex;align-items:center;gap:8px;min-width:0;width:100%;box-sizing:border-box;border:0;background:#F4EFE6;border-radius:999px;padding:4px 16px}
+.ai-ask-bar input{flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box;border:0;background:transparent;min-height:44px}
+.ai-ask-bar .button{flex:none;white-space:nowrap;border-radius:999px;min-height:44px}
+.ai-ask-bar output{grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+.ai-ask-bar output:empty{display:none}
+.community-search{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,200px) auto;align-items:stretch;gap:8px;margin-top:14px}
+.community-search label{display:flex;align-items:center;gap:8px;min-width:0;width:100%;box-sizing:border-box}
+.community-search input,.community-search select{flex:1 1 auto;min-width:0;width:100%;max-width:100%;box-sizing:border-box;min-height:44px}
+.community-search .button{white-space:nowrap;min-height:44px}
+@media(max-width:760px){
+  .ai-ask-bar{grid-template-columns:minmax(0,1fr)}
+  .ai-ask-bar .button{width:100%}
+  .community-search{grid-template-columns:minmax(0,1fr) auto}
+  .community-search label:first-child{grid-column:1/-1}
+}
+/* fx-reveal cards: observer adds .revealed, never .fx-in — keep listing cards visible */
+.recommended-grid .fx-reveal,.listing.fx-reveal{opacity:1;transform:none;clip-path:none}
