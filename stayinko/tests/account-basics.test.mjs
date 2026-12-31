@@ -63,7 +63,7 @@ test('confirmation resend and duplicate signup hide account existence and guide 
     values({email:'nobody@example.com'}), origin), resendNotice);
 
   const signupValues = values({name:'Member', email:'member@example.com',
-    password:'password-123', consent:'yes'});
+    password:'password-123', 'password-confirm':'password-123', consent:'yes'});
   const duplicate = await sendAuthRequest({signUp: fail('user_already_exists')},
     'signup', signupValues, origin);
   const fresh = await sendAuthRequest({signUp: ok({user:{}, session:null})},
@@ -71,6 +71,15 @@ test('confirmation resend and duplicate signup hide account existence and guide 
   assert.equal(duplicate, fresh, 'duplicate signup gets the same notice as a new signup');
   assert.match(duplicate, /already have an account with this email, log in or reset your password/);
   assert.doesNotMatch(duplicate, /already exists|already registered/i);
+
+  // 회원가입은 비밀번호를 두 번 입력해 일치해야만 가입 요청이 나간다.
+  let signUpCalls = 0;
+  const mismatch = await sendAuthRequest(
+    {signUp: async () => { signUpCalls += 1; return {data:{}, error:null}; }},
+    'signup', values({name:'Member', email:'member@example.com',
+      password:'password-123', 'password-confirm':'password-124', consent:'yes'}), origin);
+  assert.equal(mismatch, 'The two passwords do not match.');
+  assert.equal(signUpCalls, 0, 'mismatched signup confirmation never reaches the server');
 });
 
 test('signup and social sign-in require consent and record its version and time', async () => {
@@ -84,7 +93,7 @@ test('signup and social sign-in require consent and record its version and time'
   await sendAuthRequest(
     {signUp: async args => { signUpArgs = args; return {data:{user:{}, session:null}, error:null}; }},
     'signup', values({name:'Member', email:'member@example.com',
-      password:'password-123', consent:'yes'}), origin);
+      password:'password-123', 'password-confirm':'password-123', consent:'yes'}), origin);
   assert.equal(signUpArgs.options.data.accepted_policy_version, '2026-12-19');
   assert.ok(!Number.isNaN(Date.parse(signUpArgs.options.data.accepted_policy_at)),
     'consent time is recorded with the version');
@@ -118,6 +127,7 @@ test('account pages wire every entry point and deletion guidance in both languag
   assert.match(app, /비밀번호 재설정<\/a>/);
   // 복구 화면 확인 입력, 동의 체크 필수와 약관·개인정보 링크(라벨 밖이라 눌러도 체크가 바뀌지 않음).
   assert.match(app, /name="password-confirm"[^>]*required/);
+  assert.match(app, /mode === 'signup' \? `<label>\$\{t\('Confirm password'\)\}<input name="password-confirm"/);
   assert.match(app, /name="consent" value="yes" required><span><label for="consent">/);
   assert.match(app, /href="\/terms" target="_blank" rel="noopener"/);
   assert.match(app, /href="\/privacy" target="_blank" rel="noopener"/);
@@ -134,6 +144,7 @@ test('account pages wire every entry point and deletion guidance in both languag
   assert.match(style, /\.account-links a,\.auth-reset-link a\{[^}]*min-height:44px/);
 
   for (const english of [
+    'Confirm password',
     'Confirm new password',
     'The two passwords do not match.',
     'Your password has been changed.',
