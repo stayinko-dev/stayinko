@@ -3,6 +3,9 @@ import {withBase} from './base-path.js';
 // 기본 영어보다 먼저 적용돼 한글이 뜨던 문제를 끊는다. 새 키에 저장된 선택만 존중한다.
 const storageKey = 'stayinko-interface-language-v2';
 const korean = {
+  "Helpers are listed only after verification. Hourly prices are shown before you request, and contact stays in the app.":"헬퍼는 검증을 마친 뒤에만 목록에 올라요. 시간당 요금은 요청 전에 보여주고, 연락은 앱 안에서 해요.",
+  "Helpers charge by the hour, shown before you request. The total is an estimate — StayInKo does not take payment, so agree the amount and cancellation terms in messages before you pay.":"헬퍼 요금은 시간당이며 요청 전에 보여줘요. 총액은 예상 금액이고 StayInKo는 결제를 받지 않으니, 돈을 내기 전에 메시지로 금액과 취소 조건을 정하세요.",
+  "Helpers are listed only after verification and contact stays in the app. Never pay in advance — agree the details in messages first.":"헬퍼는 검증을 마친 뒤에만 목록에 올라오고, 연락은 앱 안에서 해요. 선결제는 하지 말고 먼저 메시지로 내용을 정하세요.",
   "한국어":"한국어",
   "List a verified stay as a host, or browse stays on Home.":"호스트로 검수된 숙소를 올리거나, 홈에서 숙소를 둘러보세요.",
   "Ask a question or share living info with other newcomers.":"질문을 남기거나 다른 새내기들과 생활 정보를 나눠 보세요.",

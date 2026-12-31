@@ -27,10 +27,10 @@ test('PWA precaches new modules and manifest has a PNG icon', () => {
 
 test('SEO uses absolute live URLs and sitemap exists', () => {
   const html = read('../dist/index.html');
-  assert.match(html, /rel="canonical" href="https:\/\/stayinko\.github\.io\/stayinko\/"/);
-  assert.match(html, /og:image" content="https:\/\/stayinko\.github\.io/);
-  assert.match(read('../dist/sitemap.xml'), /stayinko\.github\.io\/stayinko\/help\//);
-  assert.match(read('../dist/robots.txt'), /Sitemap: https:\/\/stayinko\.github\.io/);
+  assert.match(html, /rel="canonical" href="https:\/\/stayinko-dev\.github\.io\/stayinko\/"/);
+  assert.match(html, /og:image" content="https:\/\/stayinko-dev\.github\.io/);
+  assert.match(read('../dist/sitemap.xml'), /stayinko-dev\.github\.io\/stayinko\/help\//);
+  assert.match(read('../dist/robots.txt'), /Sitemap: https:\/\/stayinko-dev\.github\.io/);
 });
 
 test('new-screen strings have Korean translations', () => {
