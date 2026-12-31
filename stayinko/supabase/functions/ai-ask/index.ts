@@ -148,6 +148,7 @@ Deno.serve(async (request) => {
     const term = question.replace(/[%_]/g, ' ').split(/\s+/).filter(t => t.length > 1).slice(0, 6).join(' ');
     const {data} = await supabase.from('posts')
       .select('id,subject,body').is('deleted_at', null).eq('hidden', false)
+      .in('category', ['food','places','sharing','beauty'])
       .or(`subject.ilike.%${term}%,body.ilike.%${term}%`).limit(5);
     sources = data || [];
   }
@@ -155,6 +156,7 @@ Deno.serve(async (request) => {
     const {data} = await supabase.from('community_posts')
       .select('id,subject,body')
       .eq('renewal_hidden', false).eq('moderation_hidden', false)
+      .in('renewal_category', ['food','places','sharing','beauty'])
       .is('deleted_at', null).limit(5);
     sources = (data || []).filter((p: {subject?: string; body?: string}) =>
       (p.subject + ' ' + p.body).toLowerCase().includes(question.toLowerCase().split(' ')[0]));

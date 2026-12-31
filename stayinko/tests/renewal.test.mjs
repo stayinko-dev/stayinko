@@ -5,23 +5,22 @@ import {boardTabs,matchesBoard,normalizeCommunityCategory,postTags,renewalCatego
   from '../dist/community-layout.js';
 import {localAnswer} from '../dist/ai-ask.js';
 
-test('renewal community has exactly five categories, rooms hidden', () => {
+test('community has exactly four categories, help and rooms hidden', () => {
   assert.deepEqual(boardTabs.map(([cat]) => cat),
-    ['question','info','review','help_request','help_offer']);
+    ['food','places','sharing','beauty']);
   assert.equal(renewalCategory({post_details:{kind:'room'}}), null);
   assert.equal(renewalCategory({post_details:{kind:'looking'}}), null);
   assert.equal(normalizeCommunityCategory('room'), null);
-  assert.equal(normalizeCommunityCategory('needhelp'), 'help_request');
-  assert.equal(normalizeCommunityCategory('offer'), 'help_offer');
-  assert.equal(renewalCategory({post_details:{kind:'question'}}), 'question');
-  assert.equal(renewalCategory({post_details:{kind:'food'}}), 'info');
+  assert.equal(normalizeCommunityCategory('needhelp'), 'food');
+  assert.equal(renewalCategory({post_details:{kind:'question'},subject:'ARC help'}), null);
+  assert.equal(renewalCategory({post_details:{kind:'food'}}), 'food');
+  assert.equal(renewalCategory({post_details:{kind:'travel'}}), 'places');
+  assert.equal(renewalCategory({post_details:{kind:'beauty'}}), 'beauty');
   assert.deepEqual(postTags({post_details:{kind:'food'}}), ['restaurants']);
-  assert.deepEqual(postTags({post_details:{kind:'language'}}), ['language-exchange']);
-  assert.ok(matchesBoard({post_details:{kind:'request'}}, 'help_request'));
-  assert.ok(!matchesBoard({post_details:{kind:'room'}}, 'info'));
-  assert.equal(renewalCategory({renewal_category:'info', renewal_hidden:true}), null);
-  assert.equal(renewalCategory({renewal_category:'help_offer'}), 'help_offer');
-  assert.ok(matchesBoard({renewal_category:'question'}, 'question'));
+  assert.ok(!matchesBoard({post_details:{kind:'request'}}, 'food'));
+  assert.ok(!matchesBoard({post_details:{kind:'offer'}}, 'beauty'));
+  assert.equal(renewalCategory({renewal_category:'food', renewal_hidden:true}), null);
+  assert.ok(matchesBoard({renewal_category:'beauty'}, 'beauty'));
 });
 
 test('renewal bottom nav is home/help/community/my with community FAB and AI bar', () => {
@@ -39,8 +38,8 @@ test('renewal bottom nav is home/help/community/my with community FAB and AI bar
 });
 
 test('ai local fallback returns the contracted shape', () => {
-  const result = localAnswer('hospital in Seoul', {
-    posts:[{id:'p1', subject:'Hospital in Seoul', body:'Clinic list'}],
+  const result = localAnswer('restaurant in Seoul', {
+    posts:[{id:'p1', subject:'Restaurant in Seoul', body:'Clinic list restaurant', post_details:{kind:'food'}}],
     listings:[{id:'l1', name:'Stay', city:'Seoul', price:500000, deposit:0}],
     helpers:[{id:'h1'}],
   });

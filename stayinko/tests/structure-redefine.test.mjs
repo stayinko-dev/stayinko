@@ -16,31 +16,27 @@ test('bottom menu is Home / Help / Community / My (no center plus)',()=>{
   assert.ok(css.includes('.primary-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}'));
 });
 
-test('community categories are the renewal five; old kinds map in, rooms hidden',()=>{
+test('community categories are food/places/sharing/beauty; help and rooms hidden',()=>{
   assert.deepEqual(boardTabs.map(([cat])=>cat),
-    ['question','info','review','help_request','help_offer']);
-  assert.equal(renewalCategory({post_details:{kind:'question'}}),'question');
-  assert.equal(renewalCategory({post_details:{kind:'request'}}),'help_request');
-  assert.equal(renewalCategory({post_details:{kind:'offer'}}),'help_offer');
-  assert.equal(renewalCategory({post_details:{kind:'review'}}),'review');
-  // 언어교환·맛집·나눔·메모리 등 옛 종류는 정보교환으로 읽힌다.
-  for (const kind of ['language','food','sharing','general'])
-    assert.equal(renewalCategory({post_details:{kind}}),'info',kind);
-  assert.ok(matchesBoard({topic:'Korea memory',post_details:{kind:'general'}},'info'));
-  // 방 글은 커뮤니티에 섞이지 않는다.
+    ['food','places','sharing','beauty']);
+  assert.equal(renewalCategory({post_details:{kind:'request'}}),null);
+  assert.equal(renewalCategory({post_details:{kind:'offer'}}),null);
+  assert.equal(renewalCategory({post_details:{kind:'food'}}),'food');
+  assert.equal(renewalCategory({post_details:{kind:'travel'}}),'places');
+  assert.equal(renewalCategory({post_details:{kind:'beauty'}}),'beauty');
+  assert.ok(matchesBoard({topic:'Korea memory',post_details:{kind:'general'}},'places'));
+  assert.ok(matchesBoard({topic:'Sharing',post_details:{kind:'general'}},'sharing'));
   assert.equal(renewalCategory({post_details:{kind:'room'}}),null);
   assert.equal(renewalCategory({post_details:{kind:'looking'}}),null);
-  assert.ok(!matchesBoard({post_details:{kind:'room'}},'info'));
+  assert.ok(!matchesBoard({post_details:{kind:'room'}},'food'));
 });
 
-test('write sheet offers the five renewal categories',()=>{
+test('write sheet offers the four community categories',()=>{
   const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
-  for (const href of ['cat=question&compose=question','cat=info&compose=general',
-    'cat=review&compose=review','cat=help_request&compose=request',
-    'cat=help_offer&compose=offer']) assert.ok(app.includes(href),href);
+  for (const href of ['cat=food&compose=food','cat=places&compose=travel',
+    'cat=sharing&compose=sharing','cat=beauty&compose=beauty'])
+    assert.ok(app.includes(href),href);
   const lang=readFileSync(new URL('../dist/language.js',import.meta.url),'utf8');
-  for (const pair of ["'Home':'홈'","'Help':'도움'","'Community':'커뮤니티'","'My':'마이'",
-    "'Question':'질문'","'Info':'정보교환'","'Review':'후기'",
-    "'Help request':'도움요청'","'Help offer':'도움제공'"])
+  for (const pair of ['"Food":"맛집"','"Places":"명소"',"'Sharing':'나눔'",'"Beauty":"뷰티"'])
     assert.ok(lang.includes(pair),pair);
 });

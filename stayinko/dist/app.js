@@ -18,7 +18,7 @@ const content = document.querySelector('#content');
 let params = new URLSearchParams(location.search);
 const path = stripBase(location.pathname).replace(/\/$/, '') || '/';
 // 옛 별칭 경로는 커뮤니티 게시판으로 보낸다 (AGENTS.md 아키텍처 결정 1).
-const aliasPaths = {'/housing':'/','/room':'/','/write':'/community/?cat=question','/search':'/'};
+const aliasPaths = {'/housing':'/','/room':'/','/write':'/community/?cat=food','/search':'/'};
 if (aliasPaths[path]) {
   const target = new URL(aliasPaths[path], location.origin);
   for (const [key,value] of params) if (!target.searchParams.has(key)) target.searchParams.set(key,value);
@@ -32,7 +32,7 @@ if (path === '/community' && ['room','looking','housing','rooms'].includes(param
   // 방구하기·방내놓기는 숨김: 숙소는 홈 검수 매물로만 본다.
   location.replace(withBase('/') + (params.get('keyword') ? '?keyword='+encodeURIComponent(params.get('keyword')) : ''));
 }
-const boardCategory = () => normalizeCommunityCategory(params.get('cat')) || 'question';
+const boardCategory = () => normalizeCommunityCategory(params.get('cat')) || 'food';
 const language = path.startsWith('/operator') ? 'ko' : interfaceLanguage();
 if (path.startsWith('/operator')) document.body.classList.add('operator-page');
 const t = text => phrase(text,language);
@@ -73,7 +73,7 @@ if (!path.startsWith('/operator') && !['/login','/signup'].includes(path)) {
     nav.innerHTML =
       `<a data-nav="home" href="./">${navIcon('home')}<span>${t('Home')}</span></a>`
       + `<a data-nav="help" href="help/">${navIcon('heart')}<span>${t('Help')}</span></a>`
-      + `<a data-nav="community" href="community/?cat=question">${navIcon('message')}<span>${t('Community')}</span></a>`
+      + `<a data-nav="community" href="community/?cat=food">${navIcon('message')}<span>${t('Community')}</span></a>`
       + `<a data-nav="my" href="my/">${navIcon('user')}<span>${t('My')}</span></a>`;
     const tabPath = {home:'/',help:'/help',community:'/community',my:'/my'};
     for (const item of nav.querySelectorAll('[data-nav]')) {
@@ -86,11 +86,10 @@ if (!path.startsWith('/operator') && !['/login','/signup'].includes(path)) {
     sheet.className = 'post-editor create-sheet';
     sheet.setAttribute('aria-labelledby', 'create-sheet-title');
     const choices = [
-      ['/community/?cat=question&compose=question', 'Question'],
-      ['/community/?cat=info&compose=general', 'Info'],
-      ['/community/?cat=review&compose=review', 'Review'],
-      ['/community/?cat=help_request&compose=request', 'Help request'],
-      ['/community/?cat=help_offer&compose=offer', 'Help offer'],
+      ['/community/?cat=food&compose=food', 'Food'],
+      ['/community/?cat=places&compose=travel', 'Places'],
+      ['/community/?cat=sharing&compose=sharing', 'Sharing'],
+      ['/community/?cat=beauty&compose=beauty', 'Beauty'],
     ];
     sheet.innerHTML = `<div class="composer-heading"><h2 id="create-sheet-title">${t('Choose a post type')}</h2><button type="button" class="chip" data-create-close aria-label="${t('Close')}">${t('Close')}</button></div>`
       + '<div class="create-choices">'
@@ -434,7 +433,7 @@ function postFeed(items, {manage = false, cards = false, badges = false, photoGr
       ${!homeCard && canReport ? `<button class="button outline post-report" type="button" data-report-kind="post" data-report-id="${id}">${t('Report post')}</button>` : ''}
       ${badges && ['room','looking'].includes(group) && params.get('post')===post.id ? `<p class="safety-notice">${t('Never send a deposit before seeing the room and signing a contract.')} ${t('Keep contact in in-app messages, and report or block anyone who asks for advance payment.')}</p>` : ''}
       ${badges && post.shared && ['request','offer'].includes(post.post_details?.kind) && params.get('post')===post.id ? `<div data-help-reviews="${id}"></div>` : ''}
-      ${badges && params.get('post')===post.id && ['question','help_request'].includes(group) ? `<p class="post-meta">${t('Need a verified helper instead?')} <a class="chip" href="/help/">${t('See helpers')}</a></p>` : ''}
+      ${badges && params.get('post')===post.id && ['request','offer'].includes(post.post_details?.kind) ? `<p class="post-meta">${t('Need a verified helper instead?')} <a class="chip" href="/help/">${t('See helpers')}</a></p>` : ''}
       <p data-reaction-status role="status"></p>
       ${manage && post.shared ? `<details class="post-comments" id="thread-${id}" data-shared-replies="${id}">
         <summary>${t('Read replies')}</summary><div data-reply-list></div>
@@ -758,11 +757,11 @@ function boardTabsNav(current,base = '/community/',tabs = boardTabs) {
 
 function communityPage() {
   const category = boardCategory();
-  const writeLabel = {question:'Ask a question',info:'Share info',review:'Write a review',
-    help_request:'Help request',help_offer:'Help offer'}[category] || 'Write a post';
+  const writeLabel = {food:'Share food',places:'Share a place',sharing:'Share something',
+    beauty:'Share beauty'}[category] || 'Write a post';
   return section(`<div class="community-layout community-timeline community-stream board-page" lang="${language}">
     <div class="fx-page-hero"><img src="/assets/community-life-explore.webp" alt="${t('Community life in Korea')}" loading="eager" decoding="async">
-    <h1>${t('Community')}</h1><p class="board-tagline">${t('Questions, info and reviews from people who arrived before you.')}</p></div>
+    <h1>${t('Community')}</h1><p class="board-tagline">${t('Food, places, sharing and beauty from people who arrived before you.')}</p></div>
     ${boardTabsNav(category)}
     <form class="ai-ask-bar" data-ai-ask>
       <label><span aria-hidden="true">✦</span><input name="question" type="search" maxlength="500"
@@ -771,14 +770,14 @@ function communityPage() {
       <output data-ai-answer aria-live="polite"></output>
     </form>
     <div class="board-subrow">
-      <p class="board-tagline">${t('Questions, info and reviews from people who arrived before you.')}</p>
+      <p class="board-tagline">${t('Food, places, sharing and beauty from people who arrived before you.')}</p>
       <button type="button" class="button board-write" data-open-composer>${t(writeLabel)}</button>
     </div>
     <button type="button" class="renewal-fab" data-open-composer aria-label="${t('Write a post')}">+</button>
     <form class="search community-search" data-community-search>
-      <label><span aria-hidden="true">⌕</span><input name="keyword" type="search" maxlength="100" aria-label="${t('Search posts, rooms, help…')}" placeholder="${t('Search posts, rooms, help…')}" value="${escape(params.get('keyword'))}"></label>
+      <label><span aria-hidden="true">⌕</span><input name="keyword" type="search" maxlength="100" aria-label="${t('Search food, places, sharing, beauty…')}" placeholder="${t('Search food, places, sharing, beauty…')}" value="${escape(params.get('keyword'))}"></label>
       <label><span class="visually-hidden">${t('Post category')}</span><select name="cat" aria-label="${t('Post category')}">
-        ${options([['question',t('Question')],['info',t('Info')],['review',t('Review')],['help_request',t('Help request')],['help_offer',t('Help offer')]],category)}
+        ${options([['food',t('Food')],['places',t('Places')],['sharing',t('Sharing')],['beauty',t('Beauty')]],category)}
       </select></label>
       <button class="button">${t('Search')}</button>
     </form>
@@ -809,8 +808,7 @@ function communityPage() {
 }
 
 function communityTypeOptions() {
-  const choices = [['question','Question'],['general','Info'],['review','Review'],
-      ['request','Help request'],['offer','Help offer']];
+  const choices = [['food','Food'],['travel','Places'],['sharing','Sharing'],['beauty','Beauty']];
   return choices.map(([kind,label])=>`<button type="button" class="button outline" data-post-type="${kind}">${t(label)}</button>`).join('');
 }
 
@@ -833,7 +831,7 @@ function mountComposerDraftForm(form) {
     .catch(()=>{});
 }
 
-const simpleBoardKinds = new Set(['travel','food','language']);
+const simpleBoardKinds = new Set(['travel','food','language','beauty']);
 const helpKinds = new Set(['request','offer']);
 
 function communityEditor(kind = null) {
@@ -901,8 +899,8 @@ function communityEditor(kind = null) {
     travel:simpleFields,
     food:simpleFields,
     language:simpleFields,
-    beauty:()=>select('service_type','Service type',[['hair','Hair'],['nail','Nails'],['skin','Skincare'],['clinic','Clinic']])
-      +region()+amount('price','Price (KRW)',0)+yesNo('english_support','Service in English')+media,
+    beauty:()=>titleField()+select('service_type','Service type',[['hair','Hair'],['nail','Nails'],['skin','Skincare'],['clinic','Clinic']])
+      +region()+field('price','Price (KRW, optional)','min="0" max="100000000" step="1" inputmode="numeric"','number',details.price,false)+media,
     question:()=>titleField()+media,
     sharing:simpleFields,
     review:()=>titleField()+media,
@@ -995,37 +993,36 @@ function communityEmptyState(category, term, roomFilters = null) {
   }
   if (term) return emptyState('No results for this search.',
     'Try a different keyword, or ask the community directly.',
-    composeActions('/community/?cat=help_request&compose=request','Help request',
+    composeActions('/community/?cat=food&compose=food','Share food',
       link('/community/?cat=' + category,t('Clear search'),'outline')));
   const empty = {
     memory:['No memories yet.','Share a photo and a sentence or two from your life in Korea.',
-      '/community/?cat=info&compose=general','Share info'],
+      '/community/?cat=food&compose=food','Share food'],
     room:['No rooms here yet.','Have a room to share? Post it so new arrivals can find a safe place.',
       '/host/properties/new/','List your home'],
     looking:['No room requests yet.','Tell hosts where you want to live and when you can move in.',
-      '/community/?cat=help_request&compose=request','Help request'],
+      '/help/','Request help'],
     needhelp:['No questions yet.','Ask about paperwork, hospitals, moving in, or everyday life in Seoul.',
-      '/community/?cat=help_request&compose=request','Help request'],
+      '/help/','Request help'],
     offer:['No help offered yet.','Share what you can help with: language, paperwork, or everyday life.',
-      '/community/?cat=help_offer&compose=offer','Help offer'],
+      '/help/','Request help'],
     language:['No language exchange yet.','Find a partner to practice Korean or your language together.',
-      '/community/?cat=info&compose=language','Info'],
+      '/community/?cat=places&compose=travel','Share a place'],
     food:['No food posts yet.','Share restaurants and food you loved in Korea.',
-      '/community/?cat=info&compose=food','Info'],
+      '/community/?cat=food&compose=food','Share food'],
     sharing:['Nothing shared yet.','Give away or share things you no longer need.',
-      '/community/?cat=info&compose=sharing','Info'],
+      '/community/?cat=sharing&compose=sharing','Share something'],
     free:['No free talk yet.','Share interests, meetup ideas, and everyday stories.',
-      '/community/?cat=info&compose=general','Share info'],
-    question:['No questions yet.','Ask about housing, phones, banking, hospitals or school paperwork.','/community/?cat=question&compose=question','Ask a question'],
-    info:['No info posts yet.','Share language exchange, restaurants, sharing and daily-life info.','/community/?cat=info&compose=general','Share info'],
-    review:['No reviews yet.','Share your experience with a stay, a helper or daily life in Korea.','/community/?cat=review&compose=review','Write a review'],
-    help_request:['No help requests yet.','Ask a local helper for hospital, airport, paperwork or translation help.','/community/?cat=help_request&compose=request','Help request'],
-    help_offer:['No help offers yet.','Offer the help you can give newcomers in your area.','/community/?cat=help_offer&compose=offer','Help offer'],
+      '/community/?cat=food&compose=food','Share food'],
+    food:['No food posts yet.','Share restaurants and food you loved in Korea.','/community/?cat=food&compose=food','Share food'],
+    places:['No places yet.','Share sights, neighborhoods and trips worth taking in Korea.','/community/?cat=places&compose=travel','Share a place'],
+    sharing:['Nothing shared yet.','Give away or share things you no longer need.','/community/?cat=sharing&compose=sharing','Share something'],
+    beauty:['No beauty posts yet.','Share salons, skincare and beauty tips in Korea.','/community/?cat=beauty&compose=beauty','Share beauty'],
     all:['No public posts yet.','StayInKo is just getting started. Share a memory, post a room, or ask a question.',
-      '/community/?cat=info&compose=general','Share info'],
+      '/community/?cat=food&compose=food','Share food'],
   }[category] || [];
   return emptyState(empty[0],empty[1],composeActions(empty[2],empty[3],
-    link('/community/?cat=question',t('Question'),'outline')),
+    link('/community/?cat=food',t('Food'),'outline')),
     ['room','looking'].includes(category) ? evidenceNote : '');
 }
 
@@ -1101,7 +1098,7 @@ function renderCommunityFeed() {
     communityLoading && !linkedPost && !linkedListing
       ? `<div class="page-skeleton" role="status" aria-label="${t('Loading…')}"><span class="skeleton-line skeleton-title"></span><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div>`
       : linkedPost || linkedListing
-      ? `<div class="empty empty-state" role="status"><strong>${t('This post is unavailable or has been removed.')}</strong><div class="empty-actions">${link('/community/?cat=question',t('Question'))}</div></div>`
+      ? `<div class="empty empty-state" role="status"><strong>${t('This post is unavailable or has been removed.')}</strong><div class="empty-actions">${link('/community/?cat=food',t('Food'))}</div></div>`
       : communityLoadFailure
         ? `<div class="empty empty-state" role="status"><strong>${t('Could not load posts. Refresh to try again.')}</strong><div class="empty-actions"><button type="button" class="button outline" data-retry-load>${t('Try again')}</button></div></div>`
         : communityEmptyState(category, term, roomFilterActive ? roomFilters : null))
@@ -1117,8 +1114,8 @@ function renderCommunityFeed() {
   const catSelect = content.querySelector('[data-community-search] select[name="cat"]');
   if (catSelect && catSelect.value !== category) catSelect.value = category;
   const writeButton = content.querySelector('.board-write');
-  if (writeButton) writeButton.textContent = t({question:'Ask a question',info:'Share info',
-    review:'Write a review',help_request:'Help request',help_offer:'Help offer'}[category] || 'Write a post');
+  if (writeButton) writeButton.textContent = t({food:'Share food',places:'Share a place',
+    sharing:'Share something',beauty:'Share beauty'}[category] || 'Write a post');
   const media = [...feed.querySelectorAll('[data-media-id]')];
   if (media.length) import('./post-media.js').then(module=>module.showMedia(media));
   const reviewBoxes = [...feed.querySelectorAll('[data-help-reviews]')];
@@ -1280,7 +1277,7 @@ function homePage() {
         <div class="qr-guide-grid">
           <a class="qr-guide-card" href="/help/"><span aria-hidden="true">◎</span><strong>${t('Getting there')}</strong><span class="qr-guide-arrow" aria-hidden="true">›</span></a>
           <a class="qr-guide-card" href="/help/"><span aria-hidden="true">⌂</span><strong>${t('Door access')}</strong><span class="qr-guide-arrow" aria-hidden="true">›</span></a>
-          <a class="qr-guide-card" href="/community/?cat=question"><span aria-hidden="true">≋</span><strong>Wi-Fi</strong><span class="qr-guide-arrow" aria-hidden="true">›</span></a>
+          <a class="qr-guide-card" href="/help/"><span aria-hidden="true">≋</span><strong>Wi-Fi</strong><span class="qr-guide-arrow" aria-hidden="true">›</span></a>
           <a class="qr-guide-card" href="/help/"><span aria-hidden="true">✦</span><strong>${t('Contact us')}</strong><span class="qr-guide-arrow" aria-hidden="true">›</span></a>
         </div>
       </div>
@@ -1301,12 +1298,12 @@ function helpPage() {
     <div class="grid">${services.map(([name,description,id,price]) => `<article class="card">
       <span class="guide-icon">${guideIcon(id)}</span><h2>${t(name)}</h2><p>${t(description)}</p>
       <p class="post-meta">₩${price.toLocaleString()}${language === 'ko' ? '/시간부터' : '/hour from'}</p>
-      ${link('/community/?cat=help_request&compose=request&service='+id,t('Request help'),'outline')}
+      ${link('/help/#verified-helpers',t('Request help'),'outline')}
     </article>`).join('')}</div>
     <article class="card settlement-package">
       <h2>${t('Arrival settlement package')}</h2>
       <p>${t('Airport pickup guidance, phone, bank, address registration, school paperwork and your first hospital visit — planned as one checklist with a verified helper.')}</p>
-      <div class="buttons">${link('/community/?cat=help_request&compose=request&service=settlement',t('Request the package'))}
+      <div class="buttons">${link('/help/#verified-helpers',t('Request the package'))}
       ${link('/arrival-guide/',t('See the arrival guide'),'outline')}</div>
     </article>
 
@@ -1316,7 +1313,7 @@ function helpPage() {
       <details><summary>${t('Is it safe?')}</summary><p>${t('Helpers are listed only after verification and contact stays in the app. Never pay in advance — agree the details in messages first.')}</p></details>
       <details><summary>${t('Can I bundle help with a stay?')}</summary><p>${t('Yes — add airport, paperwork, hospital or translation help when you request a stay.')}</p></details>
     </div>
-    <h2>${t('Verified helpers')}</h2><div data-helper-directory><div class="page-skeleton helper-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div></div>
+    <h2 id="verified-helpers">${t('Verified helpers')}</h2><div data-helper-directory><div class="page-skeleton helper-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div></div>
     <div data-helper-apply><output aria-live="polite">${t('Loading…')}</output></div>
     <h2>${t('Helpers by region')}</h2>
     <form class="search" method="get" action="/help/">
@@ -1327,7 +1324,7 @@ function helpPage() {
     ${helpers.length ? postFeed(helpers.slice(0, 12),{badges:true})
       : `<div class="empty"><strong>${t('No helpers listed in this region yet.')}</strong>
          <p>${t('Post a help request and helpers near you can respond.')}</p>
-         ${link('/community/?cat=help_request&compose=request',t('Help request'))}</div>`}
+         ${link('/help/#verified-helpers',t('Request help'))}</div>`}
     <div data-settlement-checklist><output aria-live="polite">${t('Loading…')}</output></div>
   </div>`);
 }
@@ -1586,11 +1583,11 @@ function myPage() {
       composeActions('/host/properties/new/','List your home',
         link('/',t('Browse stays'),'outline')), evidenceNote),
     community: emptyState('No community posts yet.',
-      'Ask a question or share living info with other newcomers.',
-      composeActions('/community/?cat=help_request&compose=request','Help request')),
+      'Share food, places, sharing and beauty with other newcomers.',
+      composeActions('/help/','Request help')),
     memories: emptyState('No memories yet.',
       'Share a photo and a sentence or two from your life in Korea.',
-      composeActions('/community/?cat=info&compose=general','Share info')),
+      composeActions('/community/?cat=food&compose=food','Share food')),
   };
   const reconfirmSoon = roomPosts.filter(post=>{const r=roomReconfirmation(post);return r&&(r.needed||r.dueSoon);});
   const reconfirmBanner = reconfirmSoon.length ? `<div class="reconfirm-banner" role="status"><strong>${t('Room reconfirmation due soon')}</strong><p>${t('{count} room post(s) need reconfirmation within 3 days. Reconfirm to keep them visible in the list and search.').replace('{count}',reconfirmSoon.length)}</p><a class="button outline" href="#my-rooms">${t('Check my room posts')}</a></div>` : '';
@@ -1707,7 +1704,7 @@ function myPage() {
       : emptyState('No saved posts yet.',
           'Save rooms and posts you want to come back to.',
           link('/',t('Browse stays'))
-          + link('/community/?cat=question',t('Question'),'outline')))
+          + link('/community/?cat=food',t('Food'),'outline')))
       + (favorites.length > savedListings.length
         ? `<div class="empty empty-state" role="status"><strong>${t('Some saved stays are no longer available.')}</strong><p>${t('They may have been hidden or removed by the host.')}</p><div class="empty-actions"><button class="button outline" type="button" data-clear-stale-favorites>${t('Remove unavailable saved stays')}</button></div></div>`
         : '')
@@ -1716,7 +1713,7 @@ function myPage() {
 
 function comingSoon() {
   return section(title(t('Coming soon'),t('This feature is not available yet. Browse rooms and community posts instead.'))
-    + '<div class="buttons">' + link('/community/?cat=question',t('Question')) + link('/',t('Home'),'outline') + '</div>');
+    + '<div class="buttons">' + link('/community/?cat=food',t('Food')) + link('/',t('Home'),'outline') + '</div>');
 }
 
 function missing() {
@@ -2132,7 +2129,7 @@ content.addEventListener('submit', async event => {
             looking:['neighborhood','moveIn','months','budget'],
             request:[],offer:[],
             travel:[],food:[],language:[],
-            beauty:['service_type','region','price','english_support'],
+            beauty:['service_type','region'],
             question:[],general:[],memory:[],sharing:[],review:[],
           };
           // 추억은 DB 제약 때문에 general 종류로 저장하고 topic 표식으로 구분한다.
@@ -2187,6 +2184,12 @@ content.addEventListener('submit', async event => {
             }
           }
           if (simpleBoardKinds.has(kind) || kind === 'sharing') {
+            if (kind === 'beauty') {
+              details.service_type = entry.service_type?.trim();
+              if (entry.price?.trim()) details.price = Number(entry.price);
+              else delete details.price;
+              delete details.english_support;
+            }
             if (!subject || !body) {
               event.target.querySelector('output').textContent = t('Complete the required fields.');
               return;
@@ -2275,9 +2278,8 @@ content.addEventListener('submit', async event => {
             }
             await writeSharedPost(remote,fields,files,original,replaceAttachments,attachmentPlan);
             form.composerDraft?.clear();
-            const renewalCat = {question:'question',general:'info',travel:'info',food:'info',
-              language:'info',sharing:'info',memory:'info',beauty:'info',review:'review',
-              request:'help_request',offer:'help_offer'}[kind] || communityPostKind(original || fields)[0];
+            const renewalCat = {travel:'places',food:'food',sharing:'sharing',memory:'places',
+              beauty:'beauty'}[kind] || communityPostKind(original || fields)[0];
             location.assign(withBase(path === '/community' ? '/community/?cat='+renewalCat : path));
             return;
           } catch (error) {
@@ -3101,7 +3103,7 @@ document.addEventListener('submit', async event => {
     const result = await askAi(question,{posts:posts(),listings:stayListings,helpers});
     const sourceLinks = (result.source_post_ids || []).slice(0,5).map(id => {
       const source = posts().find(post => post.id === id);
-      const href = source ? communityPostUrl(source) : '/community/?cat=question&post=' + encodeURIComponent(id);
+      const href = source ? communityPostUrl(source) : '/community/?cat=food&post=' + encodeURIComponent(id);
       return `<a class="chip" href="${escape(href)}">${escape(source?.subject || t('Source post'))}</a>`;
     });
     const won = value => Number.isFinite(Number(value)) && Number(value) > 0
@@ -3123,7 +3125,7 @@ document.addEventListener('submit', async event => {
     const group = (label, links) => links.length
       ? '<br>' + escape(t(label)) + ': ' + links.join(' ') : '';
     const fallback = !sourceLinks.length && !stayLinks.length && !helperLinks.length
-      ? '<br><a class="chip" href="/community/?cat=question&compose=question">' + escape(t('Ask a question')) + '</a>'
+      ? '<br><a class="chip" href="/community/?cat=food&compose=food">' + escape(t('Share food')) + '</a>'
         + ' <a class="chip" href="/help/">' + escape(t('Request help')) + '</a>' : '';
     output.innerHTML = escape(t(result.answer)).replace(/\n/g,'<br>')
       + group('Source posts', sourceLinks)

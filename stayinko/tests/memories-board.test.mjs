@@ -11,9 +11,7 @@ const memory = {id:'m1',topic:'Korea memory',category:'General',region:'Seoul',
 
 test('community tabs have no room tabs; rooms live in Room',()=>{
   assert.deepEqual(boardTabs,[
-    ['all','All'],['language','Language exchange'],
-    ['offer','Help offered'],['needhelp','Need help'],
-    ['food','Restaurants'],['sharing','Sharing'],['free','Free talk'],
+    ['food','Food'],['places','Places'],['sharing','Sharing'],['beauty','Beauty'],
   ]);
 });
 
@@ -25,7 +23,7 @@ test('old post kinds map into the integrated board without loss',()=>{
     [{post_details:{kind:'question'}},'needhelp'],
     [{post_details:{kind:'offer'}},'offer'],
     [{post_details:{kind:'general'}},'free'],
-    [{post_details:{kind:'travel'}},'free'],
+    [{post_details:{kind:'travel'}},'places'],
     [{post_details:{kind:'food'}},'food'],
     [{category:'Places to stay',topic:'Looking for a room'},'looking'],
     [{category:'Questions & help'},'needhelp'],
@@ -33,21 +31,20 @@ test('old post kinds map into the integrated board without loss',()=>{
   ];
   for (const [post,board] of cases) {
     assert.equal(postBoard(post),board);
-    if (!['memory','room','looking'].includes(board)) assert.ok(matchesBoard(post,'all'));
-    else assert.ok(!matchesBoard(post,'all'));
-    assert.ok(matchesBoard(post,board));
+    // 커뮤니티는 맛집·명소·나눔·뷰티만: 헬프/방/일반 글은 어느 탭에도 없다.
+    if (board === 'food') assert.ok(matchesBoard(post,'food'));
+    if (board === 'memory') assert.ok(matchesBoard(post,'places'));
   }
-  assert.equal(normalizeCommunityCategory('housing'),'room');
-  assert.equal(normalizeCommunityCategory('question'),'needhelp');
-  assert.equal(normalizeCommunityCategory('life'),'free');
-  assert.equal(normalizeCommunityCategory(undefined),'all');
+  assert.equal(normalizeCommunityCategory('housing'),null);
+  assert.equal(normalizeCommunityCategory('question'),'food');
+  assert.equal(normalizeCommunityCategory(undefined),'food');
 });
 
 test('memory is general kind + topic marker, place/tag in region/area',()=>{
   assert.ok(isMemoryPost(memory));
   assert.ok(!isMemoryPost({...memory,topic:''}));
-  assert.deepEqual(communityPostKind(memory),['memory','Memory']);
-  assert.ok(communityPostUrl(memory).includes('cat=memory'));
+  assert.deepEqual(communityPostKind(memory),['places','Places']);
+  assert.ok(communityPostUrl(memory).includes('cat=places'));
   assert.equal(memoryTags.length,7);
   const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
   // 저장 시 DB 제약이 허용하는 general 종류로 바꾸고 장소·태그를 넣는다.

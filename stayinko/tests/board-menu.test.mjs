@@ -3,17 +3,16 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {boardTabs,matchesBoard,normalizeCommunityCategory} from '../dist/community-layout.js';
 
-test('renewal board: question/info/review/help_request/help_offer, old cats map in',()=>{
-  assert.deepEqual(boardTabs.map(([cat])=>cat),['question','info','review','help_request','help_offer']);
+test('community board: food/places/sharing/beauty, help and rooms hidden',()=>{
+  assert.deepEqual(boardTabs.map(([cat])=>cat),['food','places','sharing','beauty']);
   assert.equal(normalizeCommunityCategory('housing'),null);
-  assert.equal(normalizeCommunityCategory('help-wanted'),'help_request');
-  assert.equal(normalizeCommunityCategory('question'),'question');
-  assert.equal(normalizeCommunityCategory('travel'),'info');
-  assert.equal(normalizeCommunityCategory('life'),'info');
-  assert.equal(normalizeCommunityCategory(null),'question');
-  assert.ok(matchesBoard({post_details:{kind:'request'}},'help_request'));
-  assert.ok(matchesBoard({post_details:{kind:'general'},topic:'Korea memory'},'info'));
-  assert.ok(!matchesBoard({post_details:{kind:'room'}},'info'));
+  assert.equal(normalizeCommunityCategory('help-wanted'),'food');
+  assert.equal(normalizeCommunityCategory('question'),'food');
+  assert.equal(normalizeCommunityCategory('travel'),'places');
+  assert.equal(normalizeCommunityCategory(null),'food');
+  assert.ok(!matchesBoard({post_details:{kind:'request'}},'food'));
+  assert.ok(matchesBoard({post_details:{kind:'general'},topic:'Korea memory'},'places'));
+  assert.ok(!matchesBoard({post_details:{kind:'room'}},'food'));
 });
 
 test('shell bottom Home/Help/Community/My only',()=>{
@@ -33,9 +32,9 @@ test('shell bottom Home/Help/Community/My only',()=>{
   assert.ok(checked>=20);
 });
 
-test('board page has five category tabs and in-list write button',()=>{
+test('board page has four category tabs and in-list write button',()=>{
   const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
-  for (const cat of ['question','info','review','help_request','help_offer'])
+  for (const cat of ['food','places','sharing','beauty'])
     assert.ok(app.includes('cat='+cat+'&compose='),cat);
   assert.match(app,/board-write/);
   assert.ok(!app.includes('data-help-view'));
@@ -63,7 +62,7 @@ test('footer has small admin login link to existing operator login only',()=>{
 
 test('menus English by default, Korean in Korean mode; background white',()=>{
   const lang=readFileSync(new URL('../dist/language.js',import.meta.url),'utf8');
-  for(const pair of ["'Home':'홈'","'Help':'도움'","'Community':'커뮤니티'","'My':'마이'","'Question':'질문'","'Info':'정보교환'","'Review':'후기'","'Help request':'도움요청'","'Help offer':'도움제공'"])
+  for(const pair of ["'Home':'홈'","'Help':'도움'","'Community':'커뮤니티'","'My':'마이'",'"Food":"맛집"','"Places":"명소"','"Sharing":"나눔"','"Beauty":"뷰티"'])
     assert.ok(lang.includes(pair),pair);
   const css=readFileSync(new URL('../dist/style.css',import.meta.url),'utf8');
   assert.match(css,/--bg:#FFFFFF/);

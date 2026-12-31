@@ -91,9 +91,9 @@ export async function mountSettlementChecklist(box) {
           <label><input type="checkbox" data-checklist-item="${key}" ${state[key] ? 'checked' : ''}>
             <span><strong>${t(title)}</strong><small>${t(detail)}</small></span></label>
           <nav aria-label="${esc(t(title))}">
-            <a href="/community/?cat=help_request&compose=request&service=${category}">${t('Request help')} ›</a>
-            <a href="/community/?cat=question">${t('Ask the community')} ›</a>
-            <a href="/community/?cat=question">${t('Ask AI')} ›</a>
+            <a href="/help/#verified-helpers">${t('Request help')} ›</a>
+            <a href="/community/?cat=food">${t('Community')} ›</a>
+            <a href="/community/?cat=food">${t('Ask AI')} ›</a>
           </nav>
         </article>`).join('')}
       </section>`;}).join('')}
@@ -192,7 +192,7 @@ export function mountOnboarding(box) {
   const steps = [
     ['1. Find a stay','Verified rooms near your university, no-deposit options first.','./?noDeposit=1','Search stays'],
     ['2. Get settled','Airport, paperwork, hospital and translation help by the hour.','/help/','Settlement help'],
-    ['3. Ask the community','Questions, reviews and help from people who arrived before you.','/community/?cat=question','Community'],
+    ['3. Ask the community','Food, places, sharing and beauty from people who arrived before you.','/community/?cat=food','Community'],
   ];
   box.innerHTML = `<section class="onboarding card" aria-label="${t('Getting started')}">
     <h2>${t('New here? Start in three steps')}</h2>

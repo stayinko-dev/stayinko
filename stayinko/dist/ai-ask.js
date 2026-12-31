@@ -3,6 +3,7 @@
 // 배포 시 /ai/ask 를 이 함수로 프록시하거나 함수 URL을 그대로 쓴다.
 // 함수가 없거나 실패하면 로컬에 불러온 글·숙소·헬퍼로 키워드 폴백을 한다.
 import {withBase} from './base-path.js';
+import {renewalCategory} from './community-layout.js';
 
 export async function askAi(question, {posts = [], listings = [], helpers = []} = {}) {
   const q = String(question || '').trim().slice(0, 500);
@@ -44,6 +45,7 @@ export function localAnswer(question, {posts = [], listings = [], helpers = []} 
   const matched = posts
     // 숨긴 방 글·운영 숨김·샘플 글은 근거로 새지 않는다.
     .filter(post => !post.renewal_hidden && !post.moderation_hidden
+      && renewalCategory(post)
       && !['room','looking'].includes(post.post_details?.kind)
       && !['Looking for a room','Offering a room'].includes(post.topic)
       && !String(post.id || '').startsWith('sample-'))
