@@ -42,7 +42,7 @@ test('toast wired to compare, favorite and copy; weak glass only', () => {
 
 test('korean translations and cache versions bumped', () => {
   for (const ko of ['필터', '비교 보기', '비교에 담았어요.', '사진 크게 보기', '빠른 필터']) assert.ok(lang.includes(ko), ko);
-  assert.ok(read('../dist/index.html').includes('app.js?v=64'));
-  assert.ok(read('../dist/index.html').includes('design-system.css?v=15'));
-  assert.ok(read('../dist/service-worker.js').includes('stayinko-v76'));
+  assert.ok(read('../dist/index.html').includes('app.js?v=65'));
+  assert.ok(read('../dist/index.html').includes('design-system.css?v=16'));
+  assert.ok(read('../dist/service-worker.js').includes('stayinko-v77'));
 });

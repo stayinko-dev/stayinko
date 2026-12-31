@@ -633,16 +633,16 @@ function bookingCalendar(selected = '') {
 function recentSection() {
   const items = recentIds().map(id => listings().find(item => item.id === id)).filter(Boolean).slice(0,4);
   if (!items.length) return '';
-  return `<div class="home-section-head"><h2>${t('Recently viewed')}</h2></div>${listingCards(items,true)}`;
+  return `<section class="home-block recent-block"><div class="home-section-head"><h2>${t('Recently viewed')}</h2></div>${listingCards(items,false,'recent')}</section>`;
 }
 
 
-function listingCards(items, carousel = false) {
+function listingCards(items, carousel = false, variant = '') {
   if (listingFailure) return `<div class="empty empty-state" role="status"><strong>${t('Could not load listings. Refresh to try again.')}</strong><div class="empty-actions"><button type="button" class="button outline" data-retry-load>${t('Try again')}</button></div></div>`;
   if (!items.length) return `<div class="empty"><strong>${t('No properties found')}</strong><p>${t('Try adjusting your filters or choosing another city.')}</p></div>`;
   const fallbackPhotos = ['/assets/city-seoul.jpg','/assets/generated-neighborhood.webp','/assets/city-busan.jpg','/assets/home-korea-explore.webp','/assets/community-life-explore.webp'];
   const compared = compareIds();
-  return `<div class="grid${carousel ? ' listing-carousel' : ''}"${carousel ? ` tabindex="0" aria-label="${t('Recommended stays')}"` : ''}>${items.map((item,index) => `<article class="card listing fx-reveal"><a class="listing-link" href="/property?id=${encodeURIComponent(item.id)}"><span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">${item.deposit === 0 || item.noDeposit ? `<span class="listing-badge">${t('No deposit')}</span>` : ''}<span class="listing-price">₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</span></span><span class="listing-body"><h3>${escape(item.name)}</h3><p>${escape(item.city)}${item.university ? ' · ' + escape(item.university) : ''}</p><span class="listing-meta">${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t(item.shortStay ? 'Short stay' : 'Long stay')}</span></span></span></a><button type="button" class="chip compare-toggle" data-compare="${escape(item.id)}" aria-pressed="${compared.includes(item.id)}" title="${t('Compare up to 3 stays')}">${lucide('scale',16)}${compared.includes(item.id) ? t('In comparison') : t('Compare')}</button></article>`).join('')}</div>`;
+  return `<div class="grid${carousel ? ' listing-carousel' : ''}${variant ? ' listing-' + variant : ''}"${carousel ? ` tabindex="0" aria-label="${t('Recommended stays')}"` : ''}>${items.map((item,index) => `<article class="card listing fx-reveal"><a class="listing-link" href="/property?id=${encodeURIComponent(item.id)}"><span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">${item.deposit === 0 || item.noDeposit ? `<span class="listing-badge">${t('No deposit')}</span>` : ''}<span class="listing-price">₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</span></span><span class="listing-body"><h3>${escape(item.name)}</h3><p>${escape(item.city)}${item.university ? ' · ' + escape(item.university) : ''}</p><span class="listing-meta">${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t(item.shortStay ? 'Short stay' : 'Long stay')}</span></span></span></a><button type="button" class="chip compare-toggle" data-compare="${escape(item.id)}" aria-pressed="${compared.includes(item.id)}" title="${t('Compare up to 3 stays')}">${lucide('scale',16)}${compared.includes(item.id) ? t('In comparison') : t('Compare')}</button></article>`).join('')}</div>`;
 }
 
 const options = (values, selected = '') => values.map(([value, label]) =>
@@ -1152,7 +1152,7 @@ function homePage() {
         <a class="chip" href="/help/">${t('Settlement help')}</a>
       </nav>
     </div>
-    <div class="fx-bento">
+    <div class="fx-bento layout-span-left">
       <a class="fx-tile fx-reveal" href="./?city=Seoul"><img src="/assets/city-seoul.jpg" alt="${t('Seoul')}" loading="lazy" decoding="async"><div><strong>${t('Seoul')}</strong><span>${t('Stays near universities')}</span></div></a>
       <a class="fx-tile fx-reveal" href="/help/"><img src="/assets/generated-neighborhood.webp" alt="${t('A sunny neighborhood street in Korea')}" loading="lazy" decoding="async"><div><strong>${t('Settlement help')}</strong><span>${t('Airport · hospital · paperwork')}</span></div></a>
       <a class="fx-tile fx-reveal" href="/community/?cat=question"><img src="/assets/community-life-explore.webp" alt="${t('Community life in Korea')}" loading="lazy" decoding="async"><div><strong>${t('Community')}</strong><span>${t('Ask people who arrived first')}</span></div></a>
@@ -1196,10 +1196,11 @@ function homePage() {
         <button class="button">${t('Search stays')}</button>
       </form>
     </dialog>
-    <div class="home-section-head"><h2>${t('Recommended stays')}</h2>${found.length ? `<span class="home-section-count" data-count="${found.length}">0</span>` : ''}</div>
+    <section class="home-block recommended-block"><div class="home-section-head"><h2>${t('Recommended stays')}</h2>${found.length ? `<span class="home-section-count" data-count="${found.length}">0</span>` : ''}</div>
     ${communityLoading && !listingsLoaded
       ? `<div class="page-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div>`
       : view === 'map' ? mapSection(found) : listingCards(found.slice(0, 12), true)}
+    </section>
     ${savedSearchSection()}
     ${compareSection()}
     ${recentSection()}
