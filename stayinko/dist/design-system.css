@@ -1129,3 +1129,16 @@ mark,.fx-highlight{background:transparent!important;color:inherit!important;padd
   .settlement-banner-photo,.settlement-banner-photo img{min-height:320px}
   .settlement-banner-panel{padding:40px}
 }
+
+/* v35 — no QR code on home guidebook; cards are the links */
+.qr-guide-qr{display:none!important}
+@media(min-width:760px){.qr-guide{grid-template-columns:1fr 1.4fr}}
+
+/* v35 — circular language button in header, abbreviation dropdown */
+.lang-picker{position:relative;display:inline-flex}
+.lang-circle{width:40px;height:40px;border-radius:50%;border:1px solid #E7DFD3;background:#fff;color:#1E1B18;font-weight:800;font-size:13px;cursor:pointer;display:grid;place-items:center}
+.lang-dropdown{position:absolute;top:calc(100% + 8px);right:0;z-index:80;background:#fff;border:1px solid #E7DFD3;border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(30,27,24,.14);display:grid;gap:2px;min-width:72px}
+.lang-dropdown[hidden]{display:none}
+.lang-option{border:0;background:transparent;padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;text-align:center;color:#1E1B18}
+.lang-option:hover{background:#F4EFE6}
+.lang-option.is-current{background:#C2410C;color:#fff}
