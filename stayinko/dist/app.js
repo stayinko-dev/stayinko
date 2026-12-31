@@ -1387,7 +1387,15 @@ function host() {
     <h2>${escape(item.name)}</h2>
     <p>${t(item.published ? 'Published' : 'Hidden')} · ${escape(item.city)}</p>
     ${listingReviewSummary(item)}
+    <p class="booking-next-step">${t(item.published
+      ? 'Guests can see this stay and request a booking.'
+      : item.review?.status === 'changes_requested' || item.review?.status === 'evidence_needed'
+        ? 'Next: edit the listing and resubmit it for review.'
+        : item.reviewed_at
+          ? 'Approved but hidden. Publish it so guests can request a booking.'
+          : 'Waiting for review. Guests cannot see it yet — no action is needed.')}</p>
     <div class="buttons">
+      ${item.published ? link('/property?id='+encodeURIComponent(item.id),t('View listing'),'outline') : ''}
       ${link('/host/properties/new/?edit='+encodeURIComponent(item.id),t('Edit listing'),'outline')}
       <button class="button outline" type="button" data-listing-visibility="${escape(item.id)}" data-published="${Boolean(item.published)}" ${!item.published && !item.reviewed_at ? 'disabled' : ''}>${t(item.published ? 'Hide listing' : item.reviewed_at ? 'Publish listing' : 'Awaiting approval')}</button>
     </div><output aria-live="polite"></output>
@@ -1445,7 +1453,9 @@ function property() {
     <button class="button" type="button" data-favorite="${escape(item.id)}" aria-pressed="${read('stayinko-favorites').includes(item.id)}" title="${t(read('stayinko-favorites').includes(item.id) ? 'Remove saved stay' : 'Save this stay')}">${read('stayinko-favorites').includes(item.id) ? t('Remove saved stay') : t('Save this stay')}</button>
     ${link('/messages/?listing='+encodeURIComponent(item.id),t('Message host'),'outline')}
     </div></div>
-    ${item.renewal ? `<aside class="property-booking"><form class="form" id="booking-request" data-booking-request data-id="${escape(item.id)}" data-rent="${Number(item.price) || 0}" data-deposit="${Number(item.deposit) || 0}" data-min-months="${Math.max(1, Number(item.min_months) || 1)}">
+    ${item.renewal && currentUserId && item.host_id === currentUserId
+      ? `<aside class="property-booking"><p class="post-meta">${t('This is your stay.')}</p>${link('/host/',t('Host mode'))}</aside>`
+      : item.renewal ? `<aside class="property-booking"><form class="form" id="booking-request" data-booking-request data-id="${escape(item.id)}" data-rent="${Number(item.price) || 0}" data-deposit="${Number(item.deposit) || 0}" data-min-months="${Math.max(1, Number(item.min_months) || 1)}">
       <h3>${t('Request booking')}</h3>${signedIn === false ? `<p class="post-meta">${t('Log in to request a booking.')} <a href="/login/">${t('Log in')}</a></p>` : ''}<ol class="booking-steps" aria-label="${t('Booking steps')}"><li class="is-current">${lucide('calendar',16)}<span>1. ${t('Dates')}</span></li><li>${lucide('heart',16)}<span>2. ${t('Help')}</span></li><li>${lucide('bookmark',16)}<span>3. ${t('Confirm')}</span></li></ol>
       <p class="post-meta">${t('Minimum stay')}: ${Math.max(1, Number(item.min_months) || 1)} ${t('month(s)')}</p>
       <div data-booking-calendar>${bookingCalendar()}</div>
@@ -1597,6 +1607,7 @@ function myPage() {
     info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13h.01M12 11v6',
   };
   return section(`<div class="my-profile-head"><span class="my-avatar" aria-hidden="true">S</span><div class="my-profile-text"><h1>${t('My')}</h1><p>${t('Review your records and saved places.')}</p></div><a class="my-edit-profile" href="/profile/">${t('Edit profile')}</a></div>`
+    + `<div class="buttons my-auth-buttons" hidden>${link('/login',t('Log in'))}${link('/signup',t('Create account'),'outline')}</div>`
     + reconfirmBanner
     + oldRoomBanner
     + (stats.length ? `<div class="my-stats">${stats.map(([count,label])=>`<div class="my-stat"><b>${count}</b><span>${label}</span></div>`).join('')}</div>` : '')
@@ -1610,8 +1621,6 @@ function myPage() {
     + myRow('#my-saved',icons.saved,'Saved',savedPosts.length + savedListings.length)
     + myRow('#my-bookings',icons.rooms,'Booking requests')
     + myRow('#my-helper',icons.help,'Become a helper')
-    + myRow('#my-saved',icons.saved,'Favorites',savedListings.length)
-    + myRow('/messages/',icons.messages,'Host messages')
     + myRow('/host/',icons.listings,'Host mode')
     + myRow('/messages/',icons.messages,'Messages')
     + myRow('/alerts/',icons.bell,'Notifications')
@@ -1619,8 +1628,9 @@ function myPage() {
     + `</nav><h2 class="my-section-title">${t('Account')}</h2><nav class="my-menu" aria-label="${t('Account')}">`
     + myRow('/profile/',icons.profile,'Edit profile')
     + myRow('/login/?reset=1',icons.lock,'Change password')
-    + myRow('#my-reviews',icons.reviews,'Write a review')
+    + myRow('#my-bookings',icons.reviews,'Write a review')
     + `<div class="my-row"><span class="my-row-icon">${myIcon(icons.info)}</span><span class="my-row-label">${t('MCP connection')}</span><span class="my-row-value">${t('Read-only · listings / my favorites / my bookings')}</span></div>`
+    + `<p class="post-meta">${t('An AI assistant you connect can read your favorites and bookings. It cannot book, message or change anything. Ask support below to connect one.')}</p>`
     + `</nav>`
     + `<form class="my-logout" data-auth="logout" method="post" hidden><fieldset disabled><p>${t('Signed in as')} <strong data-session-email></strong></p><button class="my-row my-logout-row" type="submit"><span class="my-row-label">${t('Log out')}</span><span class="my-chevron" aria-hidden="true">›</span></button></fieldset><output aria-live="polite"></output></form><section data-account-deletion hidden>
       <h3>${t('Delete account')}</h3>
@@ -1654,8 +1664,8 @@ function myPage() {
     + `<h2 class="my-section-title">${t('App info')}</h2><nav class="my-menu" aria-label="${t('App info')}">`
     + myRow('/terms/',icons.info,'Terms of Service')
     + myRow('/privacy/',icons.info,'Privacy Policy')
-    + `<div class="my-row"><span class="my-row-icon">${myIcon(icons.info)}</span><span class="my-row-label">${t('App version')}</span><span class="my-row-value">v65</span></div>`
-    + `</nav><div class="buttons my-auth-buttons" hidden>${link('/login',t('Log in'),'outline')}${link('/signup',t('Create account'),'outline')}</div>`) +
+    + `<div class="my-row"><span class="my-row-icon">${myIcon(icons.info)}</span><span class="my-row-label">${t('App version')}</span><span class="my-row-value">v83</span></div>`
+    + `</nav>`) +
     section(`<div id="my-records">`
       + myGroup('my-memories','My Korea Memories',memoryPosts,myEmpty.memories)
       + myGroup('my-rooms','My room posts',roomPosts,myEmpty.rooms)
@@ -1673,7 +1683,8 @@ function myPage() {
       + (savedPosts.length ? `<label class="saved-sort">${t('Sort saved posts')}
           <select data-saved-sort>${options([['recentSaved',t('Recently saved')],['oldestSaved',t('Oldest saved')],['newestPost',t('Newest post')]],savedSort)}</select></label>` : '')
       + (savedListings.length || savedPosts.length
-      ? savedListings.map(communityListingCard).join('')
+      ? savedListings.map(item => communityListingCard(item).replace('</article>',
+        `<button class="button outline" type="button" data-favorite="${escape(item.id)}" aria-pressed="true">${t('Remove saved stay')}</button></article>`)).join('')
         + (visibleSaved.length ? postFeed(visibleSaved,{badges:true,savedManage:true}) : '')
         + unavailableSaved.map(post=>`<article class="post-card saved-unavailable">
             <div class="post-content"><div class="post-meta"><span class="chip saved-state">${t('No longer available')}</span></div>
@@ -1684,6 +1695,9 @@ function myPage() {
           'Save rooms and posts you want to come back to.',
           link('/',t('Browse stays'))
           + link('/community/?cat=question',t('Question'),'outline')))
+      + (favorites.length > savedListings.length
+        ? `<div class="empty empty-state" role="status"><strong>${t('Some saved stays are no longer available.')}</strong><p>${t('They may have been hidden or removed by the host.')}</p><div class="empty-actions"><button class="button outline" type="button" data-clear-stale-favorites>${t('Remove unavailable saved stays')}</button></div></div>`
+        : '')
       + (myHasMore.saved ? loadMoreButton('saved') : '')+'</div>','surface');
 }
 
@@ -1830,6 +1844,14 @@ const loadHousing = async () => {
     const items = await loadListings({owner:hostPage,id});
     if (hostPage) ownListings = items;
     else { serverListings = items; listingsLoaded = true; }
+    if (['/my','/property'].includes(path)) {
+      // Favorites saved on another device live on the server; merge them
+      // in so My does not look empty after signing in elsewhere.
+      const {loadFavoriteIds} = await import('./listing-data.js');
+      const serverIds = await loadFavoriteIds().catch(() => null);
+      if (serverIds?.length) save('stayinko-favorites',
+        [...new Set([...read('stayinko-favorites'), ...serverIds])]);
+    }
   } catch {
     listingFailure = true;
   }
@@ -1923,13 +1945,19 @@ if (myReviews) import('./help-reviews.js').then(module => module.mountMyReviews(
   myReviews.querySelector('output').textContent = t('Reviews are unavailable right now.');
 });
 const myBookings = content.querySelector('[data-my-bookings]');
-if (myBookings) import('./trade-flow.js').then(module => module.mountTradeCenter(myBookings)).catch(() => {});
+if (myBookings) import('./trade-flow.js').then(module => module.mountTradeCenter(myBookings)).catch(() => {
+  myBookings.innerHTML = title(t('Booking requests'))
+    + `<p>${t('Booking requests are temporarily unavailable.')}</p>`
+    + `<p><button class="button outline" type="button" data-retry-load>${t('Try again')}</button></p>`;
+});
 const helperDirectory = content.querySelector('[data-helper-directory]');
 if (helperDirectory) import('./trade-flow.js').then(module => module.mountHelperDirectory(helperDirectory, params.get('region') || '')).catch(() => {
   helperDirectory.innerHTML = `<p>${t('Helpers are temporarily unavailable.')}</p>`;
 });
 for (const applyBox of content.querySelectorAll('[data-helper-apply]')) {
-  import('./trade-flow.js').then(module => module.mountHelperApply(applyBox)).catch(() => {});
+  import('./trade-flow.js').then(module => module.mountHelperApply(applyBox)).catch(() => {
+    applyBox.innerHTML = `<h2>${t('Become a helper')}</h2><p>${t('Helpers are temporarily unavailable.')}</p>`;
+  });
 }
 const checklistBox = content.querySelector('[data-settlement-checklist]');
 if (checklistBox) import('./settlement.js').then(module => module.mountSettlementChecklist(checklistBox)).catch(() => {
@@ -1943,7 +1971,9 @@ if (!path.startsWith('/operator')) {
   import('./settlement.js').then(module => module.installAnalytics()).catch(() => {});
 }
 const hostTrade = content.querySelector('[data-host-trade]');
-if (hostTrade) import('./trade-flow.js').then(module => module.mountTradeCenter(hostTrade)).catch(() => {});
+if (hostTrade) import('./trade-flow.js').then(module => module.mountTradeCenter(hostTrade,{sections:['host','help']})).catch(() => {
+  hostTrade.innerHTML = `<p>${t('Booking requests are temporarily unavailable.')}</p>`;
+});
 const memberProfile = content.querySelector('[data-member-profile]');
 if (memberProfile) import('./member-profile.js').then(module => module.mountMemberProfile(memberProfile)).catch(() => {
   memberProfile.querySelector('output').textContent = t('Could not load your profile. Reload to try again.');
@@ -1958,7 +1988,9 @@ if (accountDeletion) import('./account-deletion.js').then(module => module.mount
 });
 const settingsNotifications = content.querySelector('[data-settings-notifications]');
 const completenessBox = content.querySelector('[data-profile-completeness]');
-if (completenessBox) import('./member-profile.js').then(m=>m.mountProfileCompleteness(completenessBox, content.querySelector('[data-my-city-setting]'))).catch(()=>{});
+if (completenessBox) import('./member-profile.js').then(m=>m.mountProfileCompleteness(completenessBox, content.querySelector('[data-my-city-setting]'))).catch(()=>{
+  completenessBox.querySelector('output').textContent = t('Could not load profile completeness.');
+});
 if (settingsNotifications) import('./member-alerts.js').then(module => module.mountSettingsNotifications(settingsNotifications)).catch(() => {
   settingsNotifications.querySelector('output').textContent = t('Notifications are temporarily unavailable.');
 });
@@ -2731,6 +2763,12 @@ content.addEventListener('click', async event => {
     return;
   }
   if (event.target.closest('[data-compare-clear]')) { save('stayinko-compare', []); try { sessionStorage.setItem('stayinko-toast', t('Comparison cleared.')); } catch {} location.reload(); return; }
+  if (event.target.closest('[data-clear-stale-favorites]')) {
+    const visibleIds = new Set(listings().map(item => item.id));
+    save('stayinko-favorites', read('stayinko-favorites').filter(id => visibleIds.has(id)));
+    location.reload();
+    return;
+  }
   const favoriteButton = event.target.closest('[data-favorite]');
   const id = favoriteButton?.dataset.favorite;
   if (!id) return;
@@ -2744,6 +2782,7 @@ content.addEventListener('click', async event => {
     favoriteButton.title = value ? t('Remove saved stay') : t('Save this stay');
   };
   applyFavorite(saved);
+  if (!saved) favoriteButton.closest('#my-saved article')?.remove();
   window.stayinkoToast?.(t(saved ? 'Saved to favorites.' : 'Removed from favorites.'));
   // Guests keep favorites on this device; a signed-in sync failure reverts
   // the toggle instead of silently diverging from the server.
