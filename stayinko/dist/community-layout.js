@@ -58,14 +58,20 @@ export const postTypes = {
   review: {label:'Review', badge:'Review', group:'review', category:'General', topic:'Review'},
 };
 
-// 커뮤니티 카테고리 탭 (2026-12-31): 맛집·명소·나눔·뷰티 4개만.
-// 헬프(도움요청/도움제공)는 커뮤니티에서 빼고 헬프 탭에서만 다룬다.
-// 옛 질문/정보/후기 글은 삭제하지 않는다. 맛집·명소·나눔·뷰티로
-// 알아볼 수 있는 글만 옮기고, 나머지는 커뮤니티 목록에서 숨긴다.
-export const renewalCategories = ['food','places','sharing','beauty'];
+// 커뮤니티 메뉴 (2026-12-31): 전체·질문·생활팁·숙소 후기·나눔교환.
+// 옛 맛집·명소·뷰티 글은 생활팁으로, 나눔 글은 나눔교환으로 옮긴다.
+// 헬프(도움요청/도움제공)와 방 글은 커뮤니티에 보이지 않는다 (데이터 유지).
+export const renewalCategories = ['question','tips','review','sharing'];
 export const boardTabs = [
-  ['food','Food'],['places','Places'],['sharing','Sharing'],['beauty','Beauty'],
+  ['all','All'],['question','Questions'],['tips','Life tips'],
+  ['review','Stay reviews'],['sharing','Share & swap'],
 ];
+export const boardGuides = {
+  question:'Get answers to your questions about life in Korea.',
+  tips:'Share beauty, hospital, restaurant and everyday life tips.',
+  review:'Recommend a stay you loved.',
+  sharing:'Share or swap things you no longer need.',
+};
 export const infoTags = ['restaurants','places','sharing','beauty'];
 export function postTags(post) {
   if (Array.isArray(post?.tags)) return post.tags;
@@ -78,32 +84,28 @@ export function postTags(post) {
   if (isMemoryPost(post)) return ['places'];
   return [];
 }
-const beautyWords = /salon|haircut|hair|nails?|skincare|beauty|clinic|미용|헤어|네일|피부|뷰티/i;
-const foodWords = /restaurant|food|dinner|lunch|cafe|coffee|tteokbokki|맛집|음식|식당|카페/i;
-const placesWords = /han river|bike ride|sightseeing|travel|destination|places to see|명소|여행|관광|한강/i;
-const sharingWords = /sharing|give away|spare|나눔|무료나눔/i;
 export function renewalCategory(post) {
   if (post?.renewal_hidden) return null;
   const kind = post?.post_details?.kind;
-  // 방 글과 헬프 글은 커뮤니티에 보이지 않는다 (데이터는 그대로 둔다).
   if (['room','looking','request','offer'].includes(kind)) return null;
-  if (renewalCategories.includes(post?.renewal_category)) return post.renewal_category;
-  if (renewalCategories.includes(post?.category)) return post.category;
-  if (kind === 'food' || post?.category === 'Food') return 'food';
-  if (kind === 'beauty') return 'beauty';
-  if (kind === 'travel' || ['Destinations','Things to see'].includes(post?.category)) return 'places';
-  if (isSharingPost(post) || kind === 'sharing') return 'sharing';
-  if (isMemoryPost(post)) return 'places';
   const tags = postTags(post).map(tag => String(tag).toLowerCase());
-  if (tags.some(tag => ['restaurants','food'].includes(tag))) return 'food';
-  if (tags.includes('beauty')) return 'beauty';
-  if (tags.includes('sharing')) return 'sharing';
-  if (tags.some(tag => ['places','travel','memory'].includes(tag))) return 'places';
-  const text = [post?.subject, post?.body, post?.topic].filter(Boolean).join(' ');
-  if (beautyWords.test(text)) return 'beauty';
-  if (foodWords.test(text)) return 'food';
-  if (sharingWords.test(text)) return 'sharing';
-  if (placesWords.test(text)) return 'places';
+  const text = [post?.subject, post?.body].filter(Boolean).join(' ');
+  if (post?.topic === 'Review' || kind === 'review'
+      || tags.some(tag => ['review','stay-review','stay_review'].includes(tag))) return 'review';
+  if (isSharingPost(post) || kind === 'sharing' || tags.includes('sharing')
+      || post?.renewal_category === 'sharing') return 'sharing';
+  if (kind === 'question' || post?.renewal_category === 'question') return 'question';
+  if (['food','places','beauty','info','tips'].includes(post?.renewal_category)) return 'tips';
+  if (post?.renewal_category === 'review') return 'review';
+  if (['help_request','help_offer'].includes(post?.renewal_category)) return null;
+  if (['food','beauty','travel','language','general'].includes(kind)
+      || isMemoryPost(post)
+      || ['Food','General','Destinations','Things to see'].includes(post?.category)
+      || tags.some(tag => ['restaurants','food','beauty','places','travel','memory','language-exchange','free-talk'].includes(tag))) return 'tips';
+  if (post?.category === 'Questions & help') {
+    if (/^\[Sample\]\s*(I can help|Need help)\b/i.test(text)) return null;
+    return 'question';
+  }
   return null;
 }
 
@@ -118,16 +120,18 @@ export const communityCategories = {
   food:'Food',sharing:'Sharing',free:'Free talk',
   housing:'Offering a room','help-wanted':'Need help','help-offered':'Help offered',
   travel:'Places',places:'Places',beauty:'Beauty',qa:'Free talk',
-  question:'Question',info:'Info',review:'Review',help_request:'Help request',help_offer:'Help offer',life:'Free talk',
+  question:'Questions',info:'Life tips',tips:'Life tips',review:'Stay reviews',sharing:'Share & swap',help_request:'Help request',help_offer:'Help offer',life:'Life tips',
 };
 
 export function normalizeCommunityCategory(value) {
+  if (!value || value === 'all') return 'all';
   if (renewalCategories.includes(value)) return value;
-  if (['restaurants','restaurant'].includes(value)) return 'food';
-  if (['travel','destination','destinations','memory','sightseeing'].includes(value)) return 'places';
-  if (['room','looking','housing','rooms'].includes(value)) return null; // hidden
-  // 옛 질문/정보/후기/헬프 주소는 맛집으로 모아 보낸다.
-  return 'food';
+  if (['questions','qa'].includes(value)) return 'question';
+  if (['info','life','life-tips','food','places','beauty','travel','memory','language','free','restaurants','restaurant','destination','destinations','sightseeing'].includes(value)) return 'tips';
+  if (['reviews','stay-review','stay-reviews'].includes(value)) return 'review';
+  if (['share','swap','share-swap','share_swap'].includes(value)) return 'sharing';
+  if (['room','looking','housing','rooms','help','help_request','help_offer','needhelp','offer'].includes(value)) return null;
+  return 'all';
 }
 
 export function isMemoryPost(post) {
@@ -156,7 +160,8 @@ export function postBoard(post) {
 export function matchesBoard(post, category) {
   const board = normalizeCommunityCategory(category);
   if (!board) return false;
-  return renewalCategory(post) === board;
+  const mapped = renewalCategory(post);
+  return board === 'all' ? mapped !== null : mapped === board;
 }
 
 // MY 프로필 표시: 추억 수, 장소(region) 기준 방문 지역 수, 첫 추억 날짜.
@@ -249,14 +254,13 @@ export function blockedContentMessage(kind) {
 }
 
 export function communityPostKind(post) {
-  const board = renewalCategory(post) || 'food';
-  const type = post.post_details?.kind;
-  const badge = communityCategories[board] || 'Food';
+  const board = renewalCategory(post) || 'tips';
+  const badge = communityCategories[board] || 'Life tips';
   return [board,badge];
 }
 
 export function communityPostUrl(post) {
-  const board = renewalCategory(post) || 'food';
+  const board = renewalCategory(post) || 'tips';
   const base = '/community/';
   return base+'?'+new URLSearchParams({cat:board,post:post.id})+
     '#thread-'+encodeURIComponent(post.id);

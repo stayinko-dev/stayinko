@@ -1,7 +1,7 @@
 // StayInKo service worker: static shell cache + offline fallback.
 // Bump CACHE_VERSION on every deploy that changes cached files so old
 // caches are deleted on activation.
-const CACHE_VERSION = 'stayinko-v101';
+const CACHE_VERSION = 'stayinko-v102';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 // GitHub Pages 하위 경로(/stayinko/)에서도 루트 배포에서도 같은 캐시 목록을 쓴다.
 // 기준은 서비스 워커 등록 범위(scope)이며, 없으면 워커 파일 위치에서 구한다.
@@ -16,10 +16,10 @@ const PRECACHE = [
   '/admin-review.js',
   '/ai-ask.js',
   '/booking-reviews.js',
-  '/design-system.css?v=35',
+  '/design-system.css?v=36',
   '/trade-flow.js',
   '/settlement.js',
-  '/app.js?v=84',
+  '/app.js?v=85',
   '/base-path.js',
   '/auth.js',
   '/community-data.js',
