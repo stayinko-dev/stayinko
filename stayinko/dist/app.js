@@ -1230,12 +1230,19 @@ function homePage() {
     .sort((a,b) => sort === 'priceAsc' ? Number(a.price) - Number(b.price)
       : sort === 'priceDesc' ? Number(b.price) - Number(a.price)
       : String(b.created_at || '').localeCompare(String(a.created_at || '')));
-  const usingSamples = !found.length && !hasFilters;
-  // Recommended stays: one stay per city (Seoul, Busan, Daejeon, Incheon…)
-  // unless the user filtered to a single city.
-  const recommendedSource = usingSamples ? sampleStays : found;
+  // Sample fallback whenever DB/filtering yields nothing (loading, failure,
+  // default filters, language switch) — filtered by the same criteria.
+  const sampleFound = sampleStays.filter(item =>
+    (!keyword || matchesKeyword(keyword,item.name,item.city,item.description,item.university,item.station))
+    && (!city || item.city === city)
+    && (!maxPrice || Number(item.price) <= maxPrice)
+    && (!stayType || (stayType === 'short' ? item.shortStay : !item.shortStay))
+    && (!university || String(item.university || '').toLowerCase().includes(university))
+    && (!noDeposit || item.deposit === 0 || item.noDeposit));
+  const usingSamples = !found.length && sampleFound.length > 0;
+  const recommendedSource = usingSamples ? sampleFound : found;
   const seenCities = new Set();
-  const recommended = city ? found.slice(0, 3) : recommendedSource.filter(item => {
+  const recommended = city ? recommendedSource.slice(0, 3) : recommendedSource.filter(item => {
     const key = String(item.city || '').trim().toLowerCase();
     if (!key || seenCities.has(key)) return false;
     seenCities.add(key);
@@ -1292,9 +1299,7 @@ function homePage() {
         <a class="${view === 'map' ? 'is-active' : ''}" ${view === 'map' ? 'aria-current="true"' : ''} href="${escape(viewQuery('map'))}">${t('Map view')}</a>
       </nav>
       </div>
-    ${communityLoading && !listingsLoaded && !found.length
-      ? `<div class="page-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div>`
-      : recommended.length ? (view === 'map' && !usingSamples ? mapSection(found) : listingCards(recommended, false))
+    ${recommended.length ? (view === 'map' && !usingSamples ? mapSection(found) : listingCards(recommended, false))
       : `<div class="empty"><strong>${t('No properties found')}</strong><p>${t('Try adjusting your filters or choosing another city.')}</p>${hasFilters ? `<div class="empty-actions"><a class="button outline" href="./">${t('Clear filters')}</a></div>` : ''}</div>`}
     </section>
     <section class="help-banner settlement-banner" aria-label="${t('New in Korea?')}">
