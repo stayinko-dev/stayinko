@@ -1265,3 +1265,25 @@ html[lang="zh-TW"],html[lang="zh-Hant"]{--sk-font-display:"Noto Serif TC","Hahml
 body,body *:not(h1):not(h1 *):not(.home-hero .board-home-title):not(.home-hero .board-home-title *):not(.brand-wordmark):not(.brand-wordmark *):not(.home-section-head h2):not(.community-head h1):not(.settlement-banner h2):not(.fx-page-hero h1):not(.help-glass-heading):not(.help-category-detail h2){font-family:var(--sk-font-body)!important}
 h1,h1 *,.home-hero .board-home-title,.home-hero .board-home-title *,.brand-wordmark,.brand-wordmark *,.home-section-head h2,.community-head h1,.settlement-banner h2,.fx-page-hero h1,.help-glass-heading,.help-category-detail h2{font-family:var(--sk-font-display)!important}
 .my-row,.my-section-title,.my-profile-head,.my-profile-text p,.my-edit-profile,[data-account-deletion]{font-family:var(--sk-font-body)!important}
+
+/* v47 — layout audit: no clipping/overflow/overlap anywhere */
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:clip}
+img,video,svg{max-width:100%}
+button,.button,.chip,a{overflow-wrap:anywhere}
+button,.button,.chip{height:auto;white-space:normal;line-height:1.35;text-align:center}
+.grid,.recommended-grid,.help-glass-grid,.package-glass-grid,.qr-guide-grid{min-width:0}
+.grid>*,.recommended-grid>*,.help-glass-grid>*,.package-glass-grid>*{min-width:0}
+.card,.post-card,.service-card,.help-glass-tile,.package-glass-tile{height:100%;min-width:0;overflow-wrap:anywhere}
+.card.listing{display:flex;flex-direction:column;height:100%}
+.listing-body{flex:1 1 auto;min-width:0}
+.listing-body h3,.listing-region,.listing-meta,.listing-price-row{min-width:0;overflow-wrap:anywhere}
+.card.listing .compare-toggle{margin:auto 18px 16px;width:calc(100% - 36px);max-width:calc(100% - 36px);align-self:center;justify-content:center;flex:none;min-height:44px;padding:10px 14px}
+.listing-recent .compare-toggle{position:static;width:calc(100% - 36px)}
+.compare-actions,.home-section-head,.recommended-head,.package-head{flex-wrap:wrap;min-width:0}
+.compare-scroll{overflow-x:auto;max-width:100%}
+input,select,textarea{max-width:100%;min-width:0}
+form,label{min-width:0}
+table{max-width:100%}
+.primary-nav a{min-width:0;overflow-wrap:anywhere}
+@media(max-width:560px){.card.listing .compare-toggle{margin:auto 14px 14px;width:calc(100% - 28px);max-width:calc(100% - 28px)}}
