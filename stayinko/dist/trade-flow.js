@@ -1,9 +1,11 @@
 import {createDataClient} from './auth.js';
-import {interfaceLanguage, phrase} from './language.js?v=93';
+import {interfaceLanguage, phrase} from './language.js?v=95';
 import {helpQuote, trackEvent} from './settlement.js';
 import {refreshUnreadBadges} from './unread-badges.js';
 
 const t = english => phrase(english, interfaceLanguage());
+const perHour = () => ({en:'/hour',ko:'/시간',ja:'/時間',zh:'/小时'}[interfaceLanguage()] || '/hour');
+const langName = code => t(String(code || '').trim());
 const esc = value => String(value ?? '').replace(/[&<>"]/g,
   c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -171,8 +173,8 @@ function bookingCard(booking, userId, {review = null, bundled = []} = {}) {
   const actionLabels = {accepted:'Approve booking',declined:'Decline booking',
     completed:'Mark completed',cancelled:'Cancel booking'};
   return `<article class="card booking-card">
-    <h3>${esc(booking.listings?.title || t('Stay'))}</h3>
-    <p>${esc(booking.listings?.city || '')} · ${t('Status')}: ${esc(t(statusLabel(booking.status)))}`
+    <h3>${esc(t(booking.listings?.title || '') || t('Stay'))}</h3>
+    <p>${esc(t(booking.listings?.city || ''))} · ${t('Status')}: ${esc(t(statusLabel(booking.status)))}`
     + `${booking.move_in ? ` · ${t('Move-in date')}: ${esc(booking.move_in)}` : ''}`
     + `${booking.months ? ` · ${esc(booking.months)} ${t('month(s)')}` : ''}</p>
     ${booking.listings?.monthly_rent ? `<p>${t('Monthly rent')} ₩${Number(booking.listings.monthly_rent).toLocaleString()}`
@@ -456,28 +458,28 @@ export async function mountHelperDirectory(box, region = '', catId = '') {
   box.innerHTML = `<div class="grid">${visible.map(h => { const summary = helperReviewSummary(reviews, h.user_id); const topics = helperTopicChips(h, catId); return `<article class="card helper-card">
       ${topics.length ? `<p class="helper-topic-chips" aria-label="${t('Topics this helper covers')}">${topics.map(item => `<span class="chip helper-topic-chip">${esc(t(item))}</span>`).join('')}</p>` : ''}
       <button type="button" class="helper-card-open" data-helper-detail="${esc(h.user_id)}" aria-expanded="false">
-        <h3>${esc(h.display_name || t('Helper'))}</h3>
+        <h3>${esc(t(h.display_name || '') || t('Helper'))}</h3>
         <span class="helper-rating">${summary.count
           ? `★ ${summary.average.toFixed(1)} · ${summary.count} ${t('review(s)')}`
           : t('No reviews yet')}</span>
         <span class="chip">${t('View helper profile')}</span>
       </button>
       <div class="helper-detail" data-helper-detail-panel="${esc(h.user_id)}" hidden>
-        <p><strong>${t('Languages')}</strong> ${esc((h.languages || []).join(', ') || '—')}</p>
+        <p><strong>${t('Languages')}</strong> ${esc((h.languages || []).map(langName).join(', ') || '—')}</p>
         <p><strong>${t('Help categories')}</strong> ${esc((h.categories || []).map(c => t(categoryLabels[c] || c)).join(' · ') || '—')}</p>
-        <p><strong>${t('Hourly rate')}</strong> ${h.hourly_rate_krw ? `₩${Number(h.hourly_rate_krw).toLocaleString()}${interfaceLanguage() === 'ko' ? '/시간' : '/hour'}` : '—'}</p>
+        <p><strong>${t('Hourly rate')}</strong> ${h.hourly_rate_krw ? `₩${Number(h.hourly_rate_krw).toLocaleString()}${perHour()}` : '—'}</p>
         <p><strong>${t('Available weekdays')}</strong> ${helperAvailability(h).length
           ? helperAvailability(h).map(day => `<span class="chip weekday-chip">${t(WEEKDAYS[day])}</span>`).join(' ')
           : t('Ask for availability')}</p>
-        ${h.bio ? `<p>${esc(h.bio)}</p>` : ''}
+        ${h.bio ? `<p>${esc(t(h.bio))}</p>` : ''}
         <p><strong>${t('Reviews')}</strong> ${summary.count
           ? `★ ${summary.average.toFixed(1)} (${summary.count})` : t('No reviews yet')}</p>
         ${summary.latest.map(r => `<blockquote class="helper-review">★ ${Number(r.rating)} ${esc(r.body || '')}</blockquote>`).join('')}
       </div>
-      ${h.bio ? `<p>${esc(h.bio)}</p>` : ''}
-      <p>${esc((h.regions || []).join(', '))}`
-      + `${h.languages?.length ? ` · ${esc(h.languages.join(', '))}` : ''}`
-      + `${h.hourly_rate_krw ? ` · ₩${Number(h.hourly_rate_krw).toLocaleString()}${interfaceLanguage() === 'ko' ? '/시간' : '/hour'}` : ''}</p>
+      ${h.bio ? `<p>${esc(t(h.bio))}</p>` : ''}
+      <p>${esc((h.regions || []).map(r=>t(r)).join(', '))}`
+      + `${h.languages?.length ? ` · ${esc(h.languages.map(langName).join(', '))}` : ''}`
+      + `${h.hourly_rate_krw ? ` · ₩${Number(h.hourly_rate_krw).toLocaleString()}${perHour()}` : ''}</p>
       <p>${(h.categories || []).map(c => esc(t(categoryLabels[c] || c))).join(' · ')}</p>
       <p>${helperAvailability(h).length
         ? helperAvailability(h).map(day => `<span class="chip weekday-chip">${t(WEEKDAYS[day])}</span>`).join(' ')
@@ -512,7 +514,7 @@ function helpRequestFormHtml(helpers, catId, region, user) {
       <label>${t('Helper')}<select name="helperId">
         <option value="">${t('Any verified helper')}</option>
         ${helpers.filter(h => !user || h.user_id !== user.id).map(h =>
-          `<option value="${esc(h.user_id)}" data-rate="${Number(h.hourly_rate_krw) || 0}" data-weekdays="${helperAvailability(h).join(',')}">${esc(h.display_name || t('Helper'))}</option>`).join('')}
+          `<option value="${esc(h.user_id)}" data-rate="${Number(h.hourly_rate_krw) || 0}" data-weekdays="${helperAvailability(h).join(',')}">${esc(t(h.display_name || '') || t('Helper'))}</option>`).join('')}
       </select></label>
       <label>${t('Preferred date and time')}<input name="preferredAt" type="datetime-local"></label>
       <label>${t('Hours')}<input name="hours" type="number" min="0.5" max="40" step="0.5" value="2" required inputmode="decimal"></label>
