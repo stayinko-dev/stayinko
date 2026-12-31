@@ -14,6 +14,19 @@ const categoryLabels = {airport:'Airport pickup help',paperwork:'Paperwork help'
 
 
 const HELP_PRESET_CATEGORIES = {airport:'airport',visa:'paperwork',medical:'hospital',housing:'other',campus:'other',daily:'translation',travel:'other',package:'settlement'};
+
+export const HELP_CATEGORY_ITEMS = {"airport": ["Airport pickup & drop-off", "Airport to your stay", "SIM / eSIM purchase", "Currency exchange & transit card", "First-days arrival guide"], "visa": ["Alien registration card (ARC)", "Visa extension & change", "Immigration office accompaniment", "Community center tasks", "Bank account opening", "Phone identity verification"], "medical": ["Hospital appointments", "Hospital accompaniment & interpreting", "Dental / dermatology / eye care", "Emergency room guide", "Health checkups", "Pharmacy help"], "housing": ["Dorm & studio search", "Rental contract accompaniment", "Moving & luggage transport", "Furniture & daily goods shopping", "Internet installation", "Utilities & maintenance fees"], "campus": ["University admission & registration", "Course registration help", "Campus life guide", "Student ID issuance", "International student community", "Learning Korean"], "daily": ["Restaurants & shopping", "Public transport help", "Food delivery & ordering", "Laundry & cleaning", "Interpreting & translation", "Everyday problem solving"], "travel": ["Seoul & regional tours", "K-POP / K-Beauty experiences", "Korean traditional culture", "Weekend trips", "Rental cars & transport"], "package": ["From arrival to settling in", "Airport pickup + move to stay", "ARC + bank + SIM bundle", "Hospital & government accompaniment package", "1-week / 1-month settlement package", "Dedicated helper assigned"]};
+export const HELP_CATEGORY_TITLES = {"airport": "AIRPORT & ARRIVAL", "visa": "VISA & GOVERNMENT", "medical": "MEDICAL & HEALTHCARE", "housing": "HOUSING & LIVING", "campus": "CAMPUS & STUDENT LIFE", "daily": "DAILY LIFE & LOCAL HELP", "travel": "TRAVEL & EXPERIENCE", "package": "ALL-IN-ONE PACKAGE"};
+export const ALL_HELP_ITEMS = Object.values(HELP_CATEGORY_ITEMS).flat();
+export function helperTopicChips(helper, catId = '') {
+  const chosen = (helper?.help_items || []).filter(item => ALL_HELP_ITEMS.includes(item));
+  if (catId && HELP_CATEGORY_ITEMS[catId]) {
+    const inCat = chosen.filter(item => HELP_CATEGORY_ITEMS[catId].includes(item));
+    if (inCat.length) return inCat;
+  }
+  return chosen;
+}
+
 export function helpPresetFromSearch(search = '') {
   const params = new URLSearchParams(search);
   const category = HELP_PRESET_CATEGORIES[params.get('cat')] || '';
@@ -403,16 +416,21 @@ export async function mountTradeCenter(box, {sections = ['guest','host','help']}
 }
 
 // Help tab: verified helper directory + direct request form.
-export async function mountHelperDirectory(box, region = '') {
+export async function mountHelperDirectory(box, region = '', catId = '') {
   const {client,user} = await clientAndUser();
   if (!client) { box.innerHTML = `<p>${t('Helpers are temporarily unavailable.')}</p>`; return; }
-  let query = client.from('helper_profiles')
-    .select('user_id,display_name,bio,regions,categories,languages,hourly_rate_krw,verified,available_weekdays')
+  let {data:helpers,error} = await client.from('helper_profiles')
+    .select('user_id,display_name,bio,regions,categories,help_items,languages,hourly_rate_krw,verified,available_weekdays')
     .eq('active',true).eq('verified',true).limit(24);
-  const {data:helpers,error} = await query;
+  if (error) { // help_items column not migrated yet: fall back gracefully
+    ({data:helpers,error} = await client.from('helper_profiles')
+      .select('user_id,display_name,bio,regions,categories,languages,hourly_rate_krw,verified,available_weekdays')
+      .eq('active',true).eq('verified',true).limit(24));
+  }
   if (error) { box.innerHTML = `<p>${t('Helpers are temporarily unavailable.')}</p>`; return; }
   const visible = (helpers || []).filter(h => !region
-    || (h.regions || []).some(r => r.toLowerCase().includes(region.toLowerCase())));
+    || (h.regions || []).some(r => r.toLowerCase().includes(region.toLowerCase())))
+    .sort((a,b) => helperTopicChips(b, catId).length - helperTopicChips(a, catId).length);
   let reviews = [];
   if (visible.length) {
     const {data} = await client.from('reviews')
@@ -422,9 +440,12 @@ export async function mountHelperDirectory(box, region = '') {
   }
   if (!visible.length) {
     box.innerHTML = `<p>${region ? t('No verified helpers in this region yet.')
-      : t('No verified helpers listed yet.')}</p>`; return;
+      : t('No verified helpers listed yet.')}</p>` + helpRequestFormHtml([], catId, region, user);
+    wireHelpRequestForm(box, client, user, catId);
+    return;
   }
-  box.innerHTML = `<div class="grid">${visible.map(h => { const summary = helperReviewSummary(reviews, h.user_id); return `<article class="card helper-card">
+  box.innerHTML = `<div class="grid">${visible.map(h => { const summary = helperReviewSummary(reviews, h.user_id); const topics = helperTopicChips(h, catId); return `<article class="card helper-card">
+      ${topics.length ? `<p class="helper-topic-chips" aria-label="${t('Topics this helper covers')}">${topics.map(item => `<span class="chip helper-topic-chip">${esc(t(item))}</span>`).join('')}</p>` : ''}
       <button type="button" class="helper-card-open" data-helper-detail="${esc(h.user_id)}" aria-expanded="false">
         <h3>${esc(h.display_name || t('Helper'))}</h3>
         <span class="helper-rating">${summary.count
@@ -459,23 +480,7 @@ export async function mountHelperDirectory(box, region = '') {
         data-helper-category="${esc((h.categories || [])[0] || '')}"
         data-available-weekdays="${helperAvailability(h).join(',')}">${t('Request this helper')}</button>`}
     </article>`; }).join('')}</div>
-    <form class="form card" data-direct-help hidden>
-      <h3 data-direct-help-title></h3>
-      <input type="hidden" name="helperId">
-      <input type="hidden" name="helperRate">
-      <input type="hidden" name="helperWeekdays">
-      <label>${t('Category')}<select name="category" required>
-        ${HELP_CATEGORIES.map(c => `<option value="${c}">${t(categoryLabels[c])}</option>`).join('')}
-      </select></label>
-      <label>${t('Preferred date and time')}<input name="preferredAt" type="datetime-local"></label>
-      <label>${t('Hours')}<input name="hours" type="number" min="0.5" max="40" step="0.5" value="2" required inputmode="decimal"></label>
-      <label>${t('Region')}<input name="region" maxlength="80" value="${esc(region)}"></label>
-      <label>${t('Message')}<textarea name="details" maxlength="2000" required></textarea></label>
-      <output class="booking-quote" data-help-quote aria-live="polite"></output>
-      <p class="post-meta" data-help-login-notice hidden>${t('Log in to request help.')} <a href="/login/">${t('Log in')}</a></p>
-      <button class="button">${t('Send help request')}</button>
-      <output aria-live="polite" data-help-status-output></output>
-    </form>`;
+${helpRequestFormHtml(visible, catId, region, user)}`;
   box.querySelectorAll('[data-helper-detail]').forEach(button => {
     button.addEventListener('click', () => {
       const panel = box.querySelector(`[data-helper-detail-panel="${CSS.escape(button.dataset.helperDetail)}"]`);
@@ -484,41 +489,61 @@ export async function mountHelperDirectory(box, region = '') {
       button.setAttribute('aria-expanded', String(!panel.hidden));
     });
   });
+  wireHelpRequestForm(box, client, user, catId);
+}
+
+function helpRequestFormHtml(helpers, catId, region, user) {
+  const items = HELP_CATEGORY_ITEMS[catId] || ALL_HELP_ITEMS;
+  const preset = helpPresetFromSearch(window.location.search);
+  return `<form class="form card help-request-form" data-direct-help>
+      <h3>${t('Request help')}</h3>
+      <label>${t('Topic')}<select name="topic" required>
+        ${items.map(item => `<option value="${esc(item)}"${item === preset.item ? ' selected' : ''}>${esc(t(item))}</option>`).join('')}
+      </select></label>
+      <label>${t('Helper')}<select name="helperId">
+        <option value="">${t('Any verified helper')}</option>
+        ${helpers.filter(h => !user || h.user_id !== user.id).map(h =>
+          `<option value="${esc(h.user_id)}" data-rate="${Number(h.hourly_rate_krw) || 0}" data-weekdays="${helperAvailability(h).join(',')}">${esc(h.display_name || t('Helper'))}</option>`).join('')}
+      </select></label>
+      <label>${t('Preferred date and time')}<input name="preferredAt" type="datetime-local"></label>
+      <label>${t('Hours')}<input name="hours" type="number" min="0.5" max="40" step="0.5" value="2" required inputmode="decimal"></label>
+      <label>${t('Region')}<input name="region" maxlength="80" value="${esc(region)}"></label>
+      <label>${t('Message')}<textarea name="details" maxlength="1900" required placeholder="${t('Write what you need help with.')}"></textarea></label>
+      <output class="booking-quote" data-help-quote aria-live="polite"></output>
+      <p class="post-meta" data-help-login-notice ${user ? 'hidden' : ''}>${t('Log in to request help.')} <a href="/login/">${t('Log in')}</a></p>
+      <button class="button">${t('Send help request')}</button>
+      <output aria-live="polite" data-help-status-output></output>
+    </form>`;
+}
+
+function wireHelpRequestForm(box, client, user, catId) {
   const form = box.querySelector('[data-direct-help]');
-  box.querySelectorAll('[data-request-helper]').forEach(button => {
-    button.addEventListener('click', () => {
-      form.hidden = false;
-      form.elements.helperId.value = button.dataset.requestHelper;
-      form.elements.helperRate.value = button.dataset.hourlyRate || '';
-      form.elements.helperWeekdays.value = button.dataset.availableWeekdays || '';
-      if (HELP_CATEGORIES.includes(button.dataset.helperCategory))
-        form.elements.category.value = button.dataset.helperCategory;
-      const preset = helpPresetFromSearch(window.location.search);
-      if (preset.category) form.elements.category.value = preset.category;
-      if (preset.item && !form.elements.details.value)
-        form.elements.details.value = `${t(preset.item)} — `;
-      const now = new Date();
-      form.elements.preferredAt.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-        .toISOString().slice(0, 16);
-      form.querySelector('[data-help-login-notice]').hidden = Boolean(user);
-      form.querySelector('[data-help-status-output]').textContent = '';
-      updateHelpQuote();
-      form.querySelector('[data-direct-help-title]').textContent =
-        `${t('Request help from')} ${button.dataset.helperName}`;
-      form.scrollIntoView({behavior:'smooth',block:'start'});
-    });
-  });
+  if (!form) return;
+  const selectedOption = () => form.elements.helperId.selectedOptions[0];
   const updateHelpQuote = () => {
-    const quote = helpQuote(form.elements.helperRate.value, form.elements.hours.value || 2);
-    const box = form.querySelector('[data-help-quote]');
-    if (!box) return;
-    box.innerHTML = quote.rate
+    const quote = helpQuote(selectedOption()?.dataset.rate || 0, form.elements.hours.value || 2);
+    const out = form.querySelector('[data-help-quote]');
+    if (!out) return;
+    out.innerHTML = quote.rate
       ? `<strong>${t('Estimated total')} ₩${quote.total.toLocaleString()}</strong>`
         + `<span>₩${quote.rate.toLocaleString()} × ${quote.hours} ${t('hour(s)')}</span>`
         + `<small>${t('Estimate only. Payment is arranged after your request is confirmed — never pay in advance.')}</small>`
       : `<small>${t('Estimate only. Payment is arranged after your request is confirmed — never pay in advance.')}</small>`;
   };
+  const now = new Date();
+  form.elements.preferredAt.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString().slice(0, 16);
   form.addEventListener('input', updateHelpQuote);
+  form.elements.helperId.addEventListener('change', updateHelpQuote);
+  updateHelpQuote();
+  box.querySelectorAll('[data-request-helper]').forEach(button => {
+    button.addEventListener('click', () => {
+      form.elements.helperId.value = button.dataset.requestHelper;
+      updateHelpQuote();
+      form.scrollIntoView({behavior:'smooth',block:'start'});
+      form.elements.topic.focus({preventScroll:true});
+    });
+  });
   let sendingHelp = false;
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -528,10 +553,10 @@ export async function mountHelperDirectory(box, region = '') {
       output.innerHTML = `${t('Log in to request help.')} <a href="/login/">${t('Log in')}</a>`;
       return;
     }
-    const dateError = helperDateError(form.elements.preferredAt.value,
-      form.elements.helperWeekdays.value.split(',').filter(Boolean));
+    const weekdays = (selectedOption()?.dataset.weekdays || '').split(',').filter(Boolean);
+    const dateError = helperDateError(form.elements.preferredAt.value, weekdays);
     if (dateError) { output.textContent = t(dateError); return; }
-    if (form.elements.helperId.value === user.id) {
+    if (form.elements.helperId.value && form.elements.helperId.value === user.id) {
       output.textContent = t('You cannot request help from yourself.');
       return;
     }
@@ -539,13 +564,14 @@ export async function mountHelperDirectory(box, region = '') {
     const submitButton = form.querySelector('button.button');
     submitButton.disabled = true;
     await client.from('users').upsert({id:user.id},{onConflict:'id',ignoreDuplicates:true});
+    const preset = helpPresetFromSearch(window.location.search);
     const payload = helpRequestPayload({
-      category:form.elements.category.value,
-      preferredAt:form.elements.preferredAt.value,
-      hours:form.elements.hours.value,
-      region:form.elements.region.value,
-      details:form.elements.details.value,
-    }, form.elements.helperId.value);
+      category: preset.category || 'other',
+      preferredAt: form.elements.preferredAt.value,
+      hours: form.elements.hours.value,
+      region: form.elements.region.value,
+      details: `[${form.elements.topic.value}] ${form.elements.details.value}`,
+    }, form.elements.helperId.value || null);
     const {error:insertError} = await client.from('help_requests')
       .insert(payload).select('id,status').single();
     sendingHelp = false;
@@ -555,22 +581,7 @@ export async function mountHelperDirectory(box, region = '') {
       return;
     }
     trackEvent('help_submit');
-    // reset() would also clear the hidden helper fields, so restore them:
-    // a second send must still go to the same helper at the same rate.
-    const keep = {helperId:form.elements.helperId.value,
-      helperRate:form.elements.helperRate.value,
-      helperWeekdays:form.elements.helperWeekdays.value,
-      category:form.elements.category.value, region:form.elements.region.value,
-      title:form.querySelector('[data-direct-help-title]').textContent};
-    form.reset();
-    form.elements.helperId.value = keep.helperId;
-    form.elements.helperRate.value = keep.helperRate;
-    form.elements.helperWeekdays.value = keep.helperWeekdays;
-    form.elements.category.value = keep.category;
-    form.elements.region.value = keep.region;
-    form.elements.hours.value = '2';
-    form.querySelector('[data-direct-help-title]').textContent = keep.title;
-    updateHelpQuote();
+    form.elements.details.value = '';
     output.textContent = t('Help request sent. Check its status in My.');
   });
 }
@@ -586,6 +597,7 @@ export function helperApplicationPayload(form, existing = null) {
     regions: split(form.regions),
     languages: split(form.languages),
     categories: categories.length ? categories : ['other'],
+    help_items: (form.helpItems || []).filter(item => ALL_HELP_ITEMS.includes(item)).slice(0, 24),
     hourly_rate_krw: Number.isFinite(rate) && rate > 0 ? Math.min(Math.round(rate), 1000000) : null,
     available_weekdays: [...new Set((form.availableWeekdays || []).map(Number)
       .filter(day => day >= 0 && day <= 6))].sort((a,b) => a - b),
@@ -614,7 +626,7 @@ export async function mountHelperApply(box) {
       <a class="button outline" href="/login/">${t('Log in')}</a>`;
     return;
   }
-  const columns = 'user_id,display_name,bio,regions,categories,languages,hourly_rate_krw,verified,active,available_weekdays';
+  const columns = 'user_id,display_name,bio,regions,categories,help_items,languages,hourly_rate_krw,verified,active,available_weekdays';
   let {data:existing, error:existingError} = await client.from('helper_profiles')
     .select(`${columns},review_status,rejection_reason`)
     .eq('user_id',user.id).maybeSingle();
@@ -647,6 +659,15 @@ export async function mountHelperApply(box) {
           <input type="checkbox" name="categories" value="${c}"
             ${(existing?.categories || []).includes(c) ? 'checked' : ''}>
           ${t(categoryLabels[c])}</span></label>`).join('')}
+      </fieldset>
+      <fieldset><legend>${t('Topics you can help with')}</legend>
+        ${Object.entries(HELP_CATEGORY_ITEMS).map(([catId, items]) => `<details class="helper-topic-group">
+          <summary>${t(HELP_CATEGORY_TITLES[catId])}</summary>
+          ${items.map(item => `<label class="room-filter-check"><span>
+            <input type="checkbox" name="helpItems" value="${esc(item)}"
+              ${(existing?.help_items || []).includes(item) ? 'checked' : ''}>
+            ${t(item)}</span></label>`).join('')}
+        </details>`).join('')}
       </fieldset>
       <fieldset><legend>${t('Available weekdays')}</legend>
         ${WEEKDAYS.map((day,index) => `<label class="room-filter-check"><span>
@@ -681,6 +702,7 @@ export async function mountHelperApply(box) {
       regions:form.elements.regions.value,
       languages:form.elements.languages.value,
       categories:[...form.querySelectorAll('input[name="categories"]:checked')].map(i => i.value),
+      helpItems:[...form.querySelectorAll('input[name="helpItems"]:checked')].map(i => i.value),
       availableWeekdays:[...form.querySelectorAll('input[name="availableWeekdays"]:checked')].map(i => i.value),
       hourlyRate:form.elements.hourlyRate.value,
       bio:form.elements.bio.value,
