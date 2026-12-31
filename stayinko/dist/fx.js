@@ -44,14 +44,21 @@ function staggerTitles(root = document) {
   root.querySelectorAll('.board-home-title:not([data-staggered])').forEach(el => {
     el.dataset.staggered = '1';
     if (reduced) return;
-    const words = el.textContent.trim().split(/\s+/);
-    el.textContent = '';
-    words.forEach((word, i) => {
-      const mask = document.createElement('span'); mask.className = 'fx-word-mask';
-      const inner = document.createElement('span'); inner.className = 'fx-word';
-      inner.style.transitionDelay = (i * 90) + 'ms';
-      inner.textContent = word;
-      mask.append(inner); el.append(mask, document.createTextNode(' '));
+    // Keep .hero-title-line blocks intact so the hero title stays two lines
+    // ("Find a stay." / "Get settled in Korea.") in every language.
+    const lines = el.querySelectorAll(':scope > .hero-title-line');
+    const targets = lines.length ? [...lines] : [el];
+    let i = 0;
+    targets.forEach(target => {
+      const words = target.textContent.trim().split(/\s+/).filter(Boolean);
+      target.textContent = '';
+      words.forEach(word => {
+        const mask = document.createElement('span'); mask.className = 'fx-word-mask';
+        const inner = document.createElement('span'); inner.className = 'fx-word';
+        inner.style.transitionDelay = (i++ * 90) + 'ms';
+        inner.textContent = word;
+        mask.append(inner); target.append(mask, document.createTextNode(' '));
+      });
     });
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('fx-words-in')));
   });
