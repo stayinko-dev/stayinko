@@ -6,12 +6,15 @@ const app = read('../dist/app.js');
 const lang = read('../dist/language.js');
 const css = read('../dist/design-system.css');
 
-test('quick chips toggle one filter and keep the rest', () => {
-  assert.ok(app.includes('const chipQuery = (name, value)'));
-  assert.ok(app.includes("if (q.get(name) === value) q.delete(name); else q.set(name, value);"));
-  assert.ok(!app.includes('href="./?noDeposit=1"'));
-  assert.ok(!app.includes('aria-pressed="${noDeposit}"'));
+test('duplicate quick-filter chips removed; search card filters remain', () => {
+  assert.ok(!app.includes('search-chips'));
+  assert.ok(!app.includes('chipQuery'));
+  assert.ok(app.includes('name="maxPrice"'));
+  assert.ok(app.includes('name="stayType"'));
+  assert.ok(app.includes('name="noDeposit"'));
   assert.ok(app.includes("'keyword','city','maxPrice','stayType','university','noDeposit','view'"));
+  assert.ok(css.includes('.renewal-home>.renewal-filters.search-card input'));
+  assert.ok(css.includes('width:100%;min-width:0;max-width:100%'));
 });
 
 test('invalid home filter params do not empty the list', () => {

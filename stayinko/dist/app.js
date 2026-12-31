@@ -676,12 +676,36 @@ function recentSection() {
 }
 
 
+const sampleStays = [
+  {id:'sample-hongdae-studio',name:'[Sample] Hongdae studio',city:'Seoul',area:'Mapo-gu',university:'Hongik University',walkLabel:'Hongik Univ. 8 min walk',price:820000,deposit:0,noDeposit:true,shortStay:false,photos:['/assets/redesign-room-seoul.svg?v=34']},
+  {id:'sample-gwanak-room',name:'[Sample] Gwanak one-room',city:'Seoul',area:'Gwanak-gu',university:'Seoul National University',walkLabel:'SNU 12 min walk',price:650000,deposit:0,noDeposit:true,shortStay:false,photos:['/assets/city-seoul.jpg']},
+  {id:'sample-busan-stay',name:'[Sample] Busan long stay',city:'Busan',area:'Geumjeong-gu',university:'Pusan National University',walkLabel:'PNU 6 min walk',price:480000,deposit:0,noDeposit:true,shortStay:false,photos:['/assets/city-busan.jpg']},
+];
+
 function listingCards(items, carousel = false, variant = '') {
-  if (listingFailure) return `<div class="empty empty-state" role="status"><strong>${t('Could not load listings. Refresh to try again.')}</strong><div class="empty-actions"><button type="button" class="button outline" data-retry-load>${t('Try again')}</button></div></div>`;
+  if (listingFailure && !items.length) return `<div class="empty empty-state" role="status"><strong>${t('Could not load listings. Refresh to try again.')}</strong><div class="empty-actions"><button type="button" class="button outline" data-retry-load>${t('Try again')}</button></div></div>`;
   if (!items.length) return `<div class="empty"><strong>${t('No properties found')}</strong><p>${t('Try adjusting your filters or choosing another city.')}</p></div>`;
-  const fallbackPhotos = ['/assets/redesign-room-seoul.svg?v=33','/assets/city-seoul.jpg','/assets/generated-neighborhood.webp','/assets/city-busan.jpg','/assets/home-korea-explore.webp','/assets/community-life-explore.webp'];
+  const fallbackPhotos = ['/assets/redesign-room-seoul.svg?v=34','/assets/city-seoul.jpg','/assets/generated-neighborhood.webp','/assets/city-busan.jpg','/assets/home-korea-explore.webp','/assets/community-life-explore.webp'];
   const compared = compareIds();
-  return `<div class="grid${carousel ? ' listing-carousel' : ''}${variant ? ' listing-' + variant : ''}"${carousel ? ` tabindex="0" aria-label="${t('Recommended stays')}"` : ''}>${items.map((item,index) => `<article class="card listing fx-reveal"><a class="listing-link" href="/property?id=${encodeURIComponent(item.id)}"><span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">${item.deposit === 0 || item.noDeposit ? `<span class="listing-badge">${t('No deposit')}</span>` : ''}<span class="listing-price">₩${Number(item.price).toLocaleString()}${language==='ko' ? '/월' : '/mo'}</span></span><span class="listing-body"><h3>${escape(item.name)}</h3><p>${escape(t(item.city || ''))}${item.university ? ' · ' + escape(item.university) : ''}</p><span class="listing-meta">${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}<span>${t(item.shortStay ? 'Short stay' : 'Long stay')}</span></span></span></a><button type="button" class="chip compare-toggle" data-compare="${escape(item.id)}" aria-pressed="${compared.includes(item.id)}" title="${t('Compare up to 3 stays')}">${lucide('scale',16)}${compared.includes(item.id) ? t('In comparison') : t('Compare')}</button></article>`).join('')}</div>`;
+  const favorites = read('stayinko-favorites');
+  return `<div class="grid recommended-grid${carousel ? ' listing-carousel' : ''}${variant ? ' listing-' + variant : ''}"${carousel ? ` tabindex="0" aria-label="${t('Recommended stays')}"` : ''}>${items.map((item,index) => {
+    const saved = favorites.includes(item.id);
+    const region = [item.area || item.station, item.city].filter(Boolean).map(part => t(part)).join(', ');
+    const walk = item.walkLabel || (item.university ? `${item.university}` : item.station || '');
+    return `<article class="card listing fx-reveal">
+      <span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">
+        <span class="listing-badge listing-verified">✓ ${t('Verified')}</span>
+        <button type="button" class="listing-favorite${saved ? ' is-saved' : ''}" data-favorite="${escape(item.id)}" aria-pressed="${saved}" aria-label="${t(saved ? 'Remove saved stay' : 'Save this stay')}" title="${t(saved ? 'Remove saved stay' : 'Save this stay')}">${lucide('heart',20)}</button>
+      </span>
+      <span class="listing-body">
+        ${region ? `<span class="listing-region">${escape(region)}</span>` : ''}
+        <h3><a class="listing-title-link" href="/property?id=${encodeURIComponent(item.id)}">${escape(item.name)}</a></h3>
+        <span class="listing-meta">${walk ? `<span class="listing-walk">${escape(t(walk))}</span>` : ''}${item.deposit === 0 || item.noDeposit ? `<span class="is-free">${t('No deposit')}</span>` : `<span>${t('Deposit')} ₩${Number(item.deposit).toLocaleString()}</span>`}</span>
+        <span class="listing-price-row"><strong>₩${Number(item.price).toLocaleString()}</strong><span>${language==='ko' ? '/월' : '/mo'}</span></span>
+      </span>
+      <button type="button" class="chip compare-toggle" data-compare="${escape(item.id)}" aria-pressed="${compared.includes(item.id)}" title="${t('Compare up to 3 stays')}">${lucide('scale',16)}${compared.includes(item.id) ? t('In comparison') : t('Compare')}</button>
+    </article>`;
+  }).join('')}</div>`;
 }
 
 const options = (values, selected = '') => values.map(([value, label]) =>
@@ -1184,14 +1208,6 @@ function homePage() {
   const sort = ['priceAsc','priceDesc','newest'].includes(params.get('sort')) ? params.get('sort') : 'newest';
   const view = params.get('view') === 'map' ? 'map' : 'list';
   const viewQuery = next => { const q = new URLSearchParams(params); q.set('view', next); return './?' + q; };
-  // Quick chips toggle one filter and keep the rest of the search intact.
-  const chipQuery = (name, value) => {
-    const q = new URLSearchParams(params);
-    if (q.get(name) === value) q.delete(name); else q.set(name, value);
-    const query = q.toString();
-    return query ? './?' + query : './';
-  };
-  const chipAttrs = active => active ? ' is-active" aria-current="true' : '';
   const hasFilters = Boolean(keyword || city || maxPrice || stayType || university || noDeposit);
   const found = listings().filter(item =>
     (!keyword || matchesKeyword(keyword,item.name,item.city,item.description,item.university,item.station))
@@ -1203,12 +1219,14 @@ function homePage() {
     .sort((a,b) => sort === 'priceAsc' ? Number(a.price) - Number(b.price)
       : sort === 'priceDesc' ? Number(b.price) - Number(a.price)
       : String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  const usingSamples = !found.length && !hasFilters;
+  const recommended = (usingSamples ? sampleStays : found).slice(0, 3);
   return section(`<div class="renewal-home" lang="${language}">
     <div data-site-notice></div>
     <div class="home-hero">
-      <img class="home-hero-img" src="/assets/redesign-hero-seoul.svg?v=33" alt="${t('Seoul cityscape at golden hour')}" loading="eager" decoding="async">
+      <img class="home-hero-img" src="/assets/redesign-hero-seoul.svg?v=34" alt="${t('Seoul cityscape at golden hour')}" loading="eager" decoding="async">
       <p class="home-hero-eyebrow">✦ ${t('For international students & long-term residents')}</p>
-      <h1 class="board-home-title">${t('Find a stay. Get settled in Korea.')}</h1>
+      <h1 class="board-home-title"><span class="hero-title-line">${t('Find a stay.')}</span><span class="hero-title-line">${t('Get settled in Korea.')}</span></h1>
       <p class="board-tagline">${t('Verified stays and local help for international students and long-term residents.')}</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#recommended-stays">${t('Browse stays')}</a>
@@ -1223,20 +1241,10 @@ function homePage() {
       <label>${t('University')}<input name="university" maxlength="80" value="${escape(params.get('university'))}"></label>
       <label class="room-filter-check"><span><input type="checkbox" name="noDeposit" value="1"${noDeposit ? ' checked' : ''}> ${t('No deposit')}</span></label>
       <label>${t('Sort stays')}<select name="sort">${options([['newest',t('Newest first')],['priceAsc',t('Lowest rent first')],['priceDesc',t('Highest rent first')]],sort)}</select></label>
-      <nav class="chip-row search-chips" aria-label="${t('Quick filters')}">
-        <a class="chip${chipAttrs(noDeposit)}" href="${escape(chipQuery('noDeposit','1'))}">${t('No deposit')}</a>
-        <a class="chip${chipAttrs(city === 'Seoul')}" href="${escape(chipQuery('city','Seoul'))}">${t('Seoul')}</a>
-        <a class="chip${chipAttrs(stayType === 'long')}" href="${escape(chipQuery('stayType','long'))}">${t('Long stay')}</a>
-        <a class="chip${chipAttrs(stayType === 'short')}" href="${escape(chipQuery('stayType','short'))}">${t('Short stay')}</a>
-      </nav>
       <button class="button">${t('Search stays')}</button>
     </form>
     <div class="home-filter-bar section-toolbar">
       <button type="button" class="chip" data-open-dialog="filter-dialog">${t('Filters')}</button>
-      <nav class="seg-toggle" aria-label="${t('List view')} / ${t('Map view')}">
-        <a class="${view === 'list' ? 'is-active' : ''}" ${view === 'list' ? 'aria-current="true"' : ''} href="${escape(viewQuery('list'))}">${t('List view')}</a>
-        <a class="${view === 'map' ? 'is-active' : ''}" ${view === 'map' ? 'aria-current="true"' : ''} href="${escape(viewQuery('map'))}">${t('Map view')}</a>
-      </nav>
       <form class="sort-dropdown" method="get" action="./">
         ${['keyword','city','maxPrice','stayType','university','noDeposit','view'].map(name => params.get(name) ? `<input type="hidden" name="${name}" value="${escape(params.get(name))}">` : '').join('')}
         <label><span class="visually-hidden">${t('Sort stays')}</span><select name="sort" data-sort-dropdown aria-label="${t('Sort stays')}">${options([['newest',t('Newest first')],['priceAsc',t('Lowest rent first')],['priceDesc',t('Highest rent first')]],sort)}</select></label>
@@ -1255,15 +1263,28 @@ function homePage() {
         <button class="button">${t('Search stays')}</button>
       </form>
     </dialog>
-    <section class="home-block recommended-block" id="recommended-stays"><div class="home-section-head"><h2>${t('Recommended stays')}</h2>${found.length ? `<span class="home-section-count" data-count="${found.length}">0</span>` : ''}</div>
-    ${communityLoading && !listingsLoaded
+    <section class="home-block recommended-block" id="recommended-stays">
+      <div class="home-section-head recommended-head">
+        <div><h2>${t('Recommended stays')}</h2><p class="recommended-caption">${recommended.length} ${t('evidence-checked stays')}${usingSamples ? ` (${t('sample data')})` : ''}</p></div>
+      <nav class="seg-toggle" aria-label="${t('List view')} / ${t('Map view')}">
+        <a class="${view === 'list' ? 'is-active' : ''}" ${view === 'list' ? 'aria-current="true"' : ''} href="${escape(viewQuery('list'))}">${t('List view')}</a>
+        <a class="${view === 'map' ? 'is-active' : ''}" ${view === 'map' ? 'aria-current="true"' : ''} href="${escape(viewQuery('map'))}">${t('Map view')}</a>
+      </nav>
+      </div>
+    ${communityLoading && !listingsLoaded && !found.length
       ? `<div class="page-skeleton" role="status" aria-label="${t('Loading…')}"><div class="skeleton-grid"><span class="skeleton-card"></span><span class="skeleton-card"></span></div></div>`
-      : found.length ? (view === 'map' ? mapSection(found) : listingCards(found.slice(0, 12), true))
+      : recommended.length ? (view === 'map' && !usingSamples ? mapSection(found) : listingCards(recommended, false))
       : `<div class="empty"><strong>${t('No properties found')}</strong><p>${t('Try adjusting your filters or choosing another city.')}</p>${hasFilters ? `<div class="empty-actions"><a class="button outline" href="./">${t('Clear filters')}</a></div>` : ''}</div>`}
     </section>
-    <a class="help-banner" href="/help/"><span class="help-banner-icon" aria-hidden="true">✦</span><span class="help-banner-text"><strong>${t('New in Korea?')}</strong>
-      <span>${t('Airport, hospital, paperwork and translation help, plus an arrival settlement package.')}</span></span>
-      <span class="help-banner-arrow" aria-hidden="true">›</span></a>
+    <section class="help-banner settlement-banner" aria-label="${t('New in Korea?')}">
+      <div class="settlement-banner-photo"><img src="/assets/redesign-help-street.svg?v=34" alt="${t('A sunny neighborhood street in Korea')}" loading="lazy" decoding="async"></div>
+      <div class="settlement-banner-panel">
+        <p class="settlement-banner-eyebrow">${t('Settlement help')}</p>
+        <h2>${t('New in Korea?')}</h2>
+        <p>${t('Airport, hospital, paperwork and translation help, plus an arrival settlement package.')}</p>
+        <a class="btn settlement-banner-button" href="/help/#settlement-package">${t('Explore arrival package')}</a>
+      </div>
+    </section>
     ${savedSearchSection()}
     ${compareSection()}
     ${recentSection()}
@@ -1291,7 +1312,7 @@ function helpPage() {
   const helpers = posts().filter(post => (post.post_details?.kind === 'offer' || post.renewal_category === 'help_offer') && !post.renewal_hidden
     && (!region || String(post.post_details?.region || post.region || '').toLowerCase().includes(region.toLowerCase())));
   return section(`<div class="renewal-help" lang="${language}">
-    <div class="fx-page-hero"><img src="/assets/redesign-help-street.svg?v=33" alt="${t('A sunny neighborhood street in Korea')}" loading="eager" decoding="async">
+    <div class="fx-page-hero"><img src="/assets/redesign-help-street.svg?v=34" alt="${t('A sunny neighborhood street in Korea')}" loading="eager" decoding="async">
     <h1 class="board-home-title">${t('Local help for settling in')}</h1>
     <p class="board-tagline">${t('Helpers are listed only after verification. Hourly prices are shown before you request, and contact stays in the app.')}</p></div>
     <div class="grid">${services.map(([name,description,id,price]) => `<article class="card">
@@ -1299,7 +1320,7 @@ function helpPage() {
       <p class="post-meta">₩${price.toLocaleString()}${language === 'ko' ? '/시간부터' : '/hour from'}</p>
       ${link('/help/#verified-helpers',t('Request help'),'outline')}
     </article>`).join('')}</div>
-    <article class="card settlement-package">
+    <article class="card settlement-package" id="settlement-package">
       <h2>${t('Arrival settlement package')}</h2>
       <p>${t('Airport pickup guidance, phone, bank, address registration, school paperwork and your first hospital visit — planned as one checklist with a verified helper.')}</p>
       <div class="buttons">${link('/help/#verified-helpers',t('Request the package'))}
@@ -2794,7 +2815,9 @@ content.addEventListener('click', async event => {
   const applyFavorite = value => {
     save('stayinko-favorites', value ? [...new Set([...read('stayinko-favorites'), id])]
       : read('stayinko-favorites').filter(item => item !== id));
-    favoriteButton.textContent = value ? t('Remove saved stay') : t('Save this stay');
+    if (favoriteButton.classList.contains('listing-favorite')) favoriteButton.classList.toggle('is-saved', value);
+    else favoriteButton.textContent = value ? t('Remove saved stay') : t('Save this stay');
+    favoriteButton.setAttribute('aria-label', value ? t('Remove saved stay') : t('Save this stay'));
     favoriteButton.setAttribute('aria-pressed', String(value));
     favoriteButton.title = value ? t('Remove saved stay') : t('Save this stay');
   };
@@ -2803,6 +2826,7 @@ content.addEventListener('click', async event => {
   window.stayinkoToast?.(t(saved ? 'Saved to favorites.' : 'Removed from favorites.'));
   // Guests keep favorites on this device; a signed-in sync failure reverts
   // the toggle instead of silently diverging from the server.
+  if (String(id).startsWith('sample-')) return;
   import('./listing-data.js').then(({setFavorite}) => setFavorite(id, saved))
     .then(synced => {
       if (synced === false) {
