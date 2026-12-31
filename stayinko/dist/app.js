@@ -42,7 +42,7 @@ mountConnectionBanner({t,onReconnect:()=>{
   if (document.querySelector('[data-retry-load]') && !document.querySelector('dialog[open]')) location.reload();
 }});
 if (!path.startsWith('/operator')) mountLanguageMenu(language);
-// 헤더는 로고·알림 종·삼지창만. 언어 전환은 삼지창 안에 있다.
+// 상단 헤더는 로고·알림·로그인·회원가입·삼지창. 로그인/로그아웃과 언어 전환은 삼지창 안에도 있다.
 for (const btn of document.querySelectorAll('[data-my-language]:not(.my-row)')) { btn.textContent = language==='ko' ? 'English' : '한국어'; btn.lang = language==='ko' ? 'en' : 'ko'; }
 
 // 하단 메뉴: 메모리·룸·+(글쓰기)·커뮤니티·설정.
@@ -102,16 +102,15 @@ if (!path.startsWith('/operator') && !['/login','/signup'].includes(path)) {
   }
 }
 
-// v28: logo stays at the top; nav (incl. Home) + header actions
-// (notifications, menu/language) move into one bottom-fixed bar.
+// v31: top header holds logo, notifications, Log in / Sign up and the
+// hamburger menu (login/logout + language inside). Only the tab nav
+// (Home/Help/Community/My) moves into the bottom-fixed bar.
 {
   const nav = document.querySelector('header .primary-nav');
-  const actions = document.querySelector('header .header-actions');
   if (nav && !document.querySelector('.bottom-header-bar')) {
     const bar = document.createElement('div');
     bar.className = 'bottom-header-bar';
     bar.append(nav);
-    if (actions) bar.append(actions);
     document.body.append(bar);
   }
 }
@@ -1870,6 +1869,7 @@ async function checkSignedIn() {
   // 삼지창 메뉴: 비로그인 로그인·가입하기 / 로그인 후 내정보·설정·로그아웃.
   const guest = document.querySelector('[data-header-guest]');
   const user = document.querySelector('[data-header-user]');
+  const topAuth = document.querySelector('[data-header-auth]');
   if (path.startsWith('/operator')) return;
   try {
     const {createDataClient} = await import('./auth.js');
@@ -1880,6 +1880,7 @@ async function checkSignedIn() {
     signedIn = Boolean(data?.session);
     currentUserId = data?.session?.user?.id || null;
     if (guest && user) { guest.hidden = signedIn; user.hidden = !signedIn; }
+    if (topAuth) topAuth.hidden = signedIn;
   } catch {
     // Keep signedIn unknown; empty states then offer both writing and sign-in.
   }
