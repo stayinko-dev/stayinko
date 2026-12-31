@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { withBaseSrcset } from '../dist/base-path.js';
 
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 const dist = new URL('../dist/', import.meta.url);
@@ -41,6 +42,22 @@ test('resolution: app renders srcset/sizes for known local images', () => {
   assert.match(app, /function srcsetAttrs/);
   assert.match(app, /srcsetAttrs\('\/assets\/redesign-hero-seoul\.svg','100vw'\)/);
   assert.match(app, /fetchpriority="high"/);
+});
+
+test('resolution: srcset keeps the deploy base path (no 404 photos)', () => {
+  // GitHub Pages 하위 경로에서는 srcset 후보에도 /stayinko/가 붙어야 한다.
+  assert.equal(
+    withBaseSrcset('/assets/redesign-hero-seoul-480.svg 480w, /assets/redesign-hero-seoul.svg 1152w', '/stayinko'),
+    '/stayinko/assets/redesign-hero-seoul-480.svg 480w, /stayinko/assets/redesign-hero-seoul.svg 1152w',
+  );
+  assert.equal(withBaseSrcset('/stayinko/assets/a.svg 480w', '/stayinko'), '/stayinko/assets/a.svg 480w');
+  assert.equal(withBaseSrcset('assets/a.svg 480w', '/stayinko'), 'assets/a.svg 480w');
+  assert.equal(withBaseSrcset('/assets/a.svg 480w', ''), '/assets/a.svg 480w');
+  const app = read('../dist/app.js');
+  assert.match(app, /const dir = withBase\(clean\.slice/);
+  const basePath = read('../dist/base-path.js');
+  assert.match(basePath, /img\[srcset\]/);
+  assert.match(basePath, /link\[imagesrcset\]/);
 });
 
 test('resolution: every page has cover viewport and PNG apple icon', () => {
