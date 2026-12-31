@@ -1309,10 +1309,8 @@ function homePage() {
       <label>${t('City')}<select name="city"><option value="">${t('All cities')}</option>${cityOptions(city)}</select></label>
       <label>${t('Max monthly rent (KRW)')}<input name="maxPrice" type="number" min="0" step="10000" inputmode="numeric" value="${escape(params.get('maxPrice'))}"></label>
       <label>${t('Stay length')}<select name="stayType"><option value="">${t('Short and long')}</option>${options([['short',t('Short stay')],['long',t('Long stay')]],stayType)}</select></label>
-      <label>${t('University')}<input name="university" maxlength="80" value="${escape(params.get('university'))}"></label>
-      <label class="room-filter-check"><span><input type="checkbox" name="noDeposit" value="1"${noDeposit ? ' checked' : ''}> ${t('No deposit')}</span></label>
-      <label>${t('Sort stays')}<select name="sort">${options([['newest',t('Newest first')],['priceAsc',t('Lowest rent first')],['priceDesc',t('Highest rent first')]],sort)}</select></label>
-      <button class="button">${t('Search stays')}</button>
+      <label class="room-filter-check search-nodeposit"><span><input type="checkbox" name="noDeposit" value="1"${noDeposit ? ' checked' : ''}> ${t('No deposit')}</span></label>
+      <button class="button search-submit">${t('Search stays')}</button>
     </form>
     <div class="home-filter-bar section-toolbar">
       <button type="button" class="chip" data-open-dialog="filter-dialog">${t('Filters')}</button>
