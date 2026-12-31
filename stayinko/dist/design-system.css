@@ -1252,3 +1252,9 @@ h1 span,.board-home-title span,.brand-wordmark b{
 html[lang="ja"]{--sk-font-display:"Shippori Mincho","Hahmlet",serif;--sk-font-body:"Noto Sans JP","Pretendard",sans-serif}
 html[lang="zh"],html[lang="zh-CN"]{--sk-font-display:"Noto Serif SC","Hahmlet",serif;--sk-font-body:"Noto Sans SC","Pretendard",sans-serif}
 html[lang="zh-TW"],html[lang="zh-Hant"]{--sk-font-display:"Noto Serif TC","Hahmlet",serif;--sk-font-body:"Noto Sans TC","Pretendard",sans-serif}
+
+/* v45 — home search: no University/Sort fields, No deposit up, Search bottom-right */
+.renewal-home>.renewal-filters.search-card .search-nodeposit{align-self:center}
+.renewal-home>.renewal-filters.search-card .search-submit{grid-column:-2/-1;justify-self:end;width:auto;min-width:160px;background:#C2410C;color:#fff;border-color:#C2410C}
+@media(min-width:900px){.renewal-home>.renewal-filters.search-card .search-nodeposit{grid-column:1/4}}
+@media(max-width:899px){.renewal-home>.renewal-filters.search-card .search-submit{grid-column:1/-1;justify-self:end}}
