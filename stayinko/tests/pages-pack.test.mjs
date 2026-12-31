@@ -10,12 +10,12 @@ test('pages pack fully applied on every shell', () => {
   const app = read('../dist/app.js');
   const help = read('../dist/help/index.html');
   assert.match(help, /sk-redesign/);
-  assert.match(help, /design-system\.css\?v=32/);
+  assert.match(help, /design-system\.css\?v=33/);
   assert.match(help, /brand-wordmark/);
   assert.match(index, /sk-redesign/);
   assert.match(index, /brand-wordmark/);
   assert.doesNotMatch(index, /home-intro-panel/);
-  assert.match(index, /design-system\.css\?v=32/);
+  assert.match(index, /design-system\.css\?v=33/);
   assert.match(css, /body\.sk-redesign header\.site-header/);
   assert.match(css, /\.home-filter-bar/);
   assert.match(css, /v25 — pages pack full apply/);
@@ -49,18 +49,26 @@ test('pages pack fully applied on every shell', () => {
   }
 });
 
-test('every shell carries the same redesign shell and asset versions (v32)', () => {
+test('every shell carries the same redesign shell and asset versions (v33)', () => {
   const shells = ['index.html','help/index.html','community/index.html','my/index.html','alerts/index.html','arrival-guide/index.html','direct-messages/index.html','discover/index.html','host/index.html','host/properties/new/index.html','install/index.html','invite/index.html','login/index.html','messages/index.html','operator/index.html','operator/login/index.html','privacy/index.html','profile/index.html','property/index.html','room/index.html','signup/index.html','terms/index.html'];
   for (const shell of shells) {
     const html = read('../dist/' + shell);
     assert.match(html, /<body[^>]*class="[^"]*main-layout[^"]*sk-redesign/, shell);
     assert.match(html, /<header class="site-header">/, shell);
     assert.match(html, /style\.css\?v=64/, shell);
-    assert.match(html, /design-system\.css\?v=32/, shell);
-    assert.match(html, /app\.js\?v=80/, shell);
+    assert.match(html, /design-system\.css\?v=33/, shell);
+    assert.match(html, /app\.js\?v=81/, shell);
     assert.doesNotMatch(html, /data-nav="(memory|room|settings)"/, shell);
   }
   const sw = read('../dist/service-worker.js');
-  assert.match(sw, /stayinko-v97/);
-  assert.match(sw, /design-system\.css\?v=32/);
+  assert.match(sw, /stayinko-v98/);
+  assert.match(sw, /design-system\.css\?v=33/);
+  // v33 pack/handoff checklist
+  assert.match(css, /v33 — redesign pack/);
+  assert.match(css, /\.home-intro-panel,\.discovery-rail\{display:none/);
+  assert.match(css, /\.seg-toggle button\.is-active\{background:#FFFFFF/);
+  assert.match(css, /label:has\(input\[type="checkbox"\]\)\{border:1px solid/);
+  assert.match(css, /mark,\.fx-highlight\{background:transparent/);
+  assert.match(css, /margin:-22px 12px 0/);
+  assert.match(app, /redesign-hero-seoul\.svg\?v=33/);
 });
