@@ -1234,3 +1234,21 @@ h1,.home-hero .board-home-title,.brand-wordmark,.home-section-head h2,.community
 .package-items{display:flex;flex-direction:column;gap:5px;font-size:14px;line-height:1.45}
 .package-items span::before{content:"· ";color:#C2410C;font-weight:800}
 @media(max-width:760px){.package-glass-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* v44 — fonts everywhere: Hahmlet only for large headings/logo, Pretendard for all else (ko/en/ja/zh same) */
+:root{--sk-font-display:"Hahmlet","Pretendard",serif;--sk-font-body:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body,button,input,select,textarea,nav,p,li,small,label,td,th,summary,
+h3,h4,h5,h6,.chip,.button,.btn,.primary-nav,.board-tab,.menu-links,.header-auth,
+.help-glass-title,.package-name,.package-tagline,.listing-price,.price,.post-card h3{
+  font-family:var(--sk-font-body)}
+h1,.home-hero .board-home-title,body.sk-redesign .home-hero .board-home-title,
+.brand-wordmark,body.sk-redesign .brand-wordmark,.home-section-head h2,.community-head h1,
+.settlement-banner h2,.fx-page-hero h1,.help-glass-heading,.help-category-detail h2,
+h1 span,.board-home-title span,.brand-wordmark b{
+  font-family:var(--sk-font-display)}
+
+/* v44b — per-language fonts: ko/en Hahmlet+Pretendard, ja Shippori Mincho+Noto Sans JP,
+   zh-CN Noto Serif SC+Noto Sans SC, zh-TW Noto Serif TC+Noto Sans TC */
+html[lang="ja"]{--sk-font-display:"Shippori Mincho","Hahmlet",serif;--sk-font-body:"Noto Sans JP","Pretendard",sans-serif}
+html[lang="zh"],html[lang="zh-CN"]{--sk-font-display:"Noto Serif SC","Hahmlet",serif;--sk-font-body:"Noto Sans SC","Pretendard",sans-serif}
+html[lang="zh-TW"],html[lang="zh-Hant"]{--sk-font-display:"Noto Serif TC","Hahmlet",serif;--sk-font-body:"Noto Sans TC","Pretendard",sans-serif}
