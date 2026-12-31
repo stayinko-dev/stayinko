@@ -157,7 +157,7 @@ const settlementPackages = [
    includes:'Everything in STANDARD, plus:',items:['Housing and real-estate search support','Interpreting and accompaniment for rental contracts','Moving and furniture shopping support','Hospital booking and interpreting accompaniment','Government office accompaniment','School and campus adjustment support','Personalized daily-life support','Dedicated helper for a set period']},
   {id:'vip',name:'VIP',duration:'1 month',topic:'VIP package (1 month)',
    tagline:'Personal-assistant support throughout your life in Korea',
-   audience:'Recommended for students supported by parents, long-term residents, and anyone who values convenience',
+   audience:'Recommended for long-term residents and anyone who values convenience',
    includes:'Everything in PREMIUM, plus:',items:['Custom pre-arrival consultation','Dedicated helper assigned','Personal schedule and booking support','Hospital, shopping and daily-task accompaniment','Emergency support connection','Regular settling-in check-ins','Family communication support','Help with everyday issues during a long stay']},
 ];
 function settlementPackageGrid() {
