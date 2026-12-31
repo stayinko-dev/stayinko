@@ -10,12 +10,12 @@ test('pages pack fully applied on every shell', () => {
   const app = read('../dist/app.js');
   const help = read('../dist/help/index.html');
   assert.match(help, /sk-redesign/);
-  assert.match(help, /design-system\.css\?v=33/);
+  assert.match(help, /design-system\.css\?v=34/);
   assert.match(help, /brand-wordmark/);
   assert.match(index, /sk-redesign/);
   assert.match(index, /brand-wordmark/);
   assert.doesNotMatch(index, /home-intro-panel/);
-  assert.match(index, /design-system\.css\?v=33/);
+  assert.match(index, /design-system\.css\?v=34/);
   assert.match(css, /body\.sk-redesign header\.site-header/);
   assert.match(css, /\.home-filter-bar/);
   assert.match(css, /v25 — pages pack full apply/);
@@ -49,20 +49,22 @@ test('pages pack fully applied on every shell', () => {
   }
 });
 
-test('every shell carries the same redesign shell and asset versions (v33)', () => {
+test('every shell carries the same redesign shell and asset versions (v34)', () => {
   const shells = ['index.html','help/index.html','community/index.html','my/index.html','alerts/index.html','arrival-guide/index.html','direct-messages/index.html','discover/index.html','host/index.html','host/properties/new/index.html','install/index.html','invite/index.html','login/index.html','messages/index.html','operator/index.html','operator/login/index.html','privacy/index.html','profile/index.html','property/index.html','room/index.html','signup/index.html','terms/index.html'];
   for (const shell of shells) {
     const html = read('../dist/' + shell);
     assert.match(html, /<body[^>]*class="[^"]*main-layout[^"]*sk-redesign/, shell);
     assert.match(html, /<header class="site-header">/, shell);
     assert.match(html, /style\.css\?v=64/, shell);
-    assert.match(html, /design-system\.css\?v=33/, shell);
-    assert.match(html, /app\.js\?v=81/, shell);
+    assert.match(html, /design-system\.css\?v=34/, shell);
+    assert.match(html, /app\.js\?v=82/, shell);
     assert.doesNotMatch(html, /data-nav="(memory|room|settings)"/, shell);
   }
   const sw = read('../dist/service-worker.js');
-  assert.match(sw, /stayinko-v98/);
-  assert.match(sw, /design-system\.css\?v=33/);
+  const css = read('../dist/design-system.css');
+  const app = read('../dist/app.js');
+  assert.match(sw, /stayinko-v99/);
+  assert.match(sw, /design-system\.css\?v=34/);
   // v33 pack/handoff checklist
   assert.match(css, /v33 — redesign pack/);
   assert.match(css, /\.home-intro-panel,\.discovery-rail\{display:none/);
@@ -70,5 +72,28 @@ test('every shell carries the same redesign shell and asset versions (v33)', () 
   assert.match(css, /label:has\(input\[type="checkbox"\]\)\{border:1px solid/);
   assert.match(css, /mark,\.fx-highlight\{background:transparent/);
   assert.match(css, /margin:-22px 12px 0/);
-  assert.match(app, /redesign-hero-seoul\.svg\?v=33/);
+  assert.match(app, /redesign-hero-seoul\.svg\?v=34/);
+  // v34 home fixes
+  assert.match(css, /v34 — home fixes/);
+  assert.match(css, /\.hero-title-line\{display:block\}/);
+  assert.match(app, /hero-title-line.*Find a stay\./);
+  assert.match(app, /hero-title-line.*Get settled in Korea\./);
+  assert.doesNotMatch(app, /search-chips/);
+  assert.doesNotMatch(app, /chipQuery/);
+  assert.match(app, /recommended-caption/);
+  assert.match(app, /evidence-checked stays/);
+  assert.match(app, /sampleStays/);
+  assert.match(app, /listing-verified/);
+  assert.match(app, /listing-favorite/);
+  assert.match(app, /settlement-banner-photo/);
+  assert.match(app, /Explore arrival package/);
+  assert.match(app, /\/help\/#settlement-package/);
+  // Language picker: English default, ja/zh/ko selectable, English fallback
+  const lang = read('../dist/language.js');
+  assert.match(lang, /supportedLanguages = \['en','ja','zh','ko'\]/);
+  assert.match(lang, /new Option\('日本語','ja'\)/);
+  assert.match(lang, /new Option\('中文','zh'\)/);
+  assert.match(lang, /const japanese =/);
+  assert.match(lang, /const chinese =/);
+  assert.match(app, /languageNames/);
 });

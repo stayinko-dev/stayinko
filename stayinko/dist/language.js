@@ -306,6 +306,9 @@ const korean = {
   'Ask AI':'AI 질문하기','Ask AI about settling in Korea…':'한국 정착에 대해 AI에게 물어보세요…','Asking…':'답변 중…',
   'Could not get an answer. Post your question in the community instead.':'답변을 받지 못했어요. 커뮤니티에 질문을 올려 보세요.',
   'Find a stay. Get settled in Korea.':'숙소를 찾고, 한국에 정착하세요.',
+  'Find a stay.':'숙소를 찾고,','Get settled in Korea.':'한국에 정착하세요.',
+  'evidence-checked stays':'곳의 검수 숙소','sample data':'예시 데이터','Verified':'검증 완료','Explore arrival package':'정착 패키지 알아보기',
+  'Hongik Univ. 8 min walk':'홍익대 도보 8분','SNU 12 min walk':'서울대 도보 12분','PNU 6 min walk':'부산대 도보 6분','Mapo-gu':'마포구','Gwanak-gu':'관악구','Geumjeong-gu':'금정구',
   'Verified stays and local help for international students and long-term residents.':'외국인 유학생과 장기 체류자를 위한 검수 숙소와 현지 도움입니다.',
   'Keyword':'키워드','Stay length':'체류 기간','Short and long':'단기·장기 모두',
   'Short stay':'단기','Long stay':'장기','University':'대학교','No deposit':'보증금 없음',
@@ -1432,10 +1435,89 @@ const korean = {
   "StayInKo is just getting started. Share a memory, post a room, or ask a question.":"StayInKo는 이제 막 시작했습니다. 추억을 올리거나, 방을 올리거나, 질문해 보세요.",
 };
 
+
+// Japanese / Chinese: major-screen phrases. Anything missing falls
+// back to English (see phrase()).
+const japanese = {
+  'Home':'ホーム','Help':'ヘルプ','Community':'コミュニティ','My':'マイページ',
+  'Log in':'ログイン','Sign up':'新規登録','Log out':'ログアウト','Notifications':'通知','Menu':'メニュー',
+  'Language':'言語','Interface language':'表示言語','Admin login':'管理者ログイン',
+  'For international students & long-term residents':'留学生・長期滞在者のための検証済み住まい',
+  'Find a stay.':'住まいを見つけて、','Get settled in Korea.':'韓国で暮らしを始めよう。',
+  'Find a stay. Get settled in Korea.':'住まいを見つけて、韓国で暮らしを始めよう。',
+  'Verified stays and local help for international students and long-term residents.':'留学生と長期滞在者のための検証済み住まいと現地サポート。',
+  'Browse stays':'住まいを見る','Settlement help':'定着サポート',
+  'Keyword':'キーワード','City':'都市','All cities':'すべての都市','Max monthly rent (KRW)':'家賃上限（KRW）',
+  'Stay length':'滞在期間','Short and long':'短期・長期','Short stay':'短期','Long stay':'長期',
+  'University':'大学','No deposit':'敷金なし','Sort stays':'並び替え','Newest first':'新しい順',
+  'Lowest rent first':'家賃が安い順','Highest rent first':'家賃が高い順','Search stays':'住まいを検索',
+  'Filters':'絞り込み','List view':'リスト','Map view':'地図','Recommended stays':'おすすめの住まい',
+  'evidence-checked stays':'件の検証済み住まい','sample data':'サンプルデータ','Verified':'検証済み',
+  'Compare':'比較','In comparison':'比較中','Deposit':'敷金','Seoul':'ソウル','Busan':'釜山',
+  'Mapo-gu':'麻浦区','Gwanak-gu':'冠岳区','Geumjeong-gu':'金井区',
+  'Hongik Univ. 8 min walk':'弘益大学まで徒歩8分','SNU 12 min walk':'ソウル大学まで徒歩12分','PNU 6 min walk':'釜山大学まで徒歩6分',
+  'Save this stay':'保存する','Remove saved stay':'保存を解除','Saved to favorites.':'お気に入りに保存しました。',
+  'New in Korea?':'韓国は初めてですか？',
+  'Airport, hospital, paperwork and translation help, plus an arrival settlement package.':'空港・病院・書類・通訳のサポートと、到着後の定着パッケージ。',
+  'Explore arrival package':'定着パッケージを見る',
+  'Local help for settling in':'定着のための現地サポート','Request help':'サポートを依頼',
+  'Arrival settlement package':'到着定着パッケージ','Request the package':'パッケージを依頼','See the arrival guide':'到着ガイドを見る',
+  'Verified helpers':'検証済みヘルパー','Helpers by region':'地域別ヘルパー','Search':'検索','Region':'地域',
+  'Hospital':'病院','Airport':'空港','Paperwork':'書類','Translation':'通訳',
+  'Help finding a clinic or communicating during a visit':'病院探しや受診時のコミュニケーションをサポート',
+  'Help planning your arrival and getting to your stay':'到着と住まいまでの移動をサポート',
+  'Help understanding forms and preparing for appointments':'書類の理解と手続きの準備をサポート',
+  'Everyday language support in person or online':'対面・オンラインの日常会話サポート',
+  'Questions, answered':'よくある質問','How does pricing work?':'料金はどうなっていますか？','Is it safe?':'安全ですか？',
+  'Food':'グルメ','Places':'名所','Sharing':'譲ります','Beauty':'ビューティー','All posts':'すべての投稿',
+  'No properties found':'住まいが見つかりません','Clear filters':'絞り込みを解除',
+  'Try adjusting your filters or choosing another city.':'条件を変えるか、別の都市を選んでみてください。',
+  'Loading…':'読み込み中…','Close':'閉じる','Welcome to your stay':'ようこそ',
+};
+const chinese = {
+  'Home':'首页','Help':'帮助','Community':'社区','My':'我的',
+  'Log in':'登录','Sign up':'注册','Log out':'退出登录','Notifications':'通知','Menu':'菜单',
+  'Language':'语言','Interface language':'界面语言','Admin login':'管理员登录',
+  'For international students & long-term residents':'为留学生和长期居住者提供的已核实房源',
+  'Find a stay.':'找到住处，','Get settled in Korea.':'在韩国安顿下来。',
+  'Find a stay. Get settled in Korea.':'找到住处，在韩国安顿下来。',
+  'Verified stays and local help for international students and long-term residents.':'为留学生和长期居住者提供的已核实房源与本地帮助。',
+  'Browse stays':'浏览房源','Settlement help':'安顿帮助',
+  'Keyword':'关键词','City':'城市','All cities':'所有城市','Max monthly rent (KRW)':'最高月租（韩元）',
+  'Stay length':'居住时长','Short and long':'短期和长期','Short stay':'短期','Long stay':'长期',
+  'University':'大学','No deposit':'无押金','Sort stays':'排序','Newest first':'最新优先',
+  'Lowest rent first':'租金最低优先','Highest rent first':'租金最高优先','Search stays':'搜索房源',
+  'Filters':'筛选','List view':'列表','Map view':'地图','Recommended stays':'推荐房源',
+  'evidence-checked stays':'套已核实房源','sample data':'示例数据','Verified':'已核实',
+  'Compare':'比较','In comparison':'比较中','Deposit':'押金','Seoul':'首尔','Busan':'釜山',
+  'Mapo-gu':'麻浦区','Gwanak-gu':'冠岳区','Geumjeong-gu':'金井区',
+  'Hongik Univ. 8 min walk':'步行8分钟到弘益大学','SNU 12 min walk':'步行12分钟到首尔大学','PNU 6 min walk':'步行6分钟到釜山大学',
+  'Save this stay':'收藏房源','Remove saved stay':'取消收藏','Saved to favorites.':'已加入收藏。',
+  'New in Korea?':'初到韩国？',
+  'Airport, hospital, paperwork and translation help, plus an arrival settlement package.':'机场、医院、文件和翻译帮助，以及抵达安顿套餐。',
+  'Explore arrival package':'查看安顿套餐',
+  'Local help for settling in':'安顿本地帮助','Request help':'请求帮助',
+  'Arrival settlement package':'抵达安顿套餐','Request the package':'申请套餐','See the arrival guide':'查看抵达指南',
+  'Verified helpers':'已核实帮手','Helpers by region':'按地区找帮手','Search':'搜索','Region':'地区',
+  'Hospital':'医院','Airport':'机场','Paperwork':'文件','Translation':'翻译',
+  'Help finding a clinic or communicating during a visit':'帮助寻找诊所或就诊沟通',
+  'Help planning your arrival and getting to your stay':'帮助规划抵达和前往住处',
+  'Help understanding forms and preparing for appointments':'帮助理解表格和准备手续',
+  'Everyday language support in person or online':'线下或在线日常语言支持',
+  'Questions, answered':'常见问题','How does pricing work?':'收费方式是怎样的？','Is it safe?':'安全吗？',
+  'Food':'美食','Places':'景点','Sharing':'分享','Beauty':'美妆','All posts':'全部帖子',
+  'No properties found':'未找到房源','Clear filters':'清除筛选',
+  'Try adjusting your filters or choosing another city.':'请调整筛选条件或选择其他城市。',
+  'Loading…':'加载中…','Close':'关闭','Welcome to your stay':'欢迎入住',
+};
+const dictionaries = {ko:korean, ja:japanese, zh:chinese};
+export const supportedLanguages = ['en','ja','zh','ko'];
+
 // 외국인 대상 서비스라 기본 언어는 영어다. 한국어는 사용자가 전환해
 // 저장한 경우에만 쓴다 (브라우저 언어가 한국어여도 기본은 영어).
 export function resolveLanguage(stored,preferred='') {
-  if (stored==='en' || stored==='ko') return stored;
+  // Default is English; a saved choice (en/ja/zh/ko) is respected.
+  if (supportedLanguages.includes(stored)) return stored;
   return 'en';
 }
 
@@ -1446,11 +1528,12 @@ export function interfaceLanguage() {
 }
 
 export function phrase(english,language) {
-  return language==='ko' && Object.hasOwn(korean,english) ? korean[english] : english;
+  const dictionary = dictionaries[language];
+  return dictionary && Object.hasOwn(dictionary,english) ? dictionary[english] : english;
 }
 
 export function formatCalendarDate(value,language) {
-  return new Intl.DateTimeFormat(language==='ko' ? 'ko-KR' : 'en',{
+  return new Intl.DateTimeFormat({ko:'ko-KR',ja:'ja-JP',zh:'zh-CN'}[language] || 'en',{
     dateStyle:'medium',timeZone:'UTC',
   }).format(new Date(value+'T00:00:00Z'));
 }
@@ -1474,10 +1557,12 @@ export function mountLanguageMenu(language,{showInHeader=false} = {}) {
   const menu = document.querySelector('#menu-panel');
   const label = document.createElement('label');
   label.className = 'language-picker';
-  label.textContent = language==='ko' ? '화면 언어' : 'Interface language';
+  label.textContent = phrase('Interface language',language);
   label.lang = language;
   const select = document.createElement('select');
   select.add(new Option('English','en'));
+  select.add(new Option('日本語','ja'));
+  select.add(new Option('中文','zh'));
   select.add(new Option('한국어','ko'));
   select.value = language;
   const changeLanguage = next => {
@@ -1502,8 +1587,8 @@ export function mountLanguageMenu(language,{showInHeader=false} = {}) {
     toggle.addEventListener('click',()=>changeLanguage(toggle.lang));
     actions.prepend(toggle);
   }
-  for (const link of document.querySelectorAll('.footer-admin-login')) link.textContent = language==='ko' ? '관리자 로그인' : 'Admin login';
-  if (language!=='ko') return;
+  for (const link of document.querySelectorAll('.footer-admin-login')) link.textContent = phrase('Admin login',language);
+  if (language==='en') return;
   document.documentElement.lang = language;
   // 정적 셸(헤더·도시 레일·알림 패널·홈 소개·푸터)은 HTML 복사본마다 같으므로
   // 사전에 있는 문구만 골라 번역한다. 도시명 등 고유명사는 사전에 없어 그대로 둔다.
