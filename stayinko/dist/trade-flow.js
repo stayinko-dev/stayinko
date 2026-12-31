@@ -1,5 +1,5 @@
 import {createDataClient} from './auth.js';
-import {interfaceLanguage, phrase} from './language.js';
+import {interfaceLanguage, phrase} from './language.js?v=93';
 import {helpQuote, trackEvent} from './settlement.js';
 import {refreshUnreadBadges} from './unread-badges.js';
 

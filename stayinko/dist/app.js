@@ -1,6 +1,6 @@
 import {blockedContentMessage,blockedPublicContent,boardGuides,boardTabs,cityFromNeighborhood,communityCategories,communityPostKind,communityPostUrl,isMemoryPost,isSharingPost,matchesBoard,memoryStats,memoryTags,normalizeCommunityCategory,oldRoomPost,postTypes,roomReconfirmation,roomTabs} from './community-layout.js';
 import {mountPostTranslation} from './post-translation.js';
-import {interfaceLanguage,mountLanguageMenu,phrase} from './language.js';
+import {interfaceLanguage,mountLanguageMenu,phrase} from './language.js?v=93';
 import {friendlyError,guardSubmit,mountConnectionBanner,releaseSubmit} from './connection-status.js';
 import {applyRoomFiltersToParams,hasRoomFilters,matchesListingRoomFilters,matchesRoomFilters,parseRoomFilters,roomFilterCount,roomFilterKey,roomRentValue,sortRoomCards} from './room-filters.js';
 import {installBasePath,stripBase,withBase} from './base-path.js';
