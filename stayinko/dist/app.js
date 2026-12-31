@@ -1228,7 +1228,7 @@ function homePage() {
     <a class="help-banner" href="/help/"><span class="help-banner-icon" aria-hidden="true">✦</span><span class="help-banner-text"><strong><mark class="fx-highlight">${t('New in Korea?')}</mark></strong>
       <span>${t('Airport, hospital, paperwork and translation help, plus an arrival settlement package.')}</span></span>
       <span class="help-banner-arrow" aria-hidden="true">›</span></a>
-    <nav class="bottom-toolbar" aria-label="${t('Quick filters')}">
+    <nav class="home-filter-bar" aria-label="${t('Quick filters')}">
       <button type="button" class="chip" data-open-dialog="filter-dialog">${t('Filters')}</button>
       <a class="chip${chipAttrs(view === 'list')}" href="${escape(viewQuery('list'))}">${t('List view')}</a>
       <a class="chip${chipAttrs(view === 'map')}" href="${escape(viewQuery('map'))}">${t('Map view')}</a>
