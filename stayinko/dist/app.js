@@ -417,6 +417,7 @@ function postFeed(items, {manage = false, cards = false, badges = false, photoGr
       ${!homeCard && canReport ? `<button class="button outline post-report" type="button" data-report-kind="post" data-report-id="${id}">${t('Report post')}</button>` : ''}
       ${badges && ['room','looking'].includes(group) && params.get('post')===post.id ? `<p class="safety-notice">${t('Never send a deposit before seeing the room and signing a contract.')} ${t('Keep contact in in-app messages, and report or block anyone who asks for advance payment.')}</p>` : ''}
       ${badges && post.shared && ['request','offer'].includes(post.post_details?.kind) && params.get('post')===post.id ? `<div data-help-reviews="${id}"></div>` : ''}
+      ${badges && params.get('post')===post.id && ['question','help_request'].includes(group) ? `<p class="post-meta">${t('Need a verified helper instead?')} <a class="chip" href="/help/">${t('See helpers')}</a></p>` : ''}
       <p data-reaction-status role="status"></p>
       ${manage && post.shared ? `<details class="post-comments" id="thread-${id}" data-shared-replies="${id}">
         <summary>${t('Read replies')}</summary><div data-reply-list></div>
@@ -902,6 +903,7 @@ function communityEditor(kind = null) {
       ${quote ? quotedPost(quote) : ''}
       ${kind === 'room' ? `<p>${t('Your room post stays private until an operator checks your evidence. It becomes public after approval.')}</p>` : ''}
       ${kind === 'request' ? `<p>${t('This post is public and other members can answer.')}</p>` : ''}
+      ${signedIn === false && !editing ? `<p class="post-meta">${t('Log in to publish a shared post.')} ${t('Drafts are saved on this device for 7 days.')} <a href="/login/?next=${encodeURIComponent(location.pathname+location.search)}">${t('Log in')}</a></p>` : ''}
       ${fields[kind]()}
       <label>${t(bodyLabel[kind])}<textarea name="body" maxlength="4000" rows="5"${quote ? '' : ' required'}${kind==='memory' ? ` placeholder="${t('A sentence or two is enough.')}"` : ''}>${escape(editing?.body)}</textarea></label>
       <button class="button">${t(editing ? 'Save changes' : 'Publish post')}</button>
@@ -3019,31 +3021,62 @@ document.addEventListener('submit', async event => {
   const output = form.querySelector('[data-ai-answer]');
   const question = form.elements.question.value.trim();
   const askButton = form.querySelector('button');
-  if (!question || askButton?.disabled) return;
+  if (askButton?.disabled) return;
+  if (!question) {
+    output.textContent = t('Type a question first.');
+    form.elements.question.focus();
+    return;
+  }
   if (askButton) askButton.disabled = true;
   output.textContent = t('Asking…');
   try {
     const {askAi} = await import('./ai-ask.js');
-    const helpers = posts().filter(post => (post.post_details?.kind === 'offer' || post.renewal_category === 'help_offer') && !post.renewal_hidden).slice(0, 3)
+    const helpers = posts().filter(post => (post.post_details?.kind === 'offer' || post.renewal_category === 'help_offer') && !post.renewal_hidden)
       .map(post => ({id:post.id, region:post.post_details?.region || post.region || '',
+        service:post.post_details?.service || '',
         hourly_rate_krw:post.post_details?.hourly_price || null}));
     import('./settlement.js').then(module => module.trackEvent('ai_ask_submit')).catch(() => {});
-    const result = await askAi(question,{posts:posts(),listings:listings(),helpers});
+    // 커뮤니티 화면은 매물을 미리 받지 않으므로, 물을 때만 받아 추천이 비지 않게 한다.
+    let stayListings = listings();
+    if (!stayListings.length) {
+      try {
+        const {loadListings} = await import('./listing-data.js');
+        stayListings = await loadListings();
+        if (stayListings.length) { serverListings = stayListings; listingsLoaded = true; }
+      } catch { stayListings = []; }
+    }
+    const result = await askAi(question,{posts:posts(),listings:stayListings,helpers});
     const sourceLinks = (result.source_post_ids || []).slice(0,5).map(id => {
       const source = posts().find(post => post.id === id);
       const href = source ? communityPostUrl(source) : '/community/?cat=question&post=' + encodeURIComponent(id);
       return `<a class="chip" href="${escape(href)}">${escape(source?.subject || t('Source post'))}</a>`;
     });
-    const links = [
-      ...sourceLinks,
-      ...(result.recommended_listings || []).map(item =>
-        `<a class="chip" href="/property?id=${encodeURIComponent(item.id)}">${escape(item.name || item.title || t('Recommended stays'))}</a>`),
-      ...(result.recommended_helpers || []).slice(0,3).map(helper =>
-        `<a class="chip" href="/help/">${escape(helper.display_name || helper.name || t('See helpers'))}${helper.regions?.length || helper.region ? ' · ' + escape([].concat(helper.regions || helper.region).join(', ')) : ''}</a>`),
-    ].join(' ');
+    const won = value => Number.isFinite(Number(value)) && Number(value) > 0
+      ? '₩' + Number(value).toLocaleString(language) : '';
+    const stayLinks = (result.recommended_listings || []).slice(0,3).map(item => {
+      const rent = won(item.monthly_rent ?? item.price);
+      const noDeposit = item.is_no_deposit || Number(item.deposit) === 0;
+      const meta = [item.city, rent ? rent + (language === 'ko' ? '/월' : '/month') : '',
+        noDeposit ? t('No Deposit') : ''].filter(Boolean).join(' · ');
+      return `<a class="chip" href="/property?id=${encodeURIComponent(item.id)}">${escape(item.name || item.title || t('Recommended stays'))}${meta ? ' · ' + escape(meta) : ''}</a>`;
+    });
+    const helperLinks = (result.recommended_helpers || []).slice(0,3).map(helper => {
+      const rate = won(helper.hourly_rate_krw);
+      const meta = [helper.verified ? t('Verified') : '',
+        [].concat(helper.regions || helper.region || []).filter(Boolean).join(', '),
+        rate ? rate + (language === 'ko' ? '/시간' : '/hour') : ''].filter(Boolean).join(' · ');
+      return `<a class="chip" href="/help/">${escape(helper.display_name || helper.name || t('See helpers'))}${meta ? ' · ' + escape(meta) : ''}</a>`;
+    });
+    const group = (label, links) => links.length
+      ? '<br>' + escape(t(label)) + ': ' + links.join(' ') : '';
+    const fallback = !sourceLinks.length && !stayLinks.length && !helperLinks.length
+      ? '<br><a class="chip" href="/community/?cat=question&compose=question">' + escape(t('Ask a question')) + '</a>'
+        + ' <a class="chip" href="/help/">' + escape(t('Request help')) + '</a>' : '';
     output.innerHTML = escape(t(result.answer)).replace(/\n/g,'<br>')
-      + (sourceLinks.length ? '<br>' + escape(t('Source posts')) + ': ' : '')
-      + (links ? (sourceLinks.length ? '' : '<br>') + links : '');
+      + group('Source posts', sourceLinks)
+      + group('Recommended stays', stayLinks)
+      + group('Recommended helpers', helperLinks)
+      + fallback;
   } catch (error) {
     output.textContent = error?.message === 'Too many questions. Please wait a minute and try again.'
       ? t(error.message)

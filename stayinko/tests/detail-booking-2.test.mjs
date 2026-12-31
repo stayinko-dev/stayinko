@@ -84,8 +84,8 @@ test('detail Korean strings, gallery selector, sticky CTA above tab bar, cache b
   assert.ok(css.includes('.gallery-photo:first-child{grid-row:span 2}'));
   assert.ok(css.includes('bottom:calc(82px + env(safe-area-inset-bottom))'));
   assert.ok(css.includes('.property-detail .property-cta{display:none}'));
-  assert.ok(read('dist/index.html').includes('app.js?v=69'));
-  assert.ok(read('dist/property/index.html').includes('app.js?v=69'));
+  assert.ok(read('dist/index.html').includes('app.js?v=70'));
+  assert.ok(read('dist/property/index.html').includes('app.js?v=70'));
   assert.ok(read('dist/property/index.html').includes('design-system.css?v=20'));
-  assert.ok(read('dist/service-worker.js').includes('stayinko-v81'));
+  assert.ok(read('dist/service-worker.js').includes('stayinko-v82'));
 });

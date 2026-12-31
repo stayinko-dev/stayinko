@@ -52,13 +52,25 @@ export function localAnswer(question, {posts = [], listings = [], helpers = []} 
   const answer = matched.length
     ? matched.map(({post}) => (post.subject || post.body || '').trim().slice(0, 240)).filter(Boolean).join('\n')
     : 'No matching community posts yet. Post your question or book local help and a helper can assist you.';
+  // 관련 없는 숙소·헬퍼를 추천으로 밀지 않는다. 질문과 맞는 것만 보여준다.
+  const wantsNoDeposit = /no[ -]?deposit|보증금\s*없/.test(String(question).toLowerCase());
+  const stayScore = item => score([item.name,item.title,item.city,item.university,item.station,item.description].join(' '))
+    + (wantsNoDeposit && (item.is_no_deposit || Number(item.deposit) === 0) ? 2 : 0);
+  const helperScore = helper => score([helper.region,[].concat(helper.regions || []).join(' '),
+    helper.service,[].concat(helper.categories || []).join(' ')].join(' '));
   return {
     answer,
     source_post_ids: matched.map(({post}) => post.id),
-    recommended_listings: listings.slice(0, 3).map(item => ({
-      id:item.id, name:item.name, city:item.city, price:item.price,
-      deposit:item.deposit, is_no_deposit:item.deposit === 0, university:item.university || null,
-    })),
-    recommended_helpers: helpers.slice(0, 3),
+    recommended_listings: listings.map(item => ({item, score:stayScore(item)}))
+      .filter(entry => entry.score > 0).sort((a,b) => b.score - a.score).slice(0, 3)
+      .map(({item}) => ({
+        id:item.id, name:item.name || item.title, city:item.city,
+        price:item.price ?? item.monthly_rent,
+        deposit:item.deposit, is_no_deposit:item.is_no_deposit || Number(item.deposit) === 0,
+        university:item.university || null,
+      })),
+    recommended_helpers: helpers.map(helper => ({helper, score:helperScore(helper)}))
+      .filter(entry => entry.score > 0).sort((a,b) => b.score - a.score).slice(0, 3)
+      .map(({helper}) => helper),
   };
 }

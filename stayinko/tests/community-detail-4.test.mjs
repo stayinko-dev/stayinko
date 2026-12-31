@@ -63,10 +63,39 @@ test('korean strings, shell alignment, FAB safe-area, cache bump', () => {
     'Too many questions. Please wait a minute and try again.','Source posts'])
     assert.notEqual(phrase(key,'ko'), key, key);
   const shell = read('dist/community/index.html');
-  assert.match(shell, /app\.js\?v=69/);
+  assert.match(shell, /app\.js\?v=70/);
   assert.match(shell, /design-system\.css\?v=20/);
   assert.ok(!shell.includes('chatgpt.site'));
   assert.match(read('dist/design-system.css'), /renewal-fab\{bottom:calc\(5\.5rem \+ env\(safe-area-inset-bottom\)\)\}/);
-  assert.match(read('dist/service-worker.js'), /stayinko-v81/);
+  assert.match(read('dist/service-worker.js'), /stayinko-v82/);
   assert.ok(lang.includes('아직 정보 글이 없어요.'));
+});
+
+test('beta cycle: empty AI question, signed-out notice, grouped priced recommendations', () => {
+  assert.match(app, /Type a question first\./);
+  assert.match(app, /signedIn === false && !editing/);
+  assert.match(app, /group\('Recommended stays', stayLinks\)/);
+  assert.match(app, /group\('Recommended helpers', helperLinks\)/);
+  assert.match(app, /monthly_rent \?\? item\.price/);
+  assert.match(app, /hourly_rate_krw/);
+  assert.match(app, /Need a verified helper instead\?/);
+  // Community page loads stays on ask so recommendations are not empty.
+  assert.match(app, /let stayListings = listings\(\)/);
+});
+
+test('beta cycle: local AI recommends only relevant stays/helpers', () => {
+  const listings = [
+    {id:'s1',name:'[Sample] Hongdae studio',city:'Seoul',price:500000,deposit:0},
+    {id:'s2',name:'Busan house',city:'Busan',price:400000,deposit:1000000},
+  ];
+  const helpers = [
+    {id:'h1',region:'Seoul',service:'hospital',hourly_rate_krw:30000},
+    {id:'h2',region:'Busan',service:'airport',hourly_rate_krw:25000},
+  ];
+  const result = localAnswer('Seoul hospital no deposit', {posts:[], listings, helpers});
+  assert.deepEqual(result.recommended_listings.map(item=>item.id), ['s1']);
+  assert.deepEqual(result.recommended_helpers.map(item=>item.id), ['h1']);
+  const none = localAnswer('quantum physics homework', {posts:[], listings, helpers});
+  assert.deepEqual(none.recommended_listings, []);
+  assert.deepEqual(none.recommended_helpers, []);
 });

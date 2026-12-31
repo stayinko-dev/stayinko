@@ -96,11 +96,11 @@ test('help Korean strings, weekday labels, cache bump, help shell aligned', () =
   assert.ok(trade.includes('statusLabel(booking.status)'));
   assert.ok(css.includes('.weekday-chip{margin:2px 2px 2px 0;min-height:0'));
   const helpShell = read('dist/help/index.html');
-  assert.ok(helpShell.includes('app.js?v=69'));
+  assert.ok(helpShell.includes('app.js?v=70'));
   assert.ok(helpShell.includes('design-system.css?v=20'));
   assert.ok(helpShell.includes('og:title" content="Help · StayInKo"'));
   assert.ok(!helpShell.includes('chatgpt.site'));
-  assert.ok(read('dist/index.html').includes('app.js?v=69'));
-  assert.ok(read('dist/property/index.html').includes('app.js?v=69'));
-  assert.ok(read('dist/service-worker.js').includes('stayinko-v81'));
+  assert.ok(read('dist/index.html').includes('app.js?v=70'));
+  assert.ok(read('dist/property/index.html').includes('app.js?v=70'));
+  assert.ok(read('dist/service-worker.js').includes('stayinko-v82'));
 });
