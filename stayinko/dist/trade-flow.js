@@ -48,6 +48,15 @@ export function helpActions(row, userId) {
   return [];
 }
 
+// Open bundle help: booking-linked, no helper yet. Only a verified
+// helper who is not the requester can claim it (DB RPC enforces this too).
+export function canClaimBundle(row, userId, isVerifiedHelper) {
+  return Boolean(row && userId && isVerifiedHelper
+    && !row.helper_id
+    && row.status === 'requested'
+    && (!row.requester_id || row.requester_id !== userId));
+}
+
 export function bookingNextStep(booking, userId) {
   if (!booking || !userId) return '';
   const host = booking.host_id === userId;
@@ -269,6 +278,14 @@ export async function mountTradeCenter(box, {sections = ['guest','host','help']}
   if (guestRes.error && hostRes.error) {
     box.innerHTML = `<p>${t('Could not load booking requests.')}</p>`; return;
   }
+  // Verified helpers also see open bundle requests they can claim.
+  // The RPC returns nothing for anyone else, and errors (migration not
+  // applied yet) just hide the section.
+  let openBundle = [];
+  if (sections.includes('help')) {
+    const {data:openRows} = await client.rpc('list_open_bundle_help');
+    openBundle = openRows || [];
+  }
   const guestBookings = guestRes.data || [];
   const hostBookings = hostRes.data || [];
   const help = helpRes.data || [];
@@ -317,6 +334,23 @@ export async function mountTradeCenter(box, {sections = ['guest','host','help']}
           ? hostBookings.map(b => bookingCard(b,user.id,{bundled:helpByBooking.get(b.id) || []})).join('')
           : `<p>${t('No booking requests for your stays yet.')}</p>`)
       : '')
+    + (sections.includes('help') && openBundle.length
+      ? `<h2>${t('Open settlement help')}</h2>`
+        + `<p class="post-meta">${t('Guests booked a stay and asked for settlement help. Take one to become their helper.')}</p>`
+        + openBundle.map(row => `<article class="card">
+            <h3>${esc(t(categoryLabels[row.category] || row.category))}</h3>
+            <p>${t('Status')}: ${esc(t(statusLabel(row.status)))}`
+            + `${row.city ? ` · ${esc(row.city)}` : ''}`
+            + `${row.region ? ` · ${esc(row.region)}` : ''}`
+            + `${row.move_in ? ` · ${t('Move-in date')}: ${esc(row.move_in)}` : ''}`
+            + `${row.preferred_at ? ` · ${esc(new Date(row.preferred_at).toLocaleString())}` : ''}`
+            + `${row.hours ? ` · ${esc(row.hours)} ${t('hour(s)')}` : ''}</p>
+            ${row.details ? `<p>${esc(row.details)}</p>` : ''}
+            <div class="buttons"><button class="button" type="button"
+              data-claim-bundle="${esc(row.id)}">${t('Take this help request')}</button></div>
+            <output aria-live="polite" data-claim-output></output>
+          </article>`).join('')
+      : '')
     + (sections.includes('help')
       ? `<h2>${t('My help requests')}</h2>`
         + (standaloneHelp.length ? standaloneHelp.map(helpCard).join('')
@@ -324,6 +358,22 @@ export async function mountTradeCenter(box, {sections = ['guest','host','help']}
             + `<p><a class="button outline" href="/help/">${t('Request help')}</a></p>`)
       : '');
   bindBookingControls(box, client, user, rerender);
+  box.querySelectorAll('[data-claim-bundle]').forEach(button => {
+    button.addEventListener('click', async () => {
+      if (button.disabled) return;
+      button.disabled = true;
+      const {error} = await client.rpc('claim_bundle_help',
+        {p_id:button.dataset.claimBundle});
+      if (error) {
+        button.disabled = false;
+        const output = button.closest('article')?.querySelector('[data-claim-output]');
+        if (output) output.textContent =
+          t('This help request was already taken or is no longer open.');
+        return;
+      }
+      await rerender();
+    });
+  });
   box.querySelectorAll('[data-help-status]').forEach(button => {
     button.addEventListener('click', async () => {
       const card = button.closest('article');
