@@ -499,7 +499,12 @@ dialog.lightbox .chip{position:absolute;top:var(--space-1);right:var(--space-1);
 .admin-table-wrap{overflow-x:auto}.admin-table{width:100%;border-collapse:collapse;font-size:15px}
 .admin-table th,.admin-table td{padding:8px;border-bottom:1px solid var(--border,#e5ded4);text-align:left;vertical-align:top}
 .admin-meta{color:var(--muted,#6b6257);font-size:13px}.admin-pager,.admin-bulk{display:flex;gap:8px;align-items:center;margin:16px 0;flex-wrap:wrap}
-.admin-empty{color:var(--muted,#6b6257);padding:24px 0}.skeleton-row{height:48px;margin:8px 0;border-radius:12px;background:linear-gradient(90deg,#eee,#f7f3ec,#eee);background-size:200% 100%;animation:admin-shimmer 1.2s infinite}
+.admin-empty{color:var(--muted,#6b6257);padding:24px 0}
+.admin-check{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer}
+.admin-check input{width:22px;height:22px;cursor:pointer}
+.admin-error{color:#b3261e;padding:8px 0}
+.admin-error-banner{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.admin-table .button{display:inline-flex;align-items:center;min-height:44px}.skeleton-row{height:48px;margin:8px 0;border-radius:12px;background:linear-gradient(90deg,#eee,#f7f3ec,#eee);background-size:200% 100%;animation:admin-shimmer 1.2s infinite}
 @keyframes admin-shimmer{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.skeleton-row{animation:none}}
 

@@ -24,7 +24,7 @@ test('admin RPC migration is operator-only additive', () => {
 });
 
 test('cache versions bumped', () => {
-  assert.match(read('../dist/index.html'), /design-system\.css\?v=12/);
-  assert.match(read('../dist/service-worker.js'), /stayinko-v73/);
+  assert.match(read('../dist/index.html'), /design-system\.css\?v=21/);
+  assert.match(read('../dist/service-worker.js'), /stayinko-v84/);
   assert.match(read('../dist/language.js'), /관리자 워크벤치/);
 });
