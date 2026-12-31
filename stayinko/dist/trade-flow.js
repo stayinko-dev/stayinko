@@ -12,6 +12,15 @@ const categoryLabels = {airport:'Airport pickup help',paperwork:'Paperwork help'
   hospital:'Hospital help',translation:'Translation help',
   settlement:'Arrival settlement package',other:'Other help'};
 
+
+const HELP_PRESET_CATEGORIES = {airport:'airport',visa:'paperwork',medical:'hospital',housing:'other',campus:'other',daily:'translation',travel:'other',package:'settlement'};
+export function helpPresetFromSearch(search = '') {
+  const params = new URLSearchParams(search);
+  const category = HELP_PRESET_CATEGORIES[params.get('cat')] || '';
+  const item = String(params.get('item') || '').slice(0, 120);
+  return {category, item};
+}
+
 export function helpRequestPayload(form, helperId) {
   const category = HELP_CATEGORIES.includes(form.category) ? form.category : 'other';
   const hours = Number(form.hours);
@@ -484,6 +493,10 @@ export async function mountHelperDirectory(box, region = '') {
       form.elements.helperWeekdays.value = button.dataset.availableWeekdays || '';
       if (HELP_CATEGORIES.includes(button.dataset.helperCategory))
         form.elements.category.value = button.dataset.helperCategory;
+      const preset = helpPresetFromSearch(window.location.search);
+      if (preset.category) form.elements.category.value = preset.category;
+      if (preset.item && !form.elements.details.value)
+        form.elements.details.value = `${t(preset.item)} — `;
       const now = new Date();
       form.elements.preferredAt.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
         .toISOString().slice(0, 16);
