@@ -1184,3 +1184,11 @@ mark,.fx-highlight{background:transparent!important;color:inherit!important;padd
 }
 /* fx-reveal cards: observer adds .revealed, never .fx-in — keep listing cards visible */
 .recommended-grid .fx-reveal,.listing.fx-reveal{opacity:1;transform:none;clip-path:none}
+
+/* v38 — fonts: Hahmlet only for large display text (headings/logo), Pretendard for everything else */
+:root{--sk-font-display:"Hahmlet","Pretendard",serif;--sk-font-body:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body,button,input,select,textarea,nav,.primary-nav,.board-tab,.chip,.button,.btn,
+p,li,small,label,.listing-price-row,.listing-price,.price,.board-row h2,.listing h3,
+.post-card h3,.community-head p,.board-tagline,.board-guide{font-family:var(--sk-font-body)}
+h1,.home-hero .board-home-title,.brand-wordmark,.home-section-head h2,.community-head h1,
+.settlement-banner h2,.fx-page-hero h1{font-family:var(--sk-font-display)}
