@@ -27,10 +27,10 @@ test('booking and help cards show price terms and next step', () => {
   assert.match(trade, /never pay in advance/);
 });
 
-test('signed-out My shows login first, no duplicate menu rows', () => {
+test('signed-out My shows no login buttons, no duplicate menu rows', () => {
   const my = app.slice(app.indexOf('function myPage()'), app.indexOf('function comingSoon()'));
-  assert.ok(my.indexOf('my-auth-buttons') < my.indexOf('data-profile-completeness'));
-  assert.equal((my.match(/my-auth-buttons/g) || []).length, 1);
+  assert.ok(!my.includes('my-auth-buttons'));
+  assert.ok(!my.includes('data-profile-completeness'));
   assert.doesNotMatch(my, /'Host messages'|'Favorites'/);
   assert.match(my, /myRow\('#my-bookings',icons\.reviews,'Write a review'\)/);
   assert.ok(trade.includes('Log in to see your booking requests.'));
