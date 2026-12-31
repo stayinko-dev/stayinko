@@ -130,6 +130,17 @@ const services = [
   ['Translation','Everyday language support in person or online','translate',20000],
 ];
 
+const helpCategories = [
+  {id:"airport",num:"01",title:"AIRPORT & ARRIVAL",icon:"airport",db:"airport",items:["Airport pickup & drop-off","Airport to your stay","SIM / eSIM purchase","Currency exchange & transit card","First-days arrival guide"]},
+  {id:"visa",num:"02",title:"VISA & GOVERNMENT",icon:"gov",db:"paperwork",items:["Alien registration card (ARC)","Visa extension & change","Immigration office accompaniment","Community center tasks","Bank account opening","Phone identity verification"]},
+  {id:"medical",num:"03",title:"MEDICAL & HEALTHCARE",icon:"hospital",db:"hospital",items:["Hospital appointments","Hospital accompaniment & interpreting","Dental / dermatology / eye care","Emergency room guide","Health checkups","Pharmacy help"]},
+  {id:"housing",num:"04",title:"HOUSING & LIVING",icon:"housing",db:"other",items:["Dorm & studio search","Rental contract accompaniment","Moving & luggage transport","Furniture & daily goods shopping","Internet installation","Utilities & maintenance fees"]},
+  {id:"campus",num:"05",title:"CAMPUS & STUDENT LIFE",icon:"school",db:"other",items:["University admission & registration","Course registration help","Campus life guide","Student ID issuance","International student community","Learning Korean"]},
+  {id:"daily",num:"06",title:"DAILY LIFE & LOCAL HELP",icon:"compass",db:"translation",items:["Restaurants & shopping","Public transport help","Food delivery & ordering","Laundry & cleaning","Interpreting & translation","Everyday problem solving"]},
+  {id:"travel",num:"07",title:"TRAVEL & EXPERIENCE",icon:"pin",db:"other",items:["Seoul & regional tours","K-POP / K-Beauty experiences","Korean traditional culture","Weekend trips","Rental cars & transport"]},
+  {id:"package",num:"08",title:"ALL-IN-ONE PACKAGE",icon:"help",db:"settlement",items:["From arrival to settling in","Airport pickup + move to stay","ARC + bank + SIM bundle","Hospital & government accompaniment package","1-week / 1-month settlement package","Dedicated helper assigned"]},
+];
+
 const escape = (value = '') => String(value ?? '').replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[c]);
@@ -1333,6 +1344,8 @@ function homePage() {
 }
 
 function helpPage() {
+  const selectedCat = helpCategories.find(cat => cat.id === params.get('cat')) || helpCategories[0];
+  const selectedItem = selectedCat.items.includes(params.get('item')) ? params.get('item') : '';
   const region = params.get('region') || '';
   const helpers = posts().filter(post => (post.post_details?.kind === 'offer' || post.renewal_category === 'help_offer') && !post.renewal_hidden
     && (!region || String(post.post_details?.region || post.region || '').toLowerCase().includes(region.toLowerCase())));
@@ -1340,17 +1353,25 @@ function helpPage() {
     <div class="fx-page-hero"><img src="/assets/redesign-help-street.svg?v=34" alt="${t('A sunny neighborhood street in Korea')}" loading="eager" decoding="async">
     <h1 class="board-home-title">${t('Local help for settling in')}</h1>
     <p class="board-tagline">${t('Helpers are listed only after verification. Hourly prices are shown before you request, and contact stays in the app.')}</p></div>
-    <div class="grid">${services.map(([name,description,id,price]) => `<article class="card">
-      <span class="guide-icon">${guideIcon(id)}</span><h2>${t(name)}</h2><p>${t(description)}</p>
-      <p class="post-meta">₩${price.toLocaleString()}${{en:'/hour from',ko:'/시간부터',ja:'/時間〜',zh:'/小时起'}[language] || '/hour from'}</p>
-      ${link('/help/#verified-helpers',t('Request help'),'outline')}
-    </article>`).join('')}</div>
-    <article class="card settlement-package" id="settlement-package">
-      <h2>${t('Arrival settlement package')}</h2>
-      <p>${t('Airport pickup guidance, phone, bank, address registration, school paperwork and your first hospital visit — planned as one checklist with a verified helper.')}</p>
-      <div class="buttons">${link('/help/#verified-helpers',t('Request the package'))}
-      ${link('/arrival-guide/',t('See the arrival guide'),'outline')}</div>
+    <h2 class="help-glass-heading">${t('Choose a help category')}</h2>
+    <p class="board-guide">${t('Tap a category, then pick what you need. A verified helper can take it from there.')}</p>
+    <nav class="help-glass-grid" id="help-categories" aria-label="${t('Choose a help category')}">
+      ${helpCategories.map(cat => `<a class="help-glass-tile${cat.id === selectedCat.id ? ' is-selected' : ''}" href="/help/?cat=${cat.id}#help-categories" ${cat.id === selectedCat.id ? 'aria-current="true"' : ''}>
+        <span class="help-glass-num">${cat.num}</span>
+        <span class="guide-icon">${guideIcon(cat.icon)}</span>
+        <span class="help-glass-title">${t(cat.title)}</span>
+        <span class="help-glass-count">${cat.items.length}</span>
+      </a>`).join('')}
+    </nav>
+    <article class="card help-category-detail" id="settlement-package">
+      <p class="help-glass-num">${selectedCat.num}</p>
+      <h2>${t(selectedCat.title)}</h2>
+      <ul class="help-item-list">
+        ${selectedCat.items.map(item => `<li><a class="help-item${item === selectedItem ? ' is-selected' : ''}" href="/help/?cat=${selectedCat.id}&item=${encodeURIComponent(item)}#verified-helpers"><span>${t(item)}</span><span aria-hidden="true">›</span></a></li>`).join('')}
+      </ul>
+      ${selectedCat.id === 'package' ? `<div class="buttons">${link('/arrival-guide/',t('See the arrival guide'),'outline')}</div>` : ''}
     </article>
+    ${selectedItem ? `<p class="help-selected-note" role="status"><strong>${t('Selected help')}: ${t(selectedItem)}</strong><span>${t('Now choose a verified helper below to send your request.')}</span></p>` : ''}
 
     <h2>${t('Questions, answered')}</h2>
     <div class="fx-accordion">
