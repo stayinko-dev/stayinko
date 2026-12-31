@@ -10,12 +10,12 @@ test('pages pack fully applied on every shell', () => {
   const app = read('../dist/app.js');
   const help = read('../dist/help/index.html');
   assert.match(help, /sk-redesign/);
-  assert.match(help, /design-system\.css\?v=28/);
+  assert.match(help, /design-system\.css\?v=32/);
   assert.match(help, /brand-wordmark/);
   assert.match(index, /sk-redesign/);
   assert.match(index, /brand-wordmark/);
   assert.doesNotMatch(index, /home-intro-panel/);
-  assert.match(index, /design-system\.css\?v=28/);
+  assert.match(index, /design-system\.css\?v=32/);
   assert.match(css, /body\.sk-redesign header\.site-header/);
   assert.match(css, /\.home-filter-bar/);
   assert.match(css, /v25 — pages pack full apply/);
@@ -47,4 +47,20 @@ test('pages pack fully applied on every shell', () => {
   for (const name of ['redesign-hero-seoul','redesign-room-seoul','redesign-help-street']) {
     assert.ok(existsSync(new URL(`../dist/assets/${name}.svg`, import.meta.url)), name);
   }
+});
+
+test('every shell carries the same redesign shell and asset versions (v32)', () => {
+  const shells = ['index.html','help/index.html','community/index.html','my/index.html','alerts/index.html','arrival-guide/index.html','direct-messages/index.html','discover/index.html','host/index.html','host/properties/new/index.html','install/index.html','invite/index.html','login/index.html','messages/index.html','operator/index.html','operator/login/index.html','privacy/index.html','profile/index.html','property/index.html','room/index.html','signup/index.html','terms/index.html'];
+  for (const shell of shells) {
+    const html = read('../dist/' + shell);
+    assert.match(html, /<body[^>]*class="[^"]*main-layout[^"]*sk-redesign/, shell);
+    assert.match(html, /<header class="site-header">/, shell);
+    assert.match(html, /style\.css\?v=64/, shell);
+    assert.match(html, /design-system\.css\?v=32/, shell);
+    assert.match(html, /app\.js\?v=80/, shell);
+    assert.doesNotMatch(html, /data-nav="(memory|room|settings)"/, shell);
+  }
+  const sw = read('../dist/service-worker.js');
+  assert.match(sw, /stayinko-v97/);
+  assert.match(sw, /design-system\.css\?v=32/);
 });
