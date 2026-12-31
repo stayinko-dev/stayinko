@@ -255,7 +255,7 @@ const korean = {
   "Help request sent. Check its status in My.":"도움 요청을 보냈어요. 마이에서 상태를 확인하세요.",
   "Digital guidebook":"디지털 가이드북",
   "Welcome to your stay":"숙소에 오신 것을 환영합니다",
-  "Scan the QR code for check-in, Wi-Fi and local help — everything in one place.":"QR 코드를 스캔하면 체크인, Wi-Fi, 현지 도움을 한곳에서 볼 수 있어요.",
+  "Check-in, Wi-Fi and local help — tap a card, everything in one place.":"체크인, Wi-Fi, 현지 도움을 카드를 눌러 한곳에서 볼 수 있어요.",
   "Getting there":"찾아오는 길",
   "Door access":"출입 안내",
   "Questions, answered":"자주 묻는 질문",
@@ -1552,40 +1552,49 @@ export function applyManifestLanguage(language,root=document) {
   return Boolean(link);
 }
 
-export function mountLanguageMenu(language,{showInHeader=false} = {}) {
+export function mountLanguageMenu(language) {
   applyManifestLanguage(language);
-  const menu = document.querySelector('#menu-panel');
-  const label = document.createElement('label');
-  label.className = 'language-picker';
-  label.textContent = phrase('Interface language',language);
-  label.lang = language;
-  const select = document.createElement('select');
-  select.add(new Option('English','en'));
-  select.add(new Option('日本語','ja'));
-  select.add(new Option('中文','zh'));
-  select.add(new Option('한국어','ko'));
-  select.value = language;
+  const codes = {en:'EN',ja:'JA',zh:'ZH',ko:'KO'};
   const changeLanguage = next => {
-    try {
-      window.localStorage.setItem(storageKey,next);
-      location.reload();
-    } catch {
-      select.value = language;
-    }
+    if (!supportedLanguages.includes(next) || next === language) return;
+    try { window.localStorage.setItem(storageKey,next); location.reload(); } catch {}
   };
-  select.addEventListener('change',()=>changeLanguage(select.value));
-  label.append(select);
-  if (menu) menu.append(label);
-  const actions = showInHeader && document.querySelector('.header-actions');
-  if (actions) {
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'chip home-language-toggle';
-    toggle.textContent = language === 'ko' ? 'English' : '한국어';
-    toggle.lang = language === 'ko' ? 'en' : 'ko';
-    toggle.title = language === 'ko' ? 'Switch to English' : '한국어로 전환';
-    toggle.addEventListener('click',()=>changeLanguage(toggle.lang));
-    actions.prepend(toggle);
+  const actions = document.querySelector('.header-actions');
+  if (actions && !actions.querySelector('.lang-picker')) {
+    const wrap = document.createElement('div');
+    wrap.className = 'lang-picker';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'lang-circle';
+    button.textContent = codes[language] || 'EN';
+    button.setAttribute('aria-haspopup','listbox');
+    button.setAttribute('aria-expanded','false');
+    button.setAttribute('aria-label',phrase('Interface language',language));
+    const list = document.createElement('div');
+    list.className = 'lang-dropdown';
+    list.setAttribute('role','listbox');
+    list.hidden = true;
+    for (const code of supportedLanguages) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'lang-option' + (code === language ? ' is-current' : '');
+      item.textContent = codes[code];
+      item.dataset.language = code;
+      item.setAttribute('role','option');
+      item.setAttribute('aria-selected',String(code === language));
+      item.addEventListener('click',()=>changeLanguage(code));
+      list.append(item);
+    }
+    button.addEventListener('click',event=>{
+      event.stopPropagation();
+      list.hidden = !list.hidden;
+      button.setAttribute('aria-expanded',String(!list.hidden));
+    });
+    document.addEventListener('click',event=>{
+      if (!wrap.contains(event.target)) { list.hidden = true; button.setAttribute('aria-expanded','false'); }
+    });
+    wrap.append(button,list);
+    actions.prepend(wrap);
   }
   for (const link of document.querySelectorAll('.footer-admin-login')) link.textContent = phrase('Admin login',language);
   if (language==='en') return;

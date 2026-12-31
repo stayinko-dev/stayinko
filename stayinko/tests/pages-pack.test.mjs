@@ -10,12 +10,12 @@ test('pages pack fully applied on every shell', () => {
   const app = read('../dist/app.js');
   const help = read('../dist/help/index.html');
   assert.match(help, /sk-redesign/);
-  assert.match(help, /design-system\.css\?v=34/);
+  assert.match(help, /design-system\.css\?v=35/);
   assert.match(help, /brand-wordmark/);
   assert.match(index, /sk-redesign/);
   assert.match(index, /brand-wordmark/);
   assert.doesNotMatch(index, /home-intro-panel/);
-  assert.match(index, /design-system\.css\?v=34/);
+  assert.match(index, /design-system\.css\?v=35/);
   assert.match(css, /body\.sk-redesign header\.site-header/);
   assert.match(css, /\.home-filter-bar/);
   assert.match(css, /v25 — pages pack full apply/);
@@ -49,14 +49,14 @@ test('pages pack fully applied on every shell', () => {
   }
 });
 
-test('every shell carries the same redesign shell and asset versions (v34)', () => {
+test('every shell carries the same redesign shell and asset versions (v35)', () => {
   const shells = ['index.html','help/index.html','community/index.html','my/index.html','alerts/index.html','arrival-guide/index.html','direct-messages/index.html','discover/index.html','host/index.html','host/properties/new/index.html','install/index.html','invite/index.html','login/index.html','messages/index.html','operator/index.html','operator/login/index.html','privacy/index.html','profile/index.html','property/index.html','room/index.html','signup/index.html','terms/index.html'];
   for (const shell of shells) {
     const html = read('../dist/' + shell);
     assert.match(html, /<body[^>]*class="[^"]*main-layout[^"]*sk-redesign/, shell);
     assert.match(html, /<header class="site-header">/, shell);
     assert.match(html, /style\.css\?v=64/, shell);
-    assert.match(html, /design-system\.css\?v=34/, shell);
+    assert.match(html, /design-system\.css\?v=35/, shell);
     assert.match(html, /app\.js\?v=82/, shell);
     assert.doesNotMatch(html, /data-nav="(memory|room|settings)"/, shell);
   }
@@ -64,7 +64,7 @@ test('every shell carries the same redesign shell and asset versions (v34)', () 
   const css = read('../dist/design-system.css');
   const app = read('../dist/app.js');
   assert.match(sw, /stayinko-v99/);
-  assert.match(sw, /design-system\.css\?v=34/);
+  assert.match(sw, /design-system\.css\?v=35/);
   // v33 pack/handoff checklist
   assert.match(css, /v33 — redesign pack/);
   assert.match(css, /\.home-intro-panel,\.discovery-rail\{display:none/);
@@ -96,4 +96,20 @@ test('every shell carries the same redesign shell and asset versions (v34)', () 
   assert.match(lang, /const japanese =/);
   assert.match(lang, /const chinese =/);
   assert.match(app, /languageNames/);
+});
+
+test('home guidebook has no QR code, cards link to help', () => {
+  const app = read('../dist/app.js');
+  assert.ok(!app.includes('qr-guide-qr'));
+  assert.ok(!app.includes('Scan the QR'));
+  for (const card of ['Getting there','Door access','Wi-Fi','Contact us']) assert.ok(app.includes(card), card);
+});
+
+test('language is a circular header button with direct EN/JA/ZH/KO choice, no cycling', () => {
+  const app = read('../dist/app.js');
+  const lang = read('../dist/language.js');
+  assert.ok(lang.includes('lang-circle'));
+  assert.ok(lang.includes("codes = {en:'EN',ja:'JA',zh:'ZH',ko:'KO'}"));
+  assert.ok(!app.includes("order[(order.indexOf(language)+1)"));
+  assert.ok(!lang.includes("menu.append(label)"));
 });
