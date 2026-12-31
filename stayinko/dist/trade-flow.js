@@ -7,6 +7,7 @@ const t = english => phrase(english, interfaceLanguage());
 const esc = value => String(value ?? '').replace(/[&<>"]/g,
   c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+export const HELP_CITIES = ['Seoul','Busan','Daejeon','Incheon','Gwangju'];
 export const HELP_CATEGORIES = ['airport','paperwork','hospital','translation','settlement','other'];
 const categoryLabels = {airport:'Airport pickup help',paperwork:'Paperwork help',
   hospital:'Hospital help',translation:'Translation help',
@@ -20,11 +21,16 @@ export const HELP_CATEGORY_TITLES = {"airport": "AIRPORT & ARRIVAL", "visa": "VI
 export const ALL_HELP_ITEMS = Object.values(HELP_CATEGORY_ITEMS).flat();
 export function helperTopicChips(helper, catId = '') {
   const chosen = (helper?.help_items || []).filter(item => ALL_HELP_ITEMS.includes(item));
-  if (catId && HELP_CATEGORY_ITEMS[catId]) {
-    const inCat = chosen.filter(item => HELP_CATEGORY_ITEMS[catId].includes(item));
-    if (inCat.length) return inCat;
-  }
+  if (catId && HELP_CATEGORY_ITEMS[catId])
+    return chosen.filter(item => HELP_CATEGORY_ITEMS[catId].includes(item));
   return chosen;
+}
+
+// A category page lists only helpers who picked at least one of that
+// category's sub-items. No category (or an unknown one) lists everyone.
+export function helperMatchesHelpCategory(helper, catId = '') {
+  if (!catId || !HELP_CATEGORY_ITEMS[catId]) return true;
+  return helperTopicChips(helper, catId).length > 0;
 }
 
 export function helpPresetFromSearch(search = '') {
@@ -428,7 +434,8 @@ export async function mountHelperDirectory(box, region = '', catId = '') {
       .eq('active',true).eq('verified',true).limit(24));
   }
   if (error) { box.innerHTML = `<p>${t('Helpers are temporarily unavailable.')}</p>`; return; }
-  const visible = (helpers || []).filter(h => !region
+  const visible = (helpers || []).filter(h => helperMatchesHelpCategory(h, catId))
+    .filter(h => !region
     || (h.regions || []).some(r => r.toLowerCase().includes(region.toLowerCase())))
     .sort((a,b) => helperTopicChips(b, catId).length - helperTopicChips(a, catId).length);
   let reviews = [];
@@ -440,7 +447,9 @@ export async function mountHelperDirectory(box, region = '', catId = '') {
   }
   if (!visible.length) {
     box.innerHTML = `<p>${region ? t('No verified helpers in this region yet.')
-      : t('No verified helpers listed yet.')}</p>` + helpRequestFormHtml([], catId, region, user);
+      : catId && HELP_CATEGORY_ITEMS[catId]
+        ? t('No verified helpers for this category yet. You can still send a request below.')
+        : t('No verified helpers listed yet.')}</p>` + helpRequestFormHtml([], catId, region, user);
     wireHelpRequestForm(box, client, user, catId);
     return;
   }
@@ -507,7 +516,12 @@ function helpRequestFormHtml(helpers, catId, region, user) {
       </select></label>
       <label>${t('Preferred date and time')}<input name="preferredAt" type="datetime-local"></label>
       <label>${t('Hours')}<input name="hours" type="number" min="0.5" max="40" step="0.5" value="2" required inputmode="decimal"></label>
-      <label>${t('Region')}<input name="region" maxlength="80" value="${esc(region)}"></label>
+      <label>${t('Region')}<select name="region">
+        <option value="">${t('Select a city')}</option>
+        ${HELP_CITIES.map(city => `<option value="${city}"${city.toLowerCase() === String(region || '').trim().toLowerCase() ? ' selected' : ''}>${esc(t(city))}</option>`).join('')}
+        ${region && !HELP_CITIES.some(city => city.toLowerCase() === String(region).trim().toLowerCase())
+          ? `<option value="${esc(region)}" selected>${esc(region)}</option>` : ''}
+      </select></label>
       <label>${t('Message')}<textarea name="details" maxlength="1900" required placeholder="${t('Write what you need help with.')}"></textarea></label>
       <output class="booking-quote" data-help-quote aria-live="polite"></output>
       <p class="post-meta" data-help-login-notice ${user ? 'hidden' : ''}>${t('Log in to request help.')} <a href="/login/">${t('Log in')}</a></p>

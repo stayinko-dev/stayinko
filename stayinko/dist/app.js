@@ -1364,7 +1364,6 @@ function helpPage() {
         <span class="help-glass-num">${cat.num}</span>
         <span class="guide-icon">${guideIcon(cat.icon)}</span>
         <span class="help-glass-title">${t(cat.title)}</span>
-        <span class="help-glass-count">${cat.items.length}</span>
       </a>`).join('')}
     </nav>
     ${faq}
