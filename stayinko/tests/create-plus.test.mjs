@@ -9,16 +9,15 @@ const home = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8'
 const swUrl = new URL('../dist/service-worker.js', import.meta.url);
 const sw = existsSync(swUrl) ? readFileSync(swUrl, 'utf8') : null;
 
-test('community FAB opens the five-category write sheet', () => {
+test('community FAB opens the four-category write sheet', () => {
   // 옛 하단 중앙 + 버튼 대신 커뮤니티 우하단 FAB가 글쓰기를 연다.
   assert.ok(app.includes('class="renewal-fab" data-open-composer'));
   assert.ok(!app.includes('nav.insertBefore(plus'));
   for (const href of [
-    '/community/?cat=question&compose=question',
-    '/community/?cat=info&compose=general',
-    '/community/?cat=review&compose=review',
-    '/community/?cat=help_request&compose=request',
-    '/community/?cat=help_offer&compose=offer',
+    '/community/?cat=food&compose=food',
+    '/community/?cat=places&compose=travel',
+    '/community/?cat=sharing&compose=sharing',
+    '/community/?cat=beauty&compose=beauty',
   ]) assert.ok(app.includes(href), href);
   assert.ok(app.includes("sheet.className = 'post-editor create-sheet'"));
   // Not on operator or auth pages.

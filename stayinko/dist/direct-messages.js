@@ -49,7 +49,7 @@ export async function mountDirectMessages(container) {
     rooms.href = '/room/?cat=room';
     rooms.className = 'button';
     const help = element('a',t('Ask for help'));
-    help.href = '/community/?cat=help';
+    help.href = '/help/';
     help.className = 'button outline';
     actions.append(rooms,help);
     empty.append(heading,guide,actions);

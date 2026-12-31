@@ -7,9 +7,9 @@ import {phrase} from '../dist/language.js';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const app = read('dist/app.js'), lang = read('dist/language.js');
 
-test('five categories, hidden room posts do not match any board', () => {
+test('four categories, hidden room/help posts do not match any board', () => {
   assert.deepEqual(boardTabs.map(([c])=>c),
-    ['question','info','review','help_request','help_offer']);
+    ['food','places','sharing','beauty']);
   assert.equal(normalizeCommunityCategory('room'), null);
   for (const [cat] of boardTabs) {
     assert.equal(matchesBoard({post_details:{kind:'room'}}, cat), false);
@@ -42,12 +42,12 @@ test('contact and prepayment blocking, warnings pass', () => {
 
 test('AI local fallback excludes hidden/sample/room posts', () => {
   const posts = [
-    {id:'a',subject:'Hongdae bank account',body:'open a bank account'},
+    {id:'a',subject:'Hongdae restaurant bank account',body:'restaurant near bank',post_details:{kind:'food'}},
     {id:'b',subject:'Hongdae bank room',body:'bank',renewal_hidden:true},
     {id:'sample-x',subject:'Hongdae bank sample',body:'bank'},
     {id:'c',subject:'Hongdae bank room post',body:'bank',post_details:{kind:'room'}},
   ];
-  const result = localAnswer('Hongdae bank', {posts, listings:[], helpers:[]});
+  const result = localAnswer('Hongdae restaurant', {posts, listings:[], helpers:[]});
   assert.deepEqual(result.source_post_ids, ['a']);
   const ai = read('dist/ai-ask.js');
   assert.match(ai, /response\.status === 429/);

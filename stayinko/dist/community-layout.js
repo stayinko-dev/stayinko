@@ -49,47 +49,62 @@ export const postTypes = {
   request: {label:'Need help', badge:'Need help', group:'needhelp', category:'Questions & help', topic:'Daily life'},
   question: {label:'Need help', badge:'Need help', group:'needhelp', category:'Questions & help', topic:'Other'},
   offer: {label:'Help offered', badge:'Help offered', group:'offer', category:'Questions & help', topic:''},
-  travel: {label:'Travel', badge:'Free talk', group:'free', category:'Destinations', topic:''},
-  food: {label:'Restaurants', badge:'Restaurants', group:'food', category:'Food', topic:''},
+  travel: {label:'Places', badge:'Places', group:'places', category:'Destinations', topic:''},
+  food: {label:'Food', badge:'Food', group:'food', category:'Food', topic:''},
   language: {label:'Language exchange', badge:'Language exchange', group:'language', category:'General', topic:''},
   sharing: {label:'Sharing', badge:'Sharing', group:'sharing', category:'General', topic:SHARING_TOPIC},
-  beauty: {label:'Beauty', badge:'Free talk', group:'free', category:'General', topic:''},
+  beauty: {label:'Beauty', badge:'Beauty', group:'beauty', category:'General', topic:''},
   general: {label:'Free talk', badge:'Free talk', group:'free', category:'General', topic:''},
   review: {label:'Review', badge:'Review', group:'review', category:'General', topic:'Review'},
 };
 
-// 커뮤니티 카테고리 탭. 메모리와 방은 하단 메뉴로 따로 간다.
-// 리뉴얼(2026-12-29): 커뮤니티 5개 카테고리. 방구하기·방내놓기는 숨기고
-// 숙소는 홈의 검수 매물(listings)로만 다룬다. 옛 글 종류는 아래 매핑으로 읽는다.
-export const renewalCategories = ['question','info','review','help_request','help_offer'];
+// 커뮤니티 카테고리 탭 (2026-12-31): 맛집·명소·나눔·뷰티 4개만.
+// 헬프(도움요청/도움제공)는 커뮤니티에서 빼고 헬프 탭에서만 다룬다.
+// 옛 질문/정보/후기 글은 삭제하지 않는다. 맛집·명소·나눔·뷰티로
+// 알아볼 수 있는 글만 옮기고, 나머지는 커뮤니티 목록에서 숨긴다.
+export const renewalCategories = ['food','places','sharing','beauty'];
 export const boardTabs = [
-  ['question','Question'],['info','Info'],['review','Review'],
-  ['help_request','Help request'],['help_offer','Help offer'],
+  ['food','Food'],['places','Places'],['sharing','Sharing'],['beauty','Beauty'],
 ];
-export const infoTags = ['language-exchange','restaurants','sharing','free-talk','memory','daily-life'];
+export const infoTags = ['restaurants','places','sharing','beauty'];
 export function postTags(post) {
   if (Array.isArray(post?.tags)) return post.tags;
   if (Array.isArray(post?.post_details?.tags)) return post.post_details.tags;
   const kind = post?.post_details?.kind;
-  if (kind === 'language') return ['language-exchange'];
   if (kind === 'food') return ['restaurants'];
+  if (kind === 'travel') return ['places'];
+  if (kind === 'beauty') return ['beauty'];
   if (isSharingPost(post)) return ['sharing'];
-  if (isMemoryPost(post)) return ['memory'];
-  return ['free-talk'];
+  if (isMemoryPost(post)) return ['places'];
+  return [];
 }
+const beautyWords = /salon|haircut|hair|nails?|skincare|beauty|clinic|미용|헤어|네일|피부|뷰티/i;
+const foodWords = /restaurant|food|dinner|lunch|cafe|coffee|tteokbokki|맛집|음식|식당|카페/i;
+const placesWords = /han river|bike ride|sightseeing|travel|destination|places to see|명소|여행|관광|한강/i;
+const sharingWords = /sharing|give away|spare|나눔|무료나눔/i;
 export function renewalCategory(post) {
   if (post?.renewal_hidden) return null;
+  const kind = post?.post_details?.kind;
+  // 방 글과 헬프 글은 커뮤니티에 보이지 않는다 (데이터는 그대로 둔다).
+  if (['room','looking','request','offer'].includes(kind)) return null;
   if (renewalCategories.includes(post?.renewal_category)) return post.renewal_category;
   if (renewalCategories.includes(post?.category)) return post.category;
-  const kind = post?.post_details?.kind;
-  if (kind === 'room' || kind === 'looking') return null; // hidden: 직거래 이탈 방지
-  if (kind === 'question') return 'question';
-  if (kind === 'request') return 'help_request';
-  if (kind === 'offer') return 'help_offer';
-  if (kind === 'review' || post?.topic === 'Review' || post?.category === 'Review') return 'review';
-  if (['Questions & help','Neighborhood questions'].includes(post?.category)
-      && !['language','food'].includes(kind)) return 'question';
-  return 'info';
+  if (kind === 'food' || post?.category === 'Food') return 'food';
+  if (kind === 'beauty') return 'beauty';
+  if (kind === 'travel' || ['Destinations','Things to see'].includes(post?.category)) return 'places';
+  if (isSharingPost(post) || kind === 'sharing') return 'sharing';
+  if (isMemoryPost(post)) return 'places';
+  const tags = postTags(post).map(tag => String(tag).toLowerCase());
+  if (tags.some(tag => ['restaurants','food'].includes(tag))) return 'food';
+  if (tags.includes('beauty')) return 'beauty';
+  if (tags.includes('sharing')) return 'sharing';
+  if (tags.some(tag => ['places','travel','memory'].includes(tag))) return 'places';
+  const text = [post?.subject, post?.body, post?.topic].filter(Boolean).join(' ');
+  if (beautyWords.test(text)) return 'beauty';
+  if (foodWords.test(text)) return 'food';
+  if (sharingWords.test(text)) return 'sharing';
+  if (placesWords.test(text)) return 'places';
+  return null;
 }
 
 // 룸 전용 탭: 방내놓기 / 방구하기.
@@ -100,19 +115,19 @@ export const roomTabs = [
 export const communityCategories = {
   all:'All',memory:'Memory',room:'Offering a room',looking:'Looking for a room',
   needhelp:'Need help',offer:'Help offered',language:'Language exchange',
-  food:'Restaurants',sharing:'Sharing',free:'Free talk',
+  food:'Food',sharing:'Sharing',free:'Free talk',
   housing:'Offering a room','help-wanted':'Need help','help-offered':'Help offered',
-  travel:'Free talk',beauty:'Free talk',qa:'Free talk',
+  travel:'Places',places:'Places',beauty:'Beauty',qa:'Free talk',
   question:'Question',info:'Info',review:'Review',help_request:'Help request',help_offer:'Help offer',life:'Free talk',
 };
 
 export function normalizeCommunityCategory(value) {
   if (renewalCategories.includes(value)) return value;
-  if (['needhelp','help-wanted','help'].includes(value)) return 'help_request';
-  if (['offer','help-offered'].includes(value)) return 'help_offer';
-  if (['language','food','sharing','free','life','living','travel','beauty','qa','general','memory','all'].includes(value)) return 'info';
+  if (['restaurants','restaurant'].includes(value)) return 'food';
+  if (['travel','destination','destinations','memory','sightseeing'].includes(value)) return 'places';
   if (['room','looking','housing','rooms'].includes(value)) return null; // hidden
-  return 'question';
+  // 옛 질문/정보/후기/헬프 주소는 맛집으로 모아 보낸다.
+  return 'food';
 }
 
 export function isMemoryPost(post) {
@@ -234,17 +249,14 @@ export function blockedContentMessage(kind) {
 }
 
 export function communityPostKind(post) {
-  const board = renewalCategory(post) || 'info';
+  const board = renewalCategory(post) || 'food';
   const type = post.post_details?.kind;
-  const badge = board === 'memory' ? 'Memory'
-    : board === 'sharing' ? 'Sharing'
-    : Object.hasOwn(postTypes,type) ? postTypes[type].badge || postTypes[type].label
-    : communityCategories[board];
+  const badge = communityCategories[board] || 'Food';
   return [board,badge];
 }
 
 export function communityPostUrl(post) {
-  const board = renewalCategory(post) || 'info';
+  const board = renewalCategory(post) || 'food';
   const base = '/community/';
   return base+'?'+new URLSearchParams({cat:board,post:post.id})+
     '#thread-'+encodeURIComponent(post.id);
