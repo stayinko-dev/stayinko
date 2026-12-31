@@ -536,6 +536,8 @@ export function helperApplicationStatus(profile) {
   if (!profile) return 'none';
   if (profile.verified && profile.active) return 'listed';
   if (profile.verified) return 'verified-inactive';
+  if (profile.review_status === 'rejected' || profile.rejection_reason)
+    return 'rejected';
   return 'pending';
 }
 
@@ -549,15 +551,25 @@ export async function mountHelperApply(box) {
       <a class="button outline" href="/login/">${t('Log in')}</a>`;
     return;
   }
-  const {data:existing} = await client.from('helper_profiles')
-    .select('user_id,display_name,bio,regions,categories,languages,hourly_rate_krw,verified,active,available_weekdays')
+  const columns = 'user_id,display_name,bio,regions,categories,languages,hourly_rate_krw,verified,active,available_weekdays';
+  let {data:existing, error:existingError} = await client.from('helper_profiles')
+    .select(`${columns},review_status,rejection_reason`)
     .eq('user_id',user.id).maybeSingle();
+  if (existingError) {
+    // DB without the rejection columns yet: keep the form usable.
+    ({data:existing} = await client.from('helper_profiles')
+      .select(columns).eq('user_id',user.id).maybeSingle());
+  }
   const status = helperApplicationStatus(existing);
   const statusText = {
     none: t('Share your region, languages and hourly rate. You appear in the directory only after verification.'),
     pending: t('Application received — pending verification. You are not shown in the directory yet.'),
     listed: t('You are verified and listed in the helper directory.'),
     'verified-inactive': t('You are verified but not currently listed.'),
+    rejected: t('Your helper application was not approved.') +
+      (existing?.rejection_reason
+        ? ` ${t('Reason given')}: ${esc(existing.rejection_reason)}` : '') +
+      ` ${t('Fix the point above, then submit the form again to reapply.')}`,
   }[status];
   box.innerHTML = `<h2>${t('Become a helper')}</h2><p>${statusText}</p>
     <form class="form card" data-helper-apply>
@@ -583,7 +595,8 @@ export async function mountHelperApply(box) {
         max="1000000" step="1000" inputmode="numeric" required
         value="${esc(existing?.hourly_rate_krw || '')}"></label>
       <label>${t('Introduction')}<textarea name="bio" maxlength="1000" required>${esc(existing?.bio || '')}</textarea></label>
-      <button class="button">${existing ? t('Update application') : t('Apply as a helper')}</button>
+      <button class="button">${status === 'rejected' ? t('Reapply as a helper')
+        : existing ? t('Update application') : t('Apply as a helper')}</button>
       <output aria-live="polite"></output>
     </form>`;
   const form = box.querySelector('[data-helper-apply]');
