@@ -679,9 +679,10 @@ function recentSection() {
 
 
 const sampleStays = [
-  {id:'sample-hongdae-studio',name:'[Sample] Hongdae studio',city:'Seoul',area:'Mapo-gu',university:'Hongik University',walkLabel:'Hongik Univ. 8 min walk',price:820000,deposit:0,noDeposit:true,shortStay:false,photos:['/assets/redesign-room-seoul.svg?v=34']},
-  {id:'sample-gwanak-room',name:'[Sample] Gwanak one-room',city:'Seoul',area:'Gwanak-gu',university:'Seoul National University',walkLabel:'SNU 12 min walk',price:650000,deposit:0,noDeposit:true,shortStay:false,photos:['/assets/city-seoul.jpg']},
-  {id:'sample-busan-stay',name:'[Sample] Busan long stay',city:'Busan',area:'Geumjeong-gu',university:'Pusan National University',walkLabel:'PNU 6 min walk',price:480000,deposit:0,noDeposit:true,shortStay:false,photos:['/assets/city-busan.jpg']},
+  {id:'sample-seoul-yeonnam',name:'[Sample] Sunlit Minimalist Studio in Yeonnam',city:'Seoul',area:'Yeonnam',university:'Hongik University',walkLabel:'8 min walk to Hongik Univ.',price:820000,deposit:0,noDeposit:true,shortStay:false,photos:['/assets/redesign-room-seoul.svg?v=34']},
+  {id:'sample-busan-gwangalli',name:'[Sample] Cozy Oceanside Short-Stay Room',city:'Busan',area:'Gwangalli',university:'Pukyong National University',walkLabel:'12 min to Pukyong Univ.',price:750000,deposit:0,noDeposit:true,shortStay:true,photos:['/assets/redesign-help-street.svg?v=34']},
+  {id:'sample-daejeon-kaist',name:'[Sample] KAIST-area one-room',city:'Daejeon',area:'Yuseong-gu',university:'KAIST',walkLabel:'10 min to KAIST',price:350000,deposit:0,noDeposit:true,shortStay:false,photos:['/assets/generated-neighborhood.webp']},
+  {id:'sample-incheon-inha',name:'[Sample] Inha University room',city:'Incheon',area:'Michuhol-gu',university:'Inha University',walkLabel:'7 min to Inha Univ.',price:300000,deposit:500000,noDeposit:false,shortStay:false,photos:['/assets/home-korea-explore.webp']},
 ];
 
 function listingCards(items, carousel = false, variant = '') {
@@ -692,7 +693,7 @@ function listingCards(items, carousel = false, variant = '') {
   const favorites = read('stayinko-favorites');
   return `<div class="grid recommended-grid${carousel ? ' listing-carousel' : ''}${variant ? ' listing-' + variant : ''}"${carousel ? ` tabindex="0" aria-label="${t('Recommended stays')}"` : ''}>${items.map((item,index) => {
     const saved = favorites.includes(item.id);
-    const region = [item.area || item.station, item.city].filter(Boolean).map(part => t(part)).join(', ');
+    const region = [item.city, item.area || item.station].filter(Boolean).map(part => t(part)).join(' · ');
     const walk = item.walkLabel || (item.university ? `${item.university}` : item.station || '');
     return `<article class="card listing fx-reveal">
       <span class="listing-media"><img src="${escape(item.photos?.[0] || fallbackPhotos[index % fallbackPhotos.length])}" alt="${escape(item.name)}" loading="lazy" decoding="async">
@@ -1222,7 +1223,17 @@ function homePage() {
       : sort === 'priceDesc' ? Number(b.price) - Number(a.price)
       : String(b.created_at || '').localeCompare(String(a.created_at || '')));
   const usingSamples = !found.length && !hasFilters;
-  const recommended = (usingSamples ? sampleStays : found).slice(0, 3);
+  // Recommended stays: one stay per city (Seoul, Busan, Daejeon, Incheon…)
+  // unless the user filtered to a single city.
+  const recommendedSource = usingSamples ? sampleStays : found;
+  const seenCities = new Set();
+  const recommended = city ? found.slice(0, 3) : recommendedSource.filter(item => {
+    const key = String(item.city || '').trim().toLowerCase();
+    if (!key || seenCities.has(key)) return false;
+    seenCities.add(key);
+    return true;
+  }).slice(0, 4);
+  const showingSamples = recommended.length > 0 && recommended.every(item => String(item.name || '').includes('[Sample]'));
   return section(`<div class="renewal-home" lang="${language}">
     <div data-site-notice></div>
     <div class="home-hero">
@@ -1267,7 +1278,7 @@ function homePage() {
     </dialog>
     <section class="home-block recommended-block" id="recommended-stays">
       <div class="home-section-head recommended-head">
-        <div><h2>${t('Recommended stays')}</h2><p class="recommended-caption">${recommended.length} ${t('evidence-checked stays')}${usingSamples ? ` (${t('sample data')})` : ''}</p></div>
+        <div><h2>${t('Recommended stays')}</h2><p class="recommended-caption">${recommended.length} ${t('evidence-checked stays')}${showingSamples ? ` (${t('sample data')})` : ''}</p></div>
       <nav class="seg-toggle" aria-label="${t('List view')} / ${t('Map view')}">
         <a class="${view === 'list' ? 'is-active' : ''}" ${view === 'list' ? 'aria-current="true"' : ''} href="${escape(viewQuery('list'))}">${t('List view')}</a>
         <a class="${view === 'map' ? 'is-active' : ''}" ${view === 'map' ? 'aria-current="true"' : ''} href="${escape(viewQuery('map'))}">${t('Map view')}</a>
