@@ -22,6 +22,7 @@ const korean = {
   "Dates":"날짜",
   "Confirm":"확인",
     "Filters":"필터",
+  "Quick filters":"빠른 필터",
   "View comparison":"비교 보기",
   "Added to comparison.":"비교에 담았어요.",
   "Removed from comparison.":"비교에서 뺐어요.",
