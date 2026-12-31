@@ -343,28 +343,41 @@ body{font-family:Pretendard,-apple-system,"Segoe UI",sans-serif}
 .compare-remove{min-height:32px;padding:0 var(--space-1)}
 
 /* UI pattern selection pass: only gaps that fit this app.
-   Adopted here: sticky filter toolbar, carousel + scroll snap,
+   Adopted here: bottom-fixed filter toolbar, carousel + scroll snap,
    drawer/modal (filter + compare), photo lightbox, sort dropdown,
-   weak glass on header/toolbar/bottom tab only, desktop split detail.
+   weak glass on toolbar/bottom tab only, desktop split detail.
    Already present (not duplicated): hero, responsive, cards, bento,
    tabs, accordion, dropdown menu, tooltip, toast, skeleton,
    hover, scroll reveal + stagger, smooth transitions, micro-interactions.
    Excluded: sidebar (mobile app, bottom tabs already), strong parallax
    (performance/motion sickness; hero keeps its slow zoom only). */
-header{background:rgb(250 247 242/.88);backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px)}
+/* Header no longer sticks: the only fixed bars are the bottom
+   toolbar (home) and the bottom tab bar below it. */
+header{position:static;background:rgb(250 247 242/.88)}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;
   clip-path:inset(50%);white-space:nowrap}
-/* Sticky toolbar: quick filters + sort stay reachable while scrolling */
-.sticky-toolbar{position:sticky;top:calc(var(--header-height,56px) + var(--space-1));
+/* Bottom-fixed toolbar: quick filters + sort sit directly above the
+   4-tab bar (68px + safe area on mobile), never overlapping it. */
+.bottom-toolbar{position:fixed;left:max(var(--grid),calc((100% - 56rem)/2));
+  right:max(var(--grid),calc((100% - 56rem)/2));
+  bottom:calc(68px + env(safe-area-inset-bottom) + var(--space-1));
   z-index:15;display:flex;align-items:center;gap:var(--space-1);
-  overflow-x:auto;padding:var(--space-1);margin:var(--space-3) 0 var(--space-2);
+  overflow-x:auto;padding:var(--space-1);margin:0;
   border:1px solid var(--ws-line);border-radius:var(--radius);
-  background:rgb(250 247 242/.88);backdrop-filter:blur(12px);
+  background:rgb(250 247 242/.92);backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px);scrollbar-width:none;
-  scroll-snap-type:x proximity}
-.sticky-toolbar::-webkit-scrollbar{display:none}
-.sticky-toolbar .chip{flex:0 0 auto;scroll-snap-align:start;background:#fff}
+  scroll-snap-type:x proximity;box-shadow:0 8px 24px rgb(26 26 26/.10)}
+.bottom-toolbar::-webkit-scrollbar{display:none}
+.bottom-toolbar .chip{flex:0 0 auto;scroll-snap-align:start;background:#fff}
+/* Reserve room so page content and toasts clear toolbar + tab bar. */
+.renewal-home{padding-bottom:calc(9rem + env(safe-area-inset-bottom))}
+body:has(.bottom-toolbar) .toast{bottom:calc(9.5rem + env(safe-area-inset-bottom))}
+@media(min-width:900px){
+  /* Desktop tab bar is pinned to the content column; match it. */
+  .bottom-toolbar{left:auto;width:var(--main-width,560px);
+    right:max(var(--gutter,1rem),calc((100% - var(--main-workspace,840px))/2));
+    bottom:calc(68px + var(--space-1))}
+}
 .sort-dropdown{flex:0 0 auto;margin-left:auto}
 .sort-dropdown select{min-height:var(--tap);border:1px solid var(--ws-line);
   border-radius:var(--radius-pill);background:#fff;padding:0 var(--space-2);
@@ -422,10 +435,10 @@ dialog.lightbox .chip{position:absolute;top:var(--space-1);right:var(--space-1);
 }
 /* Helper skeleton + micro-interactions */
 .helper-skeleton .skeleton-card{aspect-ratio:4/3}
-.compare-toggle:active,.sticky-toolbar .chip:active{transform:scale(.97)}
+.compare-toggle:active,.bottom-toolbar .chip:active{transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){
   dialog.ui-drawer[open]{transition:none}
-  .compare-toggle:active,.sticky-toolbar .chip:active{transform:none}
+  .compare-toggle:active,.bottom-toolbar .chip:active{transform:none}
   .renewal-home .grid.listing-carousel{scroll-snap-type:none}
 }
 
