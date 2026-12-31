@@ -41,7 +41,7 @@ const korean = {
   "Personalized daily-life support":"개인 맞춤형 생활 지원",
   "Dedicated helper for a set period":"일정 기간 전담 HELPER 배정",
   "Personal-assistant support throughout your life in Korea":"한국에서 생활하는 동안 개인 비서처럼 지원",
-  "Recommended for students supported by parents, long-term residents, and anyone who values convenience":"추천 고객: 부모가 비용을 부담하는 유학생, 장기 체류 외국인, 편리함을 중시하는 고객",
+  "Recommended for long-term residents and anyone who values convenience":"추천 고객: 장기 체류 외국인, 편리함을 중시하는 고객",
   "Everything in PREMIUM, plus:":"PREMIUM 전체 포함 +",
   "Custom pre-arrival consultation":"입국 전 맞춤형 사전 상담",
   "Personal schedule and booking support":"개인 일정 관리 및 예약 지원",
@@ -1570,6 +1570,7 @@ const korean = {
 // back to English (see phrase()).
 const japanese = {
   "All help categories":"すべてのサポートカテゴリ",
+  "Recommended for long-term residents and anyone who values convenience":"おすすめ：長期滞在者、利便性を重視する方",
   "Select a city":"都市を選択","Incheon":"仁川","Daejeon":"大田","Gwangju":"光州",
   "No verified helpers for this category yet. You can still send a request below.":"このカテゴリにはまだ検証済みヘルパーがいません。下から依頼は送れます。",
   "Tap a category to open it. Verified helpers and the request form are inside.":"カテゴリをタップすると新しい画面が開きます。検証済みヘルパーと依頼フォームがあります。",
@@ -1675,6 +1676,7 @@ const japanese = {
 };
 const chinese = {
   "All help categories":"全部帮助类别",
+  "Recommended for long-term residents and anyone who values convenience":"推荐人群：长期居住者、重视便利的人士",
   "Select a city":"选择城市","Incheon":"仁川","Daejeon":"大田","Gwangju":"光州",
   "No verified helpers for this category yet. You can still send a request below.":"这个类别还没有已核实的帮手。你仍可以在下方发送请求。",
   "Tap a category to open it. Verified helpers and the request form are inside.":"点击类别会打开新页面，里面有已核实的帮手和请求表单。",
