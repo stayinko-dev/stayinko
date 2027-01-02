@@ -1440,21 +1440,18 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 }
 .operator-login-logo{background-image:image-set(url("assets/stayinko-logo-444.svg") 1x,url("assets/stayinko-logo.svg?v=32") 2x)}
 
-/* v51 — header sticker emoji icons (B flat cute sticker), logo untouched */
-header.site-header .lang-circle{width:44px!important;height:44px!important;border:3px solid #fff!important;background:#EAF4FF!important;box-shadow:0 3px 10px rgba(30,27,24,.16),inset 0 0 0 1px #DCEBF8;font-size:10px!important;line-height:1;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0}
-header.site-header .lang-circle::before{content:"🌐";font-size:19px;line-height:1.05}
-header.site-header .header-icon{width:44px!important;height:44px!important;border:3px solid #fff!important;border-radius:50%!important;background:#FFF3D6!important;box-shadow:0 3px 10px rgba(30,27,24,.16),inset 0 0 0 1px #FBE3AC;position:relative;display:grid!important;place-items:center}
-header.site-header .header-icon svg{display:none!important}
-header.site-header .header-icon::after{content:"🔔";font-size:22px;line-height:1}
-header.site-header .header-icon::before{content:"";position:absolute;top:2px;right:3px;width:9px;height:9px;border-radius:50%;background:#E5484D;border:2px solid #fff;z-index:1}
-header.site-header .header-login{gap:6px;border:3px solid #fff!important;background:#FFEFE3!important;box-shadow:0 3px 10px rgba(30,27,24,.14),inset 0 0 0 1px #F6D9C4}
-header.site-header .header-login::before{content:"👩";font-size:19px;line-height:1;background:#FFD9A8;border:2px solid #fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(30,27,24,.18)}
+/* v52 — header glass buttons (C glassmorphism), logo untouched */
+header.site-header .lang-circle,header.site-header .header-icon,header.site-header .header-login,header.site-header .header-signup{backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 6px 18px rgba(194,65,12,.14),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -8px 16px rgba(255,255,255,.25)!important}
+header.site-header .lang-circle{width:auto!important;min-width:58px;height:40px!important;border-radius:999px!important;background:rgba(255,255,255,.45)!important;color:#1E1B18!important;font-size:13px!important;font-weight:700;display:flex!important;align-items:center;justify-content:center;gap:5px;padding:0 12px!important}
+header.site-header .lang-circle::before{content:"🌐";font-size:16px;line-height:1}
+header.site-header .header-icon{width:40px!important;height:40px!important;border-radius:50%!important;background:rgba(255,255,255,.45)!important;color:#C2410C!important;position:relative;display:grid!important;place-items:center}
+header.site-header .header-icon svg{display:block!important}
+header.site-header .header-icon::before{content:"";position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:#E5484D;border:1.5px solid #fff;z-index:1}
+header.site-header .header-login{width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;font-size:0!important;border-radius:50%!important;background:rgba(255,255,255,.45)!important;display:grid!important;place-items:center}
+header.site-header .header-login::before{content:"👤";font-size:18px;line-height:1}
+header.site-header .header-signup{min-height:40px!important;border-radius:999px!important;background:linear-gradient(135deg,rgba(249,115,22,.92),rgba(194,65,12,.92))!important;color:#fff!important;padding:0 16px!important;display:inline-flex!important;align-items:center}
 @media(max-width:759px){
-  header.site-header .header-actions{gap:4px!important}
-  header.site-header .lang-circle,header.site-header .header-icon{width:40px!important;height:40px!important}
-  header.site-header .lang-circle::before{font-size:16px}
-  header.site-header .header-icon::after{font-size:20px}
-  header.site-header .header-login{width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;font-size:0!important;border-radius:50%!important}
-  header.site-header .header-login::before{width:28px;height:28px;font-size:20px}
-  header.site-header .header-signup{min-height:40px!important;padding:0 10px!important;font-size:13px!important}
+  header.site-header .header-actions{gap:5px!important}
+  header.site-header .lang-circle{min-width:52px;padding:0 9px!important}
+  header.site-header .header-signup{padding:0 11px!important;font-size:13px!important}
 }
