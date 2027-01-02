@@ -17,6 +17,7 @@ export async function mountAccountDeletion(section) {
     location.assign(withBase('/login/?next=/delete-account/'));
     return;
   }
+  form.hidden = false;
   let requestedAt = null;
   async function refresh() {
     const {data:current,error} = await client.rpc('account_deletion_request');
