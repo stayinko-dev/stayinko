@@ -1719,9 +1719,11 @@ function myPage() {
     help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-3-13a3 3 0 1 1 4.6 2.3c-.9.4-1.6 1-1.6 2.2M12 17h.01',
     info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13h.01M12 11v6',
   };
-  return section(`<div class="my-profile-head"><span class="my-avatar" aria-hidden="true">S</span><div class="my-profile-text"><h1>${t('My')}</h1><p>${t('Review your records and saved places.')}</p></div><a class="my-edit-profile" href="/profile/">${t('Edit profile')}</a></div>`
-    + reconfirmBanner
-    + oldRoomBanner
+  // 계정 메뉴는 로그인 확인 후에만 그린다. 확인 전(null)·로그아웃이면
+  // 프로필 편집·비밀번호 변경·회원 탈퇴 등 계정 항목 대신 로그인/가입 안내만.
+  const isMember = signedIn === true;
+  const guestGuide = `<div class="empty empty-state" role="status"><strong>${t('Log in to see your activities')}</strong><div class="empty-actions">${link('/login/',t('Log in'))}${link('/signup/',t('Create account'),'outline')}</div></div>`;
+  const memberMenu = !isMember ? guestGuide : reconfirmBanner + oldRoomBanner
     + (stats.length ? `<div class="my-stats">${stats.map(([count,label])=>`<div class="my-stat"><b>${count}</b><span>${label}</span></div>`).join('')}</div>` : '')
     + (firstMemory ? `<p class="my-first-memory">${t('First memory')}: ${escape(firstMemory)}</p>` : '')
     + `<nav class="my-menu" aria-label="${t('My activity')}">`
@@ -1743,23 +1745,27 @@ function myPage() {
     + myRow('/delete-account/',icons.lock,'Delete account')
     + `</nav>`
     + `<form class="my-logout" data-auth="logout" method="post" hidden><fieldset disabled><p>${t('Signed in as')} <strong data-session-email></strong></p><button class="my-row my-logout-row" type="submit"><span class="my-row-label">${t('Log out')}</span><span class="my-chevron" aria-hidden="true">›</span></button></fieldset><output aria-live="polite"></output></form>`
-    + `<h2 class="my-section-title">${t('Notifications')}</h2><div data-settings-notifications><output aria-live="polite">${t('Loading…')}</output></div>`
-    + `<h2 class="my-section-title">${t('Language')}</h2><nav class="my-menu" aria-label="${t('Language')}">`
-    + `<form class="my-city-setting" data-my-city-setting><label>${t('My city')}<input name="city" maxlength="60" placeholder="${t('e.g. Seoul')}"></label><button class="button outline" type="submit">${t('Save city')}</button><output aria-live="polite"></output></form>`
-    + `<button class="my-row" type="button" data-my-language><span class="my-row-icon">${myIcon(icons.language)}</span><span class="my-row-label">${t('Language')}</span><span class="my-row-value">${languageNames[language] || 'English'}</span><span class="my-chevron" aria-hidden="true">›</span></button>`
-    + `</nav><h2 class="my-section-title">${t('Privacy')}</h2><nav class="my-menu" aria-label="${t('Privacy')}">`
+    + `<h2 class="my-section-title">${t('Notifications')}</h2><div data-settings-notifications><output aria-live="polite">${t('Loading…')}</output></div>`;
+  const privacyMenu = !isMember ? '' : `<h2 class="my-section-title">${t('Privacy')}</h2><nav class="my-menu" aria-label="${t('Privacy')}">`
     + myRow('/profile/#blocked-members',icons.block,'Blocked members')
     + `</nav><section class="data-export" data-data-export hidden>
       <h3>${t('Download my data')}</h3>
       <p>${t('Get a JSON file with your profile, posts, replies and messages. Evidence documents and other members’ private information are not included.')}</p>
       <button type="button" class="button outline" disabled>${t('Download my data')}</button>
       <output aria-live="polite"></output>
-    </section>`
+    </section>`;
+  return section(`<div class="my-profile-head"><span class="my-avatar" aria-hidden="true">S</span><div class="my-profile-text"><h1>${t('My')}</h1><p>${t('Review your records and saved places.')}</p></div>${isMember ? `<a class="my-edit-profile" href="/profile/">${t('Edit profile')}</a>` : ''}</div>`
+    + memberMenu
+    + `<h2 class="my-section-title">${t('Language')}</h2><nav class="my-menu" aria-label="${t('Language')}">`
+    + (isMember ? `<form class="my-city-setting" data-my-city-setting><label>${t('My city')}<input name="city" maxlength="60" placeholder="${t('e.g. Seoul')}"></label><button class="button outline" type="submit">${t('Save city')}</button><output aria-live="polite"></output></form>` : '')
+    + `<button class="my-row" type="button" data-my-language><span class="my-row-icon">${myIcon(icons.language)}</span><span class="my-row-label">${t('Language')}</span><span class="my-row-value">${languageNames[language] || 'English'}</span><span class="my-chevron" aria-hidden="true">›</span></button>`
+    + `</nav>`
+    + privacyMenu
     + `<h2 class="my-section-title">${t('Support')}</h2><div class="my-support-grid">
       <details class="settings-faq"><summary>${t('Frequently asked questions')}</summary>
         <p><strong>${t('How do I post a room?')}</strong><br>${t('Tap + and choose List a room. Attach evidence such as a lease or business registration; an operator checks it before the post becomes public.')}</p>
         <p><strong>${t('Should I pay before seeing a room?')}</strong><br>${t('No. Never send a deposit or advance payment before seeing the room and signing a contract.')}</p>
-        <p><strong>${t('How do I change my password?')}</strong><br>${t('Use Change password above. We email you a reset link.')}</p>
+        ${isMember ? `<p><strong>${t('How do I change my password?')}</strong><br>${t('Use Change password above. We email you a reset link.')}</p>` : ''}
       </details>
       <details class="settings-faq"><summary>${t('Contact us')}</summary>
         <form class="form" data-support-form="inquiry"><label>${t('Your message')}<textarea name="message" minlength="10" maxlength="2000" required></textarea></label><button class="button">${t('Send')}</button><output aria-live="polite"></output></form>
@@ -1783,7 +1789,7 @@ function deleteAccountPage() {
   ];
   return section(`<div class="narrow" data-account-deletion>
     ${title(t('Delete account'),t('Tell us why you are leaving. An operator will process your request.'))}
-    <form class="form card" data-delete-account-form>
+    <form class="form card" data-delete-account-form hidden>
       <fieldset>
         <legend>${t('Why are you deleting your account?')}</legend>
         ${reasons.map((reason,index)=>`<label><span><input type="radio" name="reason" value="${reason}"${index===0?' required':''}> ${t(reason)}</span></label>`).join('')}

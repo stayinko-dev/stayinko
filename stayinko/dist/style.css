@@ -84,6 +84,7 @@ footer{border-top:1px solid var(--line);padding:3rem 0 1rem}
 .foot>div>a:not(.brand){display:flex;align-items:center;min-height:44px;color:var(--muted);margin-top:.5rem}
 .copyright{border-top:1px solid var(--line);margin-top:2rem;padding-top:1rem;color:var(--muted);font-size:.875rem}
 .form{display:grid;gap:1rem;margin-top:1.5rem}
+.form[hidden]{display:none}
 .form output,[role="status"]{min-width:0;overflow-wrap:anywhere}
 .form label{display:grid;gap:.35rem;font-weight:600}
 .form input,.form select,.form textarea,.filters input,.filters select{width:100%;padding:.7rem .9rem;border:1px solid var(--control-border);border-radius:.65rem;background:var(--surface);color:var(--ink)}
